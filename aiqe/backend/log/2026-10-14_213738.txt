@@ -1,0 +1,187 @@
+2026-10-14 21:37:39 | INFO    | uvicorn.error | Started server process [40476]
+2026-10-14 21:37:39 | INFO    | uvicorn.error | Waiting for application startup.
+2026-10-14 21:37:39 | INFO    | uvicorn.error | Application startup complete.
+2026-10-14 21:37:39 | INFO    | uvicorn.error | Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-10-14 21:37:41 | INFO    | uvicorn.access | 127.0.0.1:51342 - "GET /health HTTP/1.1" 200
+2026-10-14 21:37:42 | INFO    | uvicorn.access | 127.0.0.1:64705 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-14 21:37:42 | INFO    | uvicorn.access | 127.0.0.1:64706 - "GET /api/automation-plans?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-14 21:37:42 | INFO    | uvicorn.access | 127.0.0.1:64704 - "GET /api/projects HTTP/1.1" 200
+2026-10-14 21:37:42 | INFO    | uvicorn.access | 127.0.0.1:64707 - "GET /api/environments?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-14 21:37:44 | INFO    | uvicorn.access | 127.0.0.1:62616 - "GET /api/automation-flows?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-14 21:37:45 | INFO    | uvicorn.access | 127.0.0.1:62618 - "GET /api/automation-reports/plans?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-14 21:37:46 | INFO    | uvicorn.access | 127.0.0.1:63374 - "GET /api/automation-reports/plans/plan-demo-20261014-213000-%E6%BC%94%E7%A4%BA%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-14 21:37:56 | INFO    | uvicorn.access | 127.0.0.1:59142 - "GET /api/automation-reports/executions/plan-demo-20261014-213000-%E6%BC%94%E7%A4%BA%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92/20261014-221000/custom-report?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-14 21:37:58 | INFO    | uvicorn.access | 127.0.0.1:56342 - "POST /api/auth/login HTTP/1.1" 200
+2026-10-14 21:37:58 | INFO    | uvicorn.access | 127.0.0.1:56343 - "GET /api/automation-reports/plans/plan-demo-20261014-213000-%E6%BC%94%E7%A4%BA%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-14 21:38:07 | INFO    | uvicorn.access | 127.0.0.1:59823 - "GET /api/automation-reports/plans?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-14 21:38:09 | INFO    | uvicorn.access | 127.0.0.1:55936 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-14 21:38:09 | INFO    | uvicorn.access | 127.0.0.1:55935 - "GET /api/projects HTTP/1.1" 200
+2026-10-14 21:38:09 | INFO    | uvicorn.access | 127.0.0.1:55937 - "GET /api/automation-reports/plans?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-14 21:38:10 | INFO    | uvicorn.access | 127.0.0.1:59758 - "GET /api/automation-reports/plans/plan-api-20260918-111100-%E7%94%A8%E6%88%B7%E7%99%BB%E5%BD%95%E5%85%A8%E6%B5%81%E7%A8%8B%20%2B%20%E7%99%BB%E5%BD%95%E6%88%90%E5%8A%9F%20%E2%86%92%20%E6%9B%B4%E6%96%B0%E7%94%A8%E6%88%B7%E6%98%B5%E7%A7%B0?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-14 21:38:14 | INFO    | uvicorn.access | 127.0.0.1:61438 - "GET /api/automation-reports/executions/plan-api-20260918-111100-%E7%94%A8%E6%88%B7%E7%99%BB%E5%BD%95%E5%85%A8%E6%B5%81%E7%A8%8B%20%2B%20%E7%99%BB%E5%BD%95%E6%88%90%E5%8A%9F%20%E2%86%92%20%E6%9B%B4%E6%96%B0%E7%94%A8%E6%88%B7%E6%98%B5%E7%A7%B0/20260930-215830/custom-report?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-14 21:38:27 | INFO    | uvicorn.access | 127.0.0.1:52589 - "GET /api/automation-reports/executions/plan-api-20260918-111100-%E7%94%A8%E6%88%B7%E7%99%BB%E5%BD%95%E5%85%A8%E6%B5%81%E7%A8%8B%20%2B%20%E7%99%BB%E5%BD%95%E6%88%90%E5%8A%9F%20%E2%86%92%20%E6%9B%B4%E6%96%B0%E7%94%A8%E6%88%B7%E6%98%B5%E7%A7%B0/20260930-213130/custom-report?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-14 21:38:53 | INFO    | uvicorn.access | 127.0.0.1:60724 - "GET /api/automation-reports/executions/plan-api-20260918-111100-%E7%94%A8%E6%88%B7%E7%99%BB%E5%BD%95%E5%85%A8%E6%B5%81%E7%A8%8B%20%2B%20%E7%99%BB%E5%BD%95%E6%88%90%E5%8A%9F%20%E2%86%92%20%E6%9B%B4%E6%96%B0%E7%94%A8%E6%88%B7%E6%98%B5%E7%A7%B0/20260930-210750/custom-report?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-14 21:38:55 | INFO    | uvicorn.access | 127.0.0.1:64496 - "GET /api/automation-reports/plans/plan-20261014-203704-%E9%AA%8C%E8%AF%81%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92%E5%88%9B%E5%BB%BA?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-14 21:39:17 | INFO    | uvicorn.access | 127.0.0.1:64594 - "GET /api/automation-reports/plans/plan-20261014-203704-%E9%AA%8C%E8%AF%81%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92%E5%88%9B%E5%BB%BA?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-14 21:39:19 | INFO    | uvicorn.access | 127.0.0.1:51596 - "GET /api/automation-reports/plans/plan-api-20260918-111100-%E7%94%A8%E6%88%B7%E7%99%BB%E5%BD%95%E5%85%A8%E6%B5%81%E7%A8%8B%20%2B%20%E7%99%BB%E5%BD%95%E6%88%90%E5%8A%9F%20%E2%86%92%20%E6%9B%B4%E6%96%B0%E7%94%A8%E6%88%B7%E6%98%B5%E7%A7%B0?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-14 21:39:30 | ERROR   | app.error | Unhandled exception: 'latin-1' codec can't encode characters in position 54-60: ordinal not in range(256)
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\cors.py", line 88, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1791, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1800, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1279, in handle
+    await app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 158, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 144, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 706, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 354, in run_endpoint_function
+    return await run_in_threadpool(dependant.call, **values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\automation_report\router.py", line 122, in download_execution
+    return StreamingResponse(
+           ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\responses.py", line 240, in __init__
+    self.init_headers(headers)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\responses.py", line 61, in init_headers
+    raw_headers = [(k.lower().encode("latin-1"), v.encode("latin-1")) for k, v in headers.items()]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\responses.py", line 61, in <listcomp>
+    raw_headers = [(k.lower().encode("latin-1"), v.encode("latin-1")) for k, v in headers.items()]
+                                                 ^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'latin-1' codec can't encode characters in position 54-60: ordinal not in range(256)
+2026-10-14 21:39:31 | INFO    | uvicorn.access | 127.0.0.1:56065 - "GET /api/automation-reports/executions/plan-api-20260918-111100-%E7%94%A8%E6%88%B7%E7%99%BB%E5%BD%95%E5%85%A8%E6%B5%81%E7%A8%8B%20%2B%20%E7%99%BB%E5%BD%95%E6%88%90%E5%8A%9F%20%E2%86%92%20%E6%9B%B4%E6%96%B0%E7%94%A8%E6%88%B7%E6%98%B5%E7%A7%B0/20260930-215830/download?projectId=p261010223034416 HTTP/1.1" 500
+2026-10-14 21:39:31 | ERROR   | uvicorn.error | Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 422, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\applications.py", line 1163, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\cors.py", line 88, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1791, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1800, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1279, in handle
+    await app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 158, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 144, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 706, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 354, in run_endpoint_function
+    return await run_in_threadpool(dependant.call, **values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\automation_report\router.py", line 122, in download_execution
+    return StreamingResponse(
+           ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\responses.py", line 240, in __init__
+    self.init_headers(headers)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\responses.py", line 61, in init_headers
+    raw_headers = [(k.lower().encode("latin-1"), v.encode("latin-1")) for k, v in headers.items()]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\responses.py", line 61, in <listcomp>
+    raw_headers = [(k.lower().encode("latin-1"), v.encode("latin-1")) for k, v in headers.items()]
+                                                 ^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'latin-1' codec can't encode characters in position 54-60: ordinal not in range(256)
+2026-10-14 21:39:33 | INFO    | uvicorn.access | 127.0.0.1:53762 - "GET /api/automation-reports/executions/plan-20261014-203704-%E9%AA%8C%E8%AF%81%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92%E5%88%9B%E5%BB%BA/20261014-213639/custom-report?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-14 21:39:58 | INFO    | uvicorn.access | 127.0.0.1:63004 - "GET /api/automation-reports/plans/plan-20261014-203704-%E9%AA%8C%E8%AF%81%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92%E5%88%9B%E5%BB%BA?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-14 21:40:04 | INFO    | uvicorn.access | 127.0.0.1:58255 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-14 21:40:04 | INFO    | uvicorn.access | 127.0.0.1:58256 - "GET /api/projects HTTP/1.1" 200
+2026-10-14 21:40:05 | INFO    | uvicorn.access | 127.0.0.1:49672 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-14 21:40:36 | INFO    | uvicorn.access | 127.0.0.1:49956 - "GET /api/automation-reports/executions/plan-20261014-203704-%E9%AA%8C%E8%AF%81%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92%E5%88%9B%E5%BB%BA/20261014-213334/custom-report?projectId=p261010223034416 HTTP/1.1" 200

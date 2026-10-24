@@ -1,0 +1,43 @@
+2026-10-20 21:50:32 | INFO    | uvicorn.error | Started server process [36640]
+2026-10-20 21:50:32 | INFO    | uvicorn.error | Waiting for application startup.
+2026-10-20 21:50:32 | INFO    | uvicorn.error | Application startup complete.
+2026-10-20 21:50:32 | INFO    | uvicorn.error | Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-10-20 21:50:49 | INFO    | uvicorn.access | 127.0.0.1:55889 - "GET /docs HTTP/1.1" 200
+2026-10-20 21:55:28 | INFO    | uvicorn.access | 127.0.0.1:55630 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-20 21:55:28 | INFO    | uvicorn.access | 127.0.0.1:55629 - "GET /api/projects HTTP/1.1" 200
+2026-10-20 21:55:28 | INFO    | uvicorn.access | 127.0.0.1:54971 - "GET /api/dashboard-stats/p261010223034416 HTTP/1.1" 200
+2026-10-20 21:58:12 | INFO    | uvicorn.access | 127.0.0.1:63589 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-20 21:58:12 | INFO    | uvicorn.access | 127.0.0.1:63590 - "GET /api/projects HTTP/1.1" 200
+2026-10-20 21:58:14 | INFO    | uvicorn.access | 127.0.0.1:50072 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-20 21:58:19 | INFO    | uvicorn.access | 127.0.0.1:56407 - "GET /api/workspaces/p261010223034416/file?path=AI-%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B%2Fapi%2F20260917-170517%2Feeff001abc23456789abcdef0123.yaml HTTP/1.1" 200
+2026-10-20 21:58:24 | INFO    | uvicorn.access | 127.0.0.1:64519 - "GET /api/workspaces/p261010223034416/file?path=AI-%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B%2F20260917-170517%2FGET_book_listClickRank_%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B_20260918095700.md HTTP/1.1" 200
+2026-10-20 21:59:24 | INFO    | uvicorn.access | 127.0.0.1:61279 - "GET /api/workspaces/p261010223034416/file?path=AI-%E6%8E%A5%E5%8F%A3%E7%AE%A1%E7%90%86%2F20260917-170517%2F001_GET_friendLink_listIndexLink.md HTTP/1.1" 200
+2026-10-20 22:04:46 | INFO    | uvicorn.access | 127.0.0.1:60003 - "GET /api/workspaces/p261010223034416/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E9%80%9A%E7%94%A8%E5%B7%A5%E5%85%B7%2Fgenerate_nick_name.py HTTP/1.1" 200
+2026-10-20 22:05:09 | INFO    | uvicorn.access | 127.0.0.1:65157 - "GET /api/environments?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-20 22:05:13 | INFO    | uvicorn.access | 127.0.0.1:55322 - "GET /api/workspaces/p261010223034416/file?path=AI-%E6%8E%A5%E5%8F%A3%E7%AE%A1%E7%90%86%2F20260917-170517%2F001_GET_friendLink_listIndexLink.md HTTP/1.1" 200
+2026-10-20 22:14:09 | INFO    | uvicorn.access | 127.0.0.1:61631 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-20 22:14:09 | INFO    | uvicorn.access | 127.0.0.1:61630 - "GET /api/projects HTTP/1.1" 200
+2026-10-20 22:14:09 | INFO    | uvicorn.access | 127.0.0.1:61632 - "GET /api/workspaces/p261012195100507/tree?depth=10 HTTP/1.1" 200
+2026-10-20 22:14:36 | INFO    | uvicorn.access | 127.0.0.1:56740 - "GET /api/workspaces/p261012195100507/tree?depth=10 HTTP/1.1" 200
+2026-10-20 22:15:29 | INFO    | uvicorn.access | 127.0.0.1:62588 - "GET /api/projects HTTP/1.1" 401
+2026-10-20 22:15:51 | INFO    | uvicorn.access | 127.0.0.1:53181 - "GET /api/projects HTTP/1.1" 401
+2026-10-20 22:18:46 | INFO    | uvicorn.access | 127.0.0.1:58055 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-20 22:18:46 | INFO    | uvicorn.access | 127.0.0.1:58054 - "GET /api/projects HTTP/1.1" 200
+2026-10-20 22:18:46 | INFO    | uvicorn.access | 127.0.0.1:64018 - "GET /api/workspaces/p261012195100507/tree?depth=10 HTTP/1.1" 200
+2026-10-20 22:19:33 | INFO    | uvicorn.access | 127.0.0.1:58612 - "GET /api/workspaces/p261012195100507/tree?depth=10 HTTP/1.1" 200
+2026-10-20 22:19:44 | INFO    | uvicorn.access | 127.0.0.1:55507 - "GET /api/workspaces/p261012195100507/file?path=AI-%E6%8E%A5%E5%8F%A3%E7%AE%A1%E7%90%86%2F%E7%94%A8%E6%88%B7%E7%99%BB%E5%BD%95.md HTTP/1.1" 200
+2026-10-20 22:24:59 | INFO    | uvicorn.access | 127.0.0.1:53208 - "PUT /api/workspaces/p261012195100507/file HTTP/1.1" 400
+2026-10-21 02:27:10 | INFO    | uvicorn.access | 127.0.0.1:62023 - "GET /api/workspace/p261012195100507/file?path=AI-%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B%2F%E7%99%BB%E5%BD%95_%E6%96%B0%E5%A2%9E%E7%94%A8%E4%BE%8B.md HTTP/1.1" 404
+2026-10-21 02:27:10 | INFO    | uvicorn.access | 127.0.0.1:50170 - "PUT /api/workspace/p261012195100507/file HTTP/1.1" 404
+2026-10-21 02:27:18 | INFO    | uvicorn.access | 127.0.0.1:61185 - "GET /api/workspace/p261012195100507/file?path=AI-%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B%2F%E7%99%BB%E5%BD%95_%E6%96%B0%E5%A2%9E%E7%94%A8%E4%BE%8B.md HTTP/1.1" 404
+2026-10-21 02:27:18 | INFO    | uvicorn.access | 127.0.0.1:58301 - "PUT /api/workspace/p261012195100507/file HTTP/1.1" 404
+2026-10-21 02:27:24 | INFO    | uvicorn.access | 127.0.0.1:51971 - "GET /api/workspace/p261012195100507/file?path=AI-%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B%2F%E7%99%BB%E5%BD%95_%E6%96%B0%E5%A2%9E%E7%94%A8%E4%BE%8B.md HTTP/1.1" 404
+2026-10-21 02:27:24 | INFO    | uvicorn.access | 127.0.0.1:65303 - "PUT /api/workspace/p261012195100507/file HTTP/1.1" 404
+2026-10-21 02:28:04 | INFO    | uvicorn.access | 127.0.0.1:49773 - "GET /api/workspace/p261012195100507/file?path=AI-%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B%2F%E7%99%BB%E5%BD%95_%E6%96%B0%E5%A2%9E%E7%94%A8%E4%BE%8B.md HTTP/1.1" 404
+2026-10-21 02:28:04 | INFO    | uvicorn.access | 127.0.0.1:54205 - "PUT /api/workspace/p261012195100507/file HTTP/1.1" 404
+2026-10-21 02:28:22 | INFO    | uvicorn.access | 127.0.0.1:56892 - "GET /api/workspaces/p261012195100507/file?path=AI-%E6%8E%A5%E5%8F%A3%E7%AE%A1%E7%90%86%2F%E7%94%A8%E6%88%B7%E7%99%BB%E5%BD%95.md HTTP/1.1" 401
+2026-10-21 02:28:23 | INFO    | uvicorn.access | 127.0.0.1:57471 - "PUT /api/workspaces/p261012195100507/file HTTP/1.1" 401
+2026-10-21 02:28:35 | INFO    | uvicorn.access | 127.0.0.1:65339 - "GET /api/workspaces/p261012195100507/file?path=AI-%E6%8E%A5%E5%8F%A3%E7%AE%A1%E7%90%86%2F%E7%94%A8%E6%88%B7%E7%99%BB%E5%BD%95.md HTTP/1.1" 200
+2026-10-21 02:28:35 | INFO    | uvicorn.access | 127.0.0.1:49163 - "PUT /api/workspaces/p261012195100507/file HTTP/1.1" 400
+2026-10-21 02:28:42 | INFO    | uvicorn.access | 127.0.0.1:51006 - "GET /api/workspaces/p261012195100507/file?path=AI-%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B%2F%E7%99%BB%E5%BD%95_%E6%96%B0%E5%A2%9E%E7%94%A8%E4%BE%8B.md HTTP/1.1" 200
+2026-10-21 02:28:43 | INFO    | uvicorn.access | 127.0.0.1:58501 - "PUT /api/workspaces/p261012195100507/file HTTP/1.1" 400

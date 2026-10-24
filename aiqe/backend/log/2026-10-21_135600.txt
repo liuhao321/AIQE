@@ -1,0 +1,954 @@
+2026-10-21 13:56:03 | INFO    | uvicorn.error | Started server process [40936]
+2026-10-21 13:56:03 | INFO    | uvicorn.error | Waiting for application startup.
+2026-10-21 13:56:03 | INFO    | uvicorn.error | Application startup complete.
+2026-10-21 13:56:03 | INFO    | uvicorn.error | Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-10-21 13:56:09 | INFO    | uvicorn.access | 127.0.0.1:62794 - "GET /api/projects HTTP/1.1" 401
+2026-10-21 13:56:09 | INFO    | uvicorn.access | 127.0.0.1:62795 - "GET /api/auth/me HTTP/1.1" 401
+2026-10-21 13:56:10 | INFO    | uvicorn.access | 127.0.0.1:50775 - "GET /api/projects HTTP/1.1" 401
+2026-10-21 13:56:14 | INFO    | uvicorn.access | 127.0.0.1:60962 - "GET /docs HTTP/1.1" 200
+2026-10-21 13:56:27 | INFO    | uvicorn.access | 127.0.0.1:51030 - "POST /api/auth/login HTTP/1.1" 200
+2026-10-21 13:56:28 | INFO    | uvicorn.access | 127.0.0.1:52927 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-21 13:56:28 | INFO    | uvicorn.access | 127.0.0.1:52926 - "GET /api/projects HTTP/1.1" 200
+2026-10-21 13:56:28 | INFO    | uvicorn.access | 127.0.0.1:60023 - "GET /api/dashboard-stats/p261010223034416 HTTP/1.1" 200
+2026-10-21 13:56:38 | INFO    | uvicorn.access | 127.0.0.1:50222 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-21 13:56:38 | INFO    | uvicorn.access | 127.0.0.1:50223 - "GET /api/projects HTTP/1.1" 200
+2026-10-21 13:56:39 | INFO    | uvicorn.access | 127.0.0.1:50057 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-21 13:56:57 | INFO    | uvicorn.access | 127.0.0.1:49307 - "GET /api/workspaces/p261010223034416/file?path=AI-%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95%E7%BC%96%E6%8E%92%2F8b6030cb-cdc1-47cf-b9dd-96e9726dfdd1.yaml HTTP/1.1" 200
+2026-10-21 13:57:02 | INFO    | uvicorn.access | 127.0.0.1:53218 - "GET /api/workspaces/p261010223034416/file?path=AI-%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B%2F20260917-170517%2FGET_book_listClickRank_%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B_20260918095700.md HTTP/1.1" 200
+2026-10-21 13:57:06 | INFO    | uvicorn.access | 127.0.0.1:63801 - "GET /api/workspaces/p261010223034416/file?path=AI-%E6%8E%A5%E5%8F%A3%E7%AE%A1%E7%90%86%2F20260917-170517%2F001_GET_friendLink_listIndexLink.md HTTP/1.1" 200
+2026-10-21 13:59:17 | INFO    | httpx | HTTP Request: GET http://novel.hctestedu.com/friendLink/listIndexLink "HTTP/1.1 200 "
+2026-10-21 13:59:17 | INFO    | uvicorn.access | 127.0.0.1:55767 - "POST /api/proxy/request HTTP/1.1" 200
+2026-10-21 13:59:42 | INFO    | httpx | HTTP Request: GET http://127.0.0.1:8001/%7B%7BURL%7D%7D/friendLink/listIndexLink "HTTP/1.1 404 Not Found"
+2026-10-21 13:59:42 | INFO    | uvicorn.access | 127.0.0.1:50854 - "POST /api/proxy/request HTTP/1.1" 200
+2026-10-21 13:59:57 | INFO    | uvicorn.access | 127.0.0.1:65489 - "GET /api/workspaces/p261010223034416/file?path=AI-%E6%8E%A5%E5%8F%A3%E7%AE%A1%E7%90%86%2F20260917-170517%2F003_GET_book_listNewRank.md HTTP/1.1" 200
+2026-10-21 14:00:08 | INFO    | httpx | HTTP Request: GET http://novel.hctestedu.com/book/listNewRank "HTTP/1.1 200 "
+2026-10-21 14:00:08 | INFO    | uvicorn.access | 127.0.0.1:59742 - "POST /api/proxy/request HTTP/1.1" 200
+2026-10-21 14:00:21 | INFO    | uvicorn.access | 127.0.0.1:58390 - "GET /api/workspaces/p261010223034416/file?path=AI-%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B%2F20260917-170517%2FGET_book_listClickRank_%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B_20260918095700.md HTTP/1.1" 200
+2026-10-21 14:00:57 | INFO    | uvicorn.access | 127.0.0.1:59065 - "GET /api/functions/types?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-21 14:00:57 | INFO    | uvicorn.access | 127.0.0.1:59064 - "GET /api/functions?projectId=p261010223034416&includeDisabled=true HTTP/1.1" 200
+2026-10-21 14:00:59 | INFO    | uvicorn.access | 127.0.0.1:62436 - "GET /api/environments?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-21 14:01:02 | INFO    | uvicorn.access | 127.0.0.1:63884 - "GET /api/env-vars?projectId=p261010223034416&env=default HTTP/1.1" 200
+2026-10-21 14:01:33 | INFO    | uvicorn.access | 127.0.0.1:62708 - "GET /api/functions/types?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-21 14:01:33 | INFO    | uvicorn.access | 127.0.0.1:62709 - "GET /api/functions?projectId=p261010223034416&includeDisabled=true HTTP/1.1" 200
+2026-10-21 14:01:34 | INFO    | uvicorn.access | 127.0.0.1:49712 - "GET /api/automation-flows?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-21 14:01:34 | INFO    | uvicorn.access | 127.0.0.1:51992 - "GET /api/automation-plans?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-21 14:01:34 | INFO    | uvicorn.access | 127.0.0.1:51993 - "GET /api/environments?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-21 14:01:34 | INFO    | uvicorn.access | 127.0.0.1:51994 - "GET /api/automation-plans/plan-20261014-203704-%E9%AA%8C%E8%AF%81%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92%E5%88%9B%E5%BB%BA/runs?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-21 14:01:34 | INFO    | uvicorn.access | 127.0.0.1:51995 - "GET /api/automation-plans/plan-api-20260918-111100-%E7%94%A8%E6%88%B7%E7%99%BB%E5%BD%95%E5%85%A8%E6%B5%81%E7%A8%8B%20%2B%20%E7%99%BB%E5%BD%95%E6%88%90%E5%8A%9F%20%E2%86%92%20%E6%9B%B4%E6%96%B0%E7%94%A8%E6%88%B7%E6%98%B5%E7%A7%B0/runs?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-21 14:01:35 | INFO    | uvicorn.access | 127.0.0.1:60613 - "GET /api/automation-reports/plans?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-21 14:01:43 | INFO    | uvicorn.access | 127.0.0.1:52220 - "GET /api/automation-reports/plans/plan-api-20260918-111100-%E7%94%A8%E6%88%B7%E7%99%BB%E5%BD%95%E5%85%A8%E6%B5%81%E7%A8%8B%20%2B%20%E7%99%BB%E5%BD%95%E6%88%90%E5%8A%9F%20%E2%86%92%20%E6%9B%B4%E6%96%B0%E7%94%A8%E6%88%B7%E6%98%B5%E7%A7%B0?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-21 14:01:43 | INFO    | uvicorn.access | 127.0.0.1:55788 - "GET /api/automation-reports/plans/plan-20261014-203920-%E9%AA%8C%E8%AF%81%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92%E5%88%9B%E5%BB%BA-%E5%89%AF%E6%9C%AC?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-21 14:01:43 | INFO    | uvicorn.access | 127.0.0.1:63207 - "GET /api/automation-reports/plans/plan-20261014-203704-%E9%AA%8C%E8%AF%81%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92%E5%88%9B%E5%BB%BA?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-21 16:13:08 | ERROR   | app.error | Unhandled exception: (pymysql.err.OperationalError) (2003, "Can't connect to MySQL server on '192.168.1.111' ([WinError 10051] 向一个无法连接的网络尝试了一个套接字操作。)")
+(Background on this error at: https://sqlalche.me/e/21/e3q8)
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 681, in connect
+    sock = socket.create_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\socket.py", line 851, in create_connection
+    raise exceptions[0]
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\socket.py", line 836, in create_connection
+    sock.connect(sa)
+OSError: [WinError 10051] 向一个无法连接的网络尝试了一个套接字操作。
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 149, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 3287, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 445, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 1303, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 714, in checkout
+    with util.safe_reraise():
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    dbapi_connection = rec.get_connection()
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 872, in get_connection
+    self.__connect()
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 906, in __connect
+    with util.safe_reraise():
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 902, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\create.py", line 645, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\default.py", line 869, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 373, in __init__
+    self.connect()
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 744, in connect
+    raise exc
+pymysql.err.OperationalError: (2003, "Can't connect to MySQL server on '192.168.1.111' ([WinError 10051] 向一个无法连接的网络尝试了一个套接字操作。)")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\cors.py", line 88, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1791, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1800, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1279, in handle
+    await app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 158, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 144, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 481, in app
+    solved_result = await solve_dependencies(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\dependencies\utils.py", line 676, in solve_dependencies
+    solved = await run_in_threadpool(call, **solved_result.values)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\core\deps.py", line 27, in get_current_user
+    user = get_user_by_id(db, payload["sub"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\auth\service.py", line 35, in get_user_by_id
+    row = db.execute(
+          ^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\session.py", line 2473, in execute
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\session.py", line 2350, in _execute_internal
+    conn = self._connection_for_bind(bind)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\session.py", line 2173, in _connection_for_bind
+    return trans._connection_for_bind(engine, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction._connection_for_bind>", line 2, in _connection_for_bind
+    return target(fn, self, bind, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\session.py", line 1203, in _connection_for_bind
+    conn = bind.connect()
+           ^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 3263, in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 151, in __init__
+    Connection._handle_dbapi_exception_noconnection(
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 2420, in _handle_dbapi_exception_noconnection
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 149, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 3287, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 445, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 1303, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 714, in checkout
+    with util.safe_reraise():
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    dbapi_connection = rec.get_connection()
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 872, in get_connection
+    self.__connect()
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 906, in __connect
+    with util.safe_reraise():
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 902, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\create.py", line 645, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\default.py", line 869, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 373, in __init__
+    self.connect()
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 744, in connect
+    raise exc
+sqlalchemy.exc.OperationalError: (pymysql.err.OperationalError) (2003, "Can't connect to MySQL server on '192.168.1.111' ([WinError 10051] 向一个无法连接的网络尝试了一个套接字操作。)")
+(Background on this error at: https://sqlalche.me/e/21/e3q8)
+2026-10-21 16:13:08 | INFO    | uvicorn.access | 127.0.0.1:57994 - "GET /api/projects HTTP/1.1" 500
+2026-10-21 16:13:08 | ERROR   | uvicorn.error | Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 681, in connect
+    sock = socket.create_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\socket.py", line 851, in create_connection
+    raise exceptions[0]
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\socket.py", line 836, in create_connection
+    sock.connect(sa)
+OSError: [WinError 10051] 向一个无法连接的网络尝试了一个套接字操作。
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 149, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 3287, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 445, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 1303, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 714, in checkout
+    with util.safe_reraise():
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    dbapi_connection = rec.get_connection()
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 872, in get_connection
+    self.__connect()
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 906, in __connect
+    with util.safe_reraise():
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 902, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\create.py", line 645, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\default.py", line 869, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 373, in __init__
+    self.connect()
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 744, in connect
+    raise exc
+pymysql.err.OperationalError: (2003, "Can't connect to MySQL server on '192.168.1.111' ([WinError 10051] 向一个无法连接的网络尝试了一个套接字操作。)")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 422, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\applications.py", line 1163, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\cors.py", line 88, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1791, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1800, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1279, in handle
+    await app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 158, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 144, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 481, in app
+    solved_result = await solve_dependencies(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\dependencies\utils.py", line 676, in solve_dependencies
+    solved = await run_in_threadpool(call, **solved_result.values)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\core\deps.py", line 27, in get_current_user
+    user = get_user_by_id(db, payload["sub"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\auth\service.py", line 35, in get_user_by_id
+    row = db.execute(
+          ^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\session.py", line 2473, in execute
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\session.py", line 2350, in _execute_internal
+    conn = self._connection_for_bind(bind)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\session.py", line 2173, in _connection_for_bind
+    return trans._connection_for_bind(engine, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction._connection_for_bind>", line 2, in _connection_for_bind
+    return target(fn, self, bind, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\session.py", line 1203, in _connection_for_bind
+    conn = bind.connect()
+           ^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 3263, in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 151, in __init__
+    Connection._handle_dbapi_exception_noconnection(
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 2420, in _handle_dbapi_exception_noconnection
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 149, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 3287, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 445, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 1303, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 714, in checkout
+    with util.safe_reraise():
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    dbapi_connection = rec.get_connection()
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 872, in get_connection
+    self.__connect()
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 906, in __connect
+    with util.safe_reraise():
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 902, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\create.py", line 645, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\default.py", line 869, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 373, in __init__
+    self.connect()
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 744, in connect
+    raise exc
+sqlalchemy.exc.OperationalError: (pymysql.err.OperationalError) (2003, "Can't connect to MySQL server on '192.168.1.111' ([WinError 10051] 向一个无法连接的网络尝试了一个套接字操作。)")
+(Background on this error at: https://sqlalche.me/e/21/e3q8)
+2026-10-21 16:13:08 | ERROR   | app.error | Unhandled exception: (pymysql.err.OperationalError) (2003, "Can't connect to MySQL server on '192.168.1.111' ([WinError 10051] 向一个无法连接的网络尝试了一个套接字操作。)")
+(Background on this error at: https://sqlalche.me/e/21/e3q8)
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 681, in connect
+    sock = socket.create_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\socket.py", line 851, in create_connection
+    raise exceptions[0]
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\socket.py", line 836, in create_connection
+    sock.connect(sa)
+OSError: [WinError 10051] 向一个无法连接的网络尝试了一个套接字操作。
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 149, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 3287, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 445, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 1303, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 714, in checkout
+    with util.safe_reraise():
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    dbapi_connection = rec.get_connection()
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 872, in get_connection
+    self.__connect()
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 906, in __connect
+    with util.safe_reraise():
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 902, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\create.py", line 645, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\default.py", line 869, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 373, in __init__
+    self.connect()
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 744, in connect
+    raise exc
+pymysql.err.OperationalError: (2003, "Can't connect to MySQL server on '192.168.1.111' ([WinError 10051] 向一个无法连接的网络尝试了一个套接字操作。)")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\cors.py", line 88, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1791, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1800, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1279, in handle
+    await app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 158, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 144, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 481, in app
+    solved_result = await solve_dependencies(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\dependencies\utils.py", line 676, in solve_dependencies
+    solved = await run_in_threadpool(call, **solved_result.values)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\core\deps.py", line 27, in get_current_user
+    user = get_user_by_id(db, payload["sub"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\auth\service.py", line 35, in get_user_by_id
+    row = db.execute(
+          ^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\session.py", line 2473, in execute
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\session.py", line 2350, in _execute_internal
+    conn = self._connection_for_bind(bind)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\session.py", line 2173, in _connection_for_bind
+    return trans._connection_for_bind(engine, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction._connection_for_bind>", line 2, in _connection_for_bind
+    return target(fn, self, bind, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\session.py", line 1203, in _connection_for_bind
+    conn = bind.connect()
+           ^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 3263, in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 151, in __init__
+    Connection._handle_dbapi_exception_noconnection(
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 2420, in _handle_dbapi_exception_noconnection
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 149, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 3287, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 445, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 1303, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 714, in checkout
+    with util.safe_reraise():
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    dbapi_connection = rec.get_connection()
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 872, in get_connection
+    self.__connect()
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 906, in __connect
+    with util.safe_reraise():
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 902, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\create.py", line 645, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\default.py", line 869, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 373, in __init__
+    self.connect()
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 744, in connect
+    raise exc
+sqlalchemy.exc.OperationalError: (pymysql.err.OperationalError) (2003, "Can't connect to MySQL server on '192.168.1.111' ([WinError 10051] 向一个无法连接的网络尝试了一个套接字操作。)")
+(Background on this error at: https://sqlalche.me/e/21/e3q8)
+2026-10-21 16:13:08 | INFO    | uvicorn.access | 127.0.0.1:57993 - "GET /api/auth/me HTTP/1.1" 500
+2026-10-21 16:13:08 | ERROR   | uvicorn.error | Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 681, in connect
+    sock = socket.create_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\socket.py", line 851, in create_connection
+    raise exceptions[0]
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\socket.py", line 836, in create_connection
+    sock.connect(sa)
+OSError: [WinError 10051] 向一个无法连接的网络尝试了一个套接字操作。
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 149, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 3287, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 445, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 1303, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 714, in checkout
+    with util.safe_reraise():
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    dbapi_connection = rec.get_connection()
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 872, in get_connection
+    self.__connect()
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 906, in __connect
+    with util.safe_reraise():
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 902, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\create.py", line 645, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\default.py", line 869, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 373, in __init__
+    self.connect()
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 744, in connect
+    raise exc
+pymysql.err.OperationalError: (2003, "Can't connect to MySQL server on '192.168.1.111' ([WinError 10051] 向一个无法连接的网络尝试了一个套接字操作。)")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 422, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\applications.py", line 1163, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\cors.py", line 88, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1791, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1800, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1279, in handle
+    await app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 158, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 144, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 481, in app
+    solved_result = await solve_dependencies(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\dependencies\utils.py", line 676, in solve_dependencies
+    solved = await run_in_threadpool(call, **solved_result.values)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\_backends\_asyncio.py", line 2706, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\_backends\_asyncio.py", line 1100, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\core\deps.py", line 27, in get_current_user
+    user = get_user_by_id(db, payload["sub"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\auth\service.py", line 35, in get_user_by_id
+    row = db.execute(
+          ^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\session.py", line 2473, in execute
+    return self._execute_internal(
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\session.py", line 2350, in _execute_internal
+    conn = self._connection_for_bind(bind)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\session.py", line 2173, in _connection_for_bind
+    return trans._connection_for_bind(engine, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<sqlalchemy generated _go() wrapper for sqlalchemy.orm.session.SessionTransaction._connection_for_bind>", line 2, in _connection_for_bind
+    return target(fn, self, bind, execution_options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\state_changes.py", line 137, in _go
+    ret_value = fn(self, *arg, **kw)
+                ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\orm\session.py", line 1203, in _connection_for_bind
+    conn = bind.connect()
+           ^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 3263, in connect
+    return self._connection_cls(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 151, in __init__
+    Connection._handle_dbapi_exception_noconnection(
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 2420, in _handle_dbapi_exception_noconnection
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 149, in __init__
+    self._dbapi_connection = engine.raw_connection()
+                             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\base.py", line 3287, in raw_connection
+    return self.pool.connect()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 445, in connect
+    return _ConnectionFairy._checkout(self)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 1303, in _checkout
+    fairy = _ConnectionRecord.checkout(pool)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 714, in checkout
+    with util.safe_reraise():
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 712, in checkout
+    dbapi_connection = rec.get_connection()
+                       ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 872, in get_connection
+    self.__connect()
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 906, in __connect
+    with util.safe_reraise():
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\util\langhelpers.py", line 166, in __exit__
+    raise exc_value.with_traceback(exc_tb)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\pool\base.py", line 902, in __connect
+    self.dbapi_connection = connection = pool._invoke_creator(self)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\create.py", line 645, in connect
+    return dialect.connect(*cargs_tup, **cparams)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\sqlalchemy\engine\default.py", line 869, in connect
+    return self.loaded_dbapi.connect(*cargs, **cparams)  # type: ignore[no-any-return]  # NOQA: E501
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 373, in __init__
+    self.connect()
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\pymysql\connections.py", line 744, in connect
+    raise exc
+sqlalchemy.exc.OperationalError: (pymysql.err.OperationalError) (2003, "Can't connect to MySQL server on '192.168.1.111' ([WinError 10051] 向一个无法连接的网络尝试了一个套接字操作。)")
+(Background on this error at: https://sqlalche.me/e/21/e3q8)
+2026-10-21 16:13:12 | INFO    | uvicorn.access | 127.0.0.1:51791 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-21 16:13:12 | INFO    | uvicorn.access | 127.0.0.1:51790 - "GET /api/projects HTTP/1.1" 200
+2026-10-21 16:13:12 | INFO    | uvicorn.access | 127.0.0.1:51796 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-21 17:29:30 | INFO    | uvicorn.access | 127.0.0.1:64407 - "GET /api/projects HTTP/1.1" 200
+2026-10-21 17:29:30 | INFO    | uvicorn.access | 127.0.0.1:64408 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-21 17:29:30 | INFO    | uvicorn.access | 127.0.0.1:64411 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-21 17:29:32 | INFO    | uvicorn.access | 127.0.0.1:51053 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-21 17:29:32 | INFO    | uvicorn.access | 127.0.0.1:51052 - "GET /api/projects HTTP/1.1" 200
+2026-10-21 17:29:32 | INFO    | uvicorn.access | 127.0.0.1:51054 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-21 17:46:31 | INFO    | uvicorn.access | 127.0.0.1:62409 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-21 17:46:31 | INFO    | uvicorn.access | 127.0.0.1:62408 - "GET /api/projects HTTP/1.1" 200
+2026-10-21 17:46:32 | INFO    | uvicorn.access | 127.0.0.1:56945 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-21 17:46:32 | INFO    | uvicorn.access | 127.0.0.1:62290 - "GET /api/projects HTTP/1.1" 200
+2026-10-21 17:46:32 | INFO    | uvicorn.access | 127.0.0.1:61890 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-21 17:46:32 | INFO    | uvicorn.access | 127.0.0.1:62292 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-21 18:52:24 | INFO    | uvicorn.access | 127.0.0.1:59110 - "GET /api/projects HTTP/1.1" 200
+2026-10-21 18:52:24 | INFO    | uvicorn.access | 127.0.0.1:59111 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-21 18:52:24 | INFO    | uvicorn.access | 127.0.0.1:51900 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-21 18:52:24 | INFO    | uvicorn.access | 127.0.0.1:51898 - "GET /api/projects HTTP/1.1" 200
+2026-10-21 18:52:24 | INFO    | uvicorn.access | 127.0.0.1:64636 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-21 18:52:24 | INFO    | uvicorn.access | 127.0.0.1:56112 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-21 18:57:43 | INFO    | uvicorn.access | 127.0.0.1:58683 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-21 18:57:43 | INFO    | uvicorn.access | 127.0.0.1:59463 - "GET /api/projects HTTP/1.1" 200
+2026-10-21 18:57:43 | INFO    | uvicorn.access | 127.0.0.1:50747 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-21 18:57:43 | INFO    | uvicorn.access | 127.0.0.1:50746 - "GET /api/projects HTTP/1.1" 200
+2026-10-21 18:57:44 | INFO    | uvicorn.access | 127.0.0.1:61717 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-21 18:57:44 | INFO    | uvicorn.access | 127.0.0.1:61167 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-21 19:05:46 | INFO    | uvicorn.access | 127.0.0.1:55957 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-21 19:05:46 | INFO    | uvicorn.access | 127.0.0.1:60917 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-21 19:05:46 | INFO    | uvicorn.access | 127.0.0.1:55956 - "GET /api/projects HTTP/1.1" 200
+2026-10-21 19:05:46 | INFO    | uvicorn.access | 127.0.0.1:51783 - "GET /api/projects HTTP/1.1" 200
+2026-10-21 19:05:46 | INFO    | uvicorn.access | 127.0.0.1:51618 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-21 19:05:46 | INFO    | uvicorn.access | 127.0.0.1:62223 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-22 14:08:46 | INFO    | uvicorn.access | 127.0.0.1:56296 - "GET /docs HTTP/1.1" 200
+2026-10-22 14:08:57 | INFO    | uvicorn.access | 127.0.0.1:50037 - "GET /openapi.json HTTP/1.1" 200
+2026-10-22 14:08:57 | INFO    | uvicorn.access | 127.0.0.1:50039 - "GET /openapi.json HTTP/1.1" 200
+2026-10-22 14:10:14 | INFO    | uvicorn.access | 127.0.0.1:63069 - "POST /api/auth/login HTTP/1.1" 200
+2026-10-22 14:10:14 | INFO    | uvicorn.access | 127.0.0.1:63072 - "GET /api/automation-plans HTTP/1.1" 401
+2026-10-22 14:10:19 | INFO    | uvicorn.access | 127.0.0.1:64566 - "GET /openapi.json HTTP/1.1" 200
+2026-10-22 14:10:19 | INFO    | uvicorn.access | 127.0.0.1:64567 - "GET /openapi.json HTTP/1.1" 200
+2026-10-22 14:10:36 | INFO    | uvicorn.access | 127.0.0.1:52703 - "POST /api/auth/login HTTP/1.1" 200
+2026-10-22 14:10:36 | INFO    | uvicorn.access | 127.0.0.1:52706 - "GET /api/automation-plans HTTP/1.1" 422
+2026-10-22 14:10:36 | INFO    | uvicorn.access | 127.0.0.1:52709 - "GET /api/projects HTTP/1.1" 200
+2026-10-22 14:11:13 | INFO    | uvicorn.access | 127.0.0.1:58336 - "GET /api/projects HTTP/1.1" 401
+2026-10-22 14:11:13 | INFO    | uvicorn.access | 127.0.0.1:58337 - "GET /api/auth/me HTTP/1.1" 401
+2026-10-22 14:11:19 | INFO    | uvicorn.access | 127.0.0.1:64336 - "POST /api/auth/login HTTP/1.1" 200
+2026-10-22 14:11:19 | INFO    | uvicorn.access | 127.0.0.1:53658 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-22 14:11:19 | INFO    | uvicorn.access | 127.0.0.1:53657 - "GET /api/projects HTTP/1.1" 200
+2026-10-22 14:11:20 | INFO    | uvicorn.access | 127.0.0.1:55506 - "GET /api/dashboard-stats/p261010223034416 HTTP/1.1" 200
+2026-10-22 14:11:25 | INFO    | uvicorn.access | 127.0.0.1:50694 - "GET /api/automation-flows?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-22 14:11:27 | INFO    | uvicorn.access | 127.0.0.1:57942 - "GET /api/automation-plans?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-22 14:11:27 | INFO    | uvicorn.access | 127.0.0.1:57943 - "GET /api/environments?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-22 14:11:27 | INFO    | uvicorn.access | 127.0.0.1:57944 - "GET /api/automation-plans/plan-20261014-203704-%E9%AA%8C%E8%AF%81%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92%E5%88%9B%E5%BB%BA/runs?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-22 14:11:27 | INFO    | uvicorn.access | 127.0.0.1:57945 - "GET /api/automation-plans/plan-api-20260918-111100-%E7%94%A8%E6%88%B7%E7%99%BB%E5%BD%95%E5%85%A8%E6%B5%81%E7%A8%8B%20%2B%20%E7%99%BB%E5%BD%95%E6%88%90%E5%8A%9F%20%E2%86%92%20%E6%9B%B4%E6%96%B0%E7%94%A8%E6%88%B7%E6%98%B5%E7%A7%B0/runs?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-22 14:11:28 | INFO    | uvicorn.access | 127.0.0.1:54530 - "GET /api/automation-reports/plans?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-22 14:11:29 | INFO    | uvicorn.access | 127.0.0.1:54443 - "GET /api/functions/types?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-22 14:11:29 | INFO    | uvicorn.access | 127.0.0.1:54444 - "GET /api/functions?projectId=p261010223034416&includeDisabled=true HTTP/1.1" 200
+2026-10-22 14:11:30 | INFO    | uvicorn.access | 127.0.0.1:63193 - "GET /api/environments?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-22 14:11:30 | INFO    | uvicorn.access | 127.0.0.1:54772 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-22 14:11:31 | INFO    | uvicorn.access | 127.0.0.1:53617 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-22 14:11:31 | INFO    | uvicorn.access | 127.0.0.1:53618 - "GET /api/projects HTTP/1.1" 200
+2026-10-22 14:12:03 | INFO    | uvicorn.access | 127.0.0.1:60909 - "GET /api/workspaces/p261010223034416/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E9%80%9A%E7%94%A8%E5%B7%A5%E5%85%B7%2Fgenerate_nick_name.py HTTP/1.1" 200
+2026-10-22 14:12:15 | INFO    | uvicorn.access | 127.0.0.1:63063 - "GET /api/workspaces/p261010223034416/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E9%80%9A%E7%94%A8%E5%B7%A5%E5%85%B7%2Fget_login_credentials.py HTTP/1.1" 200
+2026-10-22 14:12:16 | INFO    | uvicorn.access | 127.0.0.1:58645 - "GET /api/workspaces/p261010223034416/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E9%80%9A%E7%94%A8%E5%B7%A5%E5%85%B7%2Fgenerate_nick_name.py HTTP/1.1" 200
+2026-10-22 14:12:22 | INFO    | uvicorn.access | 127.0.0.1:59481 - "GET /api/workspaces/p261010223034416/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E9%80%9A%E7%94%A8%E5%B7%A5%E5%85%B7%2Fget_login_credentials.py HTTP/1.1" 200
+2026-10-22 14:12:23 | INFO    | uvicorn.access | 127.0.0.1:55753 - "GET /api/workspaces/p261010223034416/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E9%80%9A%E7%94%A8%E5%B7%A5%E5%85%B7%2Fgenerate_nick_name.py HTTP/1.1" 200
+2026-10-22 14:12:34 | INFO    | uvicorn.access | 127.0.0.1:62994 - "GET /api/workspaces/p261010223034416/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E9%80%9A%E7%94%A8%E5%B7%A5%E5%85%B7%2Fget_login_credentials.py HTTP/1.1" 200
+2026-10-22 14:12:35 | INFO    | uvicorn.access | 127.0.0.1:63648 - "GET /api/workspaces/p261010223034416/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E9%80%9A%E7%94%A8%E5%B7%A5%E5%85%B7%2Fgenerate_nick_name.py HTTP/1.1" 200
+2026-10-22 14:31:01 | INFO    | uvicorn.access | 127.0.0.1:59938 - "POST /api/auth/login HTTP/1.1" 200
+2026-10-22 14:31:01 | INFO    | uvicorn.access | 127.0.0.1:58644 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-22 14:31:01 | INFO    | uvicorn.access | 127.0.0.1:58643 - "GET /api/projects HTTP/1.1" 200
+2026-10-22 14:31:02 | INFO    | uvicorn.access | 127.0.0.1:61443 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-22 16:40:45 | INFO    | uvicorn.access | 127.0.0.1:57951 - "GET /api/projects HTTP/1.1" 401
+2026-10-22 16:40:45 | INFO    | uvicorn.access | 127.0.0.1:57952 - "GET /api/auth/me HTTP/1.1" 401
+2026-10-22 16:40:52 | INFO    | uvicorn.access | 127.0.0.1:52908 - "POST /api/auth/login HTTP/1.1" 200
+2026-10-22 16:40:53 | INFO    | uvicorn.access | 127.0.0.1:56765 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-22 16:40:53 | INFO    | uvicorn.access | 127.0.0.1:56764 - "GET /api/projects HTTP/1.1" 200
+2026-10-22 16:40:53 | INFO    | uvicorn.access | 127.0.0.1:56768 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-22 16:40:56 | INFO    | uvicorn.access | 127.0.0.1:60820 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-22 16:40:56 | INFO    | uvicorn.access | 127.0.0.1:60819 - "GET /api/projects HTTP/1.1" 200
+2026-10-22 16:40:56 | INFO    | uvicorn.access | 127.0.0.1:60821 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-22 16:41:04 | INFO    | uvicorn.access | 127.0.0.1:61261 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-22 16:41:04 | INFO    | uvicorn.access | 127.0.0.1:60693 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-22 16:41:04 | INFO    | uvicorn.access | 127.0.0.1:57799 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-22 16:41:09 | INFO    | uvicorn.access | 127.0.0.1:58656 - "GET /api/environments?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-22 16:41:10 | INFO    | uvicorn.access | 127.0.0.1:52880 - "GET /api/functions/types?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-22 16:41:10 | INFO    | uvicorn.access | 127.0.0.1:52879 - "GET /api/functions?projectId=p261010223034416&includeDisabled=true HTTP/1.1" 200
+2026-10-22 16:41:47 | INFO    | uvicorn.access | 127.0.0.1:58892 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-22 16:41:47 | INFO    | uvicorn.access | 127.0.0.1:58891 - "GET /api/projects HTTP/1.1" 200
+2026-10-22 16:41:47 | INFO    | uvicorn.access | 127.0.0.1:58893 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-22 16:41:55 | INFO    | uvicorn.access | 127.0.0.1:62716 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-22 16:41:55 | INFO    | uvicorn.access | 127.0.0.1:54258 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-22 16:41:55 | INFO    | uvicorn.access | 127.0.0.1:53297 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-22 16:42:25 | INFO    | uvicorn.access | 127.0.0.1:55185 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-22 16:42:25 | INFO    | uvicorn.access | 127.0.0.1:55184 - "GET /api/projects HTTP/1.1" 200
+2026-10-22 16:42:25 | INFO    | uvicorn.access | 127.0.0.1:55186 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-22 16:42:31 | INFO    | uvicorn.access | 127.0.0.1:56418 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-22 16:42:31 | INFO    | uvicorn.access | 127.0.0.1:56417 - "GET /api/projects HTTP/1.1" 200
+2026-10-22 16:42:31 | INFO    | uvicorn.access | 127.0.0.1:56419 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-22 16:42:53 | INFO    | uvicorn.access | 127.0.0.1:58064 - "POST /api/auth/login HTTP/1.1" 200
+2026-10-22 16:42:53 | INFO    | uvicorn.access | 127.0.0.1:63821 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-22 16:42:53 | INFO    | uvicorn.access | 127.0.0.1:63820 - "GET /api/projects HTTP/1.1" 200
+2026-10-22 16:42:53 | INFO    | uvicorn.access | 127.0.0.1:63822 - "GET /api/dashboard-stats/p261010223049775 HTTP/1.1" 200
+2026-10-22 16:42:53 | INFO    | uvicorn.access | 127.0.0.1:61480 - "GET /api/dashboard-stats/p261010223049775 HTTP/1.1" 200
+2026-10-22 16:42:55 | INFO    | uvicorn.access | 127.0.0.1:54444 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-22 16:42:55 | INFO    | uvicorn.access | 127.0.0.1:52630 - "GET /api/environments?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-22 16:42:56 | INFO    | uvicorn.access | 127.0.0.1:54406 - "GET /api/functions/types?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-22 16:42:56 | INFO    | uvicorn.access | 127.0.0.1:54407 - "GET /api/functions?projectId=p261010223049775&includeDisabled=true HTTP/1.1" 200
+2026-10-22 17:16:17 | INFO    | uvicorn.access | 127.0.0.1:52989 - "POST /api/auth/login HTTP/1.1" 400
+2026-10-22 17:16:20 | INFO    | uvicorn.access | 127.0.0.1:53391 - "POST /api/auth/login HTTP/1.1" 400
+2026-10-22 17:16:31 | INFO    | uvicorn.access | 127.0.0.1:59672 - "POST /api/auth/login HTTP/1.1" 400
+2026-10-22 17:33:06 | INFO    | uvicorn.access | 127.0.0.1:65382 - "POST /api/auth/login HTTP/1.1" 400
+2026-10-22 17:33:16 | INFO    | uvicorn.access | 127.0.0.1:60429 - "POST /api/auth/login HTTP/1.1" 400
+2026-10-22 17:33:27 | INFO    | uvicorn.access | 127.0.0.1:62125 - "POST /api/auth/login HTTP/1.1" 400
+2026-10-22 17:33:45 | INFO    | uvicorn.access | 127.0.0.1:61889 - "POST /api/auth/login HTTP/1.1" 400
+2026-10-22 17:34:52 | INFO    | uvicorn.access | 127.0.0.1:51546 - "POST /api/auth/login HTTP/1.1" 200
+2026-10-22 19:06:12 | INFO    | uvicorn.access | 127.0.0.1:61294 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-22 19:06:12 | INFO    | uvicorn.access | 127.0.0.1:52169 - "GET /api/projects HTTP/1.1" 200
+2026-10-22 19:06:12 | INFO    | uvicorn.access | 127.0.0.1:60171 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-22 19:09:52 | INFO    | uvicorn.access | 127.0.0.1:59151 - "POST /api/auth/login HTTP/1.1" 200
+2026-10-22 19:09:53 | INFO    | uvicorn.access | 127.0.0.1:60391 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-22 19:09:53 | INFO    | uvicorn.access | 127.0.0.1:60390 - "GET /api/projects HTTP/1.1" 200
+2026-10-22 19:09:53 | INFO    | uvicorn.access | 127.0.0.1:50376 - "GET /api/workspaces/p261012195100507/tree?depth=10 HTTP/1.1" 200
+2026-10-22 19:09:55 | INFO    | uvicorn.access | 127.0.0.1:56158 - "GET /api/environments?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-22 19:09:56 | INFO    | uvicorn.access | 127.0.0.1:56202 - "GET /api/functions/types?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-22 19:09:56 | INFO    | uvicorn.access | 127.0.0.1:56203 - "GET /api/functions?projectId=p261012195100507&includeDisabled=true HTTP/1.1" 200
+2026-10-22 19:09:59 | INFO    | uvicorn.access | 127.0.0.1:54119 - "GET /api/automation-flows?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-22 19:10:00 | INFO    | uvicorn.access | 127.0.0.1:62838 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-22 19:10:00 | INFO    | uvicorn.access | 127.0.0.1:62839 - "GET /api/projects HTTP/1.1" 200
+2026-10-22 19:10:03 | INFO    | uvicorn.access | 127.0.0.1:59287 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-22 19:10:03 | INFO    | uvicorn.access | 127.0.0.1:59876 - "GET /api/projects HTTP/1.1" 200
+2026-10-22 19:10:03 | INFO    | uvicorn.access | 127.0.0.1:54842 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-22 19:10:04 | INFO    | uvicorn.access | 127.0.0.1:63090 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-22 19:10:22 | INFO    | uvicorn.access | 127.0.0.1:51173 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-22 19:10:22 | INFO    | uvicorn.access | 127.0.0.1:51172 - "GET /api/projects HTTP/1.1" 200
+2026-10-22 19:10:23 | INFO    | uvicorn.access | 127.0.0.1:51174 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-22 19:10:24 | INFO    | uvicorn.access | 127.0.0.1:57398 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-22 19:10:24 | INFO    | uvicorn.access | 127.0.0.1:58939 - "GET /api/projects HTTP/1.1" 200
+2026-10-22 19:10:35 | INFO    | uvicorn.access | 127.0.0.1:55046 - "GET /api/environments?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-22 19:10:36 | INFO    | uvicorn.access | 127.0.0.1:56885 - "GET /api/functions/types?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-22 19:10:36 | INFO    | uvicorn.access | 127.0.0.1:56886 - "GET /api/functions?projectId=p261010223049775&includeDisabled=true HTTP/1.1" 200
+2026-10-22 19:10:36 | INFO    | uvicorn.access | 127.0.0.1:50588 - "GET /api/automation-flows?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-22 19:10:40 | INFO    | uvicorn.access | 127.0.0.1:54549 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-22 19:10:40 | INFO    | uvicorn.access | 127.0.0.1:54548 - "GET /api/projects HTTP/1.1" 200
+2026-10-22 19:10:40 | INFO    | uvicorn.access | 127.0.0.1:54550 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200

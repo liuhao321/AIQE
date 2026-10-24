@@ -1,0 +1,29 @@
+2026-10-14 16:48:47 | INFO    | uvicorn.error | Started server process [8360]
+2026-10-14 16:48:47 | INFO    | uvicorn.error | Waiting for application startup.
+2026-10-14 16:48:47 | INFO    | uvicorn.error | Application startup complete.
+2026-10-14 16:48:47 | INFO    | uvicorn.error | Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-10-14 16:48:47 | INFO    | uvicorn.access | 127.0.0.1:57068 - "GET /health HTTP/1.1" 200
+2026-10-14 16:50:38 | INFO    | uvicorn.access | 127.0.0.1:59752 - "GET /health HTTP/1.1" 200
+2026-10-14 16:50:52 | INFO    | uvicorn.access | 127.0.0.1:56573 - "GET /api/users?pageSize=1 HTTP/1.1" 200
+2026-10-14 16:50:52 | INFO    | uvicorn.access | 127.0.0.1:56574 - "GET /api/projects HTTP/1.1" 200
+2026-10-14 16:50:52 | INFO    | uvicorn.access | 127.0.0.1:56575 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-14 16:50:59 | INFO    | uvicorn.access | 127.0.0.1:57737 - "GET /api/workspaces/p261012195100507/tree?depth=10 HTTP/1.1" 200
+2026-10-14 16:51:03 | INFO    | uvicorn.access | 127.0.0.1:57366 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-14 16:51:03 | INFO    | uvicorn.access | 127.0.0.1:57367 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-14 16:51:03 | INFO    | uvicorn.access | 127.0.0.1:57368 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-14 16:51:10 | INFO    | uvicorn.access | 127.0.0.1:63581 - "GET /api/workspaces/p261010223049775/file?path=AI-%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92%2Fplan-app-20260917-153652-%E6%8B%89%E6%8B%89%E8%B4%A7APP-%E7%99%BB%E5%BD%95%E2%86%92%E4%B8%80%E9%94%AE%E4%B8%8B%E5%8D%95%E2%86%92%E6%B7%BB%E5%8A%A0%E5%8F%91%E8%B4%A7%E4%BA%BA%E4%BF%A1%E6%81%AF%EF%BC%88%E6%A0%B8%E5%BF%83%E6%B5%81%E7%A8%8B%EF%BC%89%2Fmeta.yaml HTTP/1.1" 200
+2026-10-14 16:51:28 | INFO    | uvicorn.access | 127.0.0.1:55550 - "POST /api/auth/login HTTP/1.1" 200
+2026-10-14 16:53:18 | INFO    | uvicorn.access | 127.0.0.1:50637 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-14 16:53:18 | INFO    | uvicorn.access | 127.0.0.1:50815 - "GET /api/projects HTTP/1.1" 200
+2026-10-14 16:53:21 | INFO    | uvicorn.access | 127.0.0.1:61593 - "GET /api/environments?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-14 17:01:31 | INFO    | uvicorn.access | 127.0.0.1:61159 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-14 17:01:31 | INFO    | uvicorn.access | 127.0.0.1:61158 - "GET /api/projects HTTP/1.1" 200
+2026-10-14 17:01:31 | INFO    | uvicorn.access | 127.0.0.1:61160 - "GET /api/environments?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-14 17:08:33 | INFO    | uvicorn.access | 127.0.0.1:58318 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-14 17:08:33 | INFO    | uvicorn.access | 127.0.0.1:58317 - "GET /api/projects HTTP/1.1" 200
+2026-10-14 17:08:33 | INFO    | uvicorn.access | 127.0.0.1:58319 - "GET /api/environments?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-14 17:08:34 | INFO    | uvicorn.access | 127.0.0.1:54921 - "GET /api/automation-flows?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-14 17:08:35 | INFO    | uvicorn.access | 127.0.0.1:54922 - "GET /api/automation-plans?projectId=p261010223049775 HTTP/1.1" 404
+2026-10-14 17:08:39 | INFO    | uvicorn.access | 127.0.0.1:62397 - "GET /docs HTTP/1.1" 200
+2026-10-14 17:08:46 | INFO    | uvicorn.access | 127.0.0.1:60166 - "GET /api/automation-plans?projectId=p261010223049775 HTTP/1.1" 404
+2026-10-14 17:09:15 | INFO    | uvicorn.access | 127.0.0.1:62462 - "GET /openapi.json HTTP/1.1" 200

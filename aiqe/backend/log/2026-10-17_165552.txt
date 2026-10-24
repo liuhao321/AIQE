@@ -1,0 +1,523 @@
+2026-10-17 16:55:55 | INFO    | uvicorn.error | Started server process [12812]
+2026-10-17 16:55:55 | INFO    | uvicorn.error | Waiting for application startup.
+2026-10-17 16:55:55 | INFO    | uvicorn.error | Application startup complete.
+2026-10-17 16:55:55 | INFO    | uvicorn.error | Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+2026-10-17 16:56:04 | INFO    | uvicorn.access | 127.0.0.1:56039 - "GET /docs HTTP/1.1" 200
+2026-10-17 16:56:48 | INFO    | uvicorn.access | 127.0.0.1:49941 - "GET /api/projects HTTP/1.1" 401
+2026-10-17 16:56:48 | INFO    | uvicorn.access | 127.0.0.1:49942 - "GET /api/auth/me HTTP/1.1" 401
+2026-10-17 16:56:51 | INFO    | uvicorn.access | 127.0.0.1:50426 - "POST /api/auth/login HTTP/1.1" 200
+2026-10-17 16:56:52 | INFO    | uvicorn.access | 127.0.0.1:50429 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-17 16:56:52 | INFO    | uvicorn.access | 127.0.0.1:50428 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 16:56:52 | INFO    | uvicorn.access | 127.0.0.1:50431 - "GET /api/dashboard-stats/p261010223034416 HTTP/1.1" 200
+2026-10-17 16:56:53 | INFO    | uvicorn.access | 127.0.0.1:52586 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-17 16:56:53 | INFO    | uvicorn.access | 127.0.0.1:52587 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 16:56:55 | INFO    | uvicorn.access | 127.0.0.1:63084 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-17 16:57:16 | INFO    | uvicorn.access | 127.0.0.1:57322 - "GET /api/workspaces/p261010223034416/file?path=AI-%E4%BF%A1%E6%81%AF%E9%87%87%E9%9B%86%2F20260917-170517%2Fraw10.json HTTP/1.1" 200
+2026-10-17 16:57:16 | INFO    | uvicorn.access | 127.0.0.1:57897 - "GET /api/workspaces/p261010223034416/file?path=AI-%E4%BF%A1%E6%81%AF%E9%87%87%E9%9B%86%2F20260917-170517%2Fraw07.json HTTP/1.1" 200
+2026-10-17 16:57:17 | INFO    | uvicorn.access | 127.0.0.1:60592 - "GET /api/workspaces/p261010223034416/file?path=AI-%E4%BF%A1%E6%81%AF%E9%87%87%E9%9B%86%2F20260917-170517%2Fraw04.json HTTP/1.1" 200
+2026-10-17 16:57:18 | INFO    | uvicorn.access | 127.0.0.1:54243 - "GET /api/workspaces/p261010223034416/file?path=AI-%E4%BF%A1%E6%81%AF%E9%87%87%E9%9B%86%2F20260917-170517%2Fraw09.json HTTP/1.1" 200
+2026-10-17 16:58:54 | INFO    | uvicorn.access | 127.0.0.1:64242 - "GET /api/environments?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-17 16:58:57 | INFO    | uvicorn.access | 127.0.0.1:58088 - "GET /api/automation-flows?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-17 16:59:02 | INFO    | uvicorn.access | 127.0.0.1:58114 - "GET /api/automation-reports/plans?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-17 16:59:06 | INFO    | uvicorn.access | 127.0.0.1:58115 - "GET /api/automation-reports/plans/plan-20261014-203704-%E9%AA%8C%E8%AF%81%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92%E5%88%9B%E5%BB%BA?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-17 16:59:08 | INFO    | uvicorn.access | 127.0.0.1:63234 - "GET /api/automation-plans?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-17 16:59:08 | INFO    | uvicorn.access | 127.0.0.1:63237 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-17 16:59:12 | INFO    | uvicorn.access | 127.0.0.1:63238 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 16:59:12 | INFO    | uvicorn.access | 127.0.0.1:63235 - "GET /api/environments?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-17 16:59:12 | INFO    | uvicorn.access | 127.0.0.1:63240 - "GET /api/automation-plans/plan-20261014-203704-%E9%AA%8C%E8%AF%81%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92%E5%88%9B%E5%BB%BA/runs?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-17 16:59:12 | INFO    | uvicorn.access | 127.0.0.1:62898 - "GET /api/automation-plans/plan-api-20260918-111100-%E7%94%A8%E6%88%B7%E7%99%BB%E5%BD%95%E5%85%A8%E6%B5%81%E7%A8%8B%20%2B%20%E7%99%BB%E5%BD%95%E6%88%90%E5%8A%9F%20%E2%86%92%20%E6%9B%B4%E6%96%B0%E7%94%A8%E6%88%B7%E6%98%B5%E7%A7%B0/runs?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-17 16:59:26 | INFO    | uvicorn.access | 127.0.0.1:62258 - "GET /api/workspaces/p261012195100507/tree?depth=10 HTTP/1.1" 200
+2026-10-17 16:59:37 | INFO    | uvicorn.access | 127.0.0.1:60684 - "GET /api/workspaces/p261012195100507/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E6%95%B0%E6%8D%AE%E7%94%9F%E6%88%90%2Fgen_phone.py HTTP/1.1" 200
+2026-10-17 16:59:51 | INFO    | uvicorn.access | 127.0.0.1:58985 - "GET /api/workspaces/p261012195100507/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E6%95%B0%E6%8D%AE%E7%94%9F%E6%88%90%2Frandom_phone.py HTTP/1.1" 200
+2026-10-17 16:59:54 | INFO    | uvicorn.access | 127.0.0.1:52614 - "GET /api/workspaces/p261012195100507/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E6%95%B0%E6%8D%AE%E7%94%9F%E6%88%90%2Fgen_phone.py HTTP/1.1" 200
+2026-10-17 16:59:55 | INFO    | uvicorn.access | 127.0.0.1:60851 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-17 16:59:55 | INFO    | uvicorn.access | 127.0.0.1:60850 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 16:59:55 | INFO    | uvicorn.access | 127.0.0.1:60852 - "GET /api/workspaces/p261012195100507/tree?depth=10 HTTP/1.1" 200
+2026-10-17 16:59:57 | INFO    | uvicorn.access | 127.0.0.1:64554 - "GET /api/workspaces/p261012195100507/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E6%95%B0%E6%8D%AE%E7%94%9F%E6%88%90%2Fgen_phone.meta.yaml HTTP/1.1" 200
+2026-10-17 17:00:59 | INFO    | uvicorn.access | 127.0.0.1:64961 - "GET /api/functions/types?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:00:59 | INFO    | uvicorn.access | 127.0.0.1:64962 - "GET /api/functions?projectId=p261012195100507&includeDisabled=true HTTP/1.1" 200
+2026-10-17 17:01:00 | INFO    | uvicorn.access | 127.0.0.1:64964 - "GET /api/environments?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:01:05 | INFO    | uvicorn.access | 127.0.0.1:53376 - "GET /api/functions/days_diff?projectId=p261012195100507&type=%E6%97%B6%E9%97%B4%E5%A4%84%E7%90%86 HTTP/1.1" 200
+2026-10-17 17:01:05 | INFO    | uvicorn.access | 127.0.0.1:53377 - "GET /api/environments?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:01:16 | INFO    | uvicorn.access | 127.0.0.1:55383 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-17 17:01:16 | INFO    | uvicorn.access | 127.0.0.1:55382 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:01:16 | INFO    | uvicorn.access | 127.0.0.1:55384 - "GET /api/functions/types?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:01:16 | INFO    | uvicorn.access | 127.0.0.1:55385 - "GET /api/functions?projectId=p261012195100507&includeDisabled=true HTTP/1.1" 200
+2026-10-17 17:01:30 | INFO    | uvicorn.access | 127.0.0.1:50420 - "GET /api/automation-flows?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:01:31 | INFO    | uvicorn.access | 127.0.0.1:50421 - "GET /api/automation-flows/f3248a21-fc0b-4909-99a9-c87cb17791b9?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:01:33 | INFO    | uvicorn.access | 127.0.0.1:50422 - "GET /api/functions?projectId=p261012195100507&includeDisabled=true HTTP/1.1" 200
+2026-10-17 17:01:41 | INFO    | uvicorn.access | 127.0.0.1:54171 - "GET /api/functions/types?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:01:41 | INFO    | uvicorn.access | 127.0.0.1:54172 - "GET /api/functions?projectId=p261012195100507&includeDisabled=true HTTP/1.1" 200
+2026-10-17 17:01:43 | INFO    | uvicorn.access | 127.0.0.1:63938 - "GET /api/functions/days_diff?projectId=p261012195100507&type=%E6%97%B6%E9%97%B4%E5%A4%84%E7%90%86 HTTP/1.1" 200
+2026-10-17 17:01:43 | INFO    | uvicorn.access | 127.0.0.1:63937 - "GET /api/environments?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:02:12 | INFO    | uvicorn.access | 127.0.0.1:63186 - "GET /api/environments?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:02:14 | INFO    | uvicorn.access | 127.0.0.1:63191 - "GET /api/functions/types?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:02:14 | INFO    | uvicorn.access | 127.0.0.1:55758 - "GET /api/functions?projectId=p261012195100507&includeDisabled=true HTTP/1.1" 200
+2026-10-17 17:02:16 | INFO    | uvicorn.access | 127.0.0.1:59469 - "GET /api/functions/days_diff?projectId=p261012195100507&type=%E6%97%B6%E9%97%B4%E5%A4%84%E7%90%86 HTTP/1.1" 200
+2026-10-17 17:02:16 | INFO    | uvicorn.access | 127.0.0.1:59470 - "GET /api/environments?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:02:21 | INFO    | uvicorn.access | 127.0.0.1:51726 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-17 17:02:21 | INFO    | uvicorn.access | 127.0.0.1:51725 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:02:21 | INFO    | uvicorn.access | 127.0.0.1:51727 - "GET /api/functions/types?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:02:21 | INFO    | uvicorn.access | 127.0.0.1:51728 - "GET /api/functions?projectId=p261012195100507&includeDisabled=true HTTP/1.1" 200
+2026-10-17 17:02:23 | INFO    | uvicorn.access | 127.0.0.1:51729 - "GET /api/functions/days_diff?projectId=p261012195100507&type=%E6%97%B6%E9%97%B4%E5%A4%84%E7%90%86 HTTP/1.1" 200
+2026-10-17 17:02:23 | INFO    | uvicorn.access | 127.0.0.1:51730 - "GET /api/environments?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:03:03 | INFO    | uvicorn.access | 127.0.0.1:54053 - "GET /api/environments?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:03:04 | INFO    | uvicorn.access | 127.0.0.1:49672 - "GET /api/workspaces/p261012195100507/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:03:04 | INFO    | uvicorn.access | 127.0.0.1:49673 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-17 17:03:04 | INFO    | uvicorn.access | 127.0.0.1:49676 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:03:06 | INFO    | uvicorn.access | 127.0.0.1:49678 - "GET /api/dashboard-stats/p261012195100507 HTTP/1.1" 200
+2026-10-17 17:03:06 | INFO    | uvicorn.access | 127.0.0.1:49679 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-17 17:03:07 | INFO    | uvicorn.access | 127.0.0.1:49680 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:03:14 | INFO    | uvicorn.access | 127.0.0.1:62256 - "GET /api/environments?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:03:18 | INFO    | uvicorn.access | 127.0.0.1:60969 - "GET /api/functions/types?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:03:18 | INFO    | uvicorn.access | 127.0.0.1:60970 - "GET /api/functions?projectId=p261012195100507&includeDisabled=true HTTP/1.1" 200
+2026-10-17 17:03:21 | INFO    | uvicorn.access | 127.0.0.1:51402 - "GET /api/functions/days_diff?projectId=p261012195100507&type=%E6%97%B6%E9%97%B4%E5%A4%84%E7%90%86 HTTP/1.1" 200
+2026-10-17 17:03:21 | INFO    | uvicorn.access | 127.0.0.1:51403 - "GET /api/environments?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:03:27 | INFO    | uvicorn.access | 127.0.0.1:52696 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-17 17:03:27 | INFO    | uvicorn.access | 127.0.0.1:52695 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:03:27 | INFO    | uvicorn.access | 127.0.0.1:52697 - "GET /api/functions/types?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:03:27 | INFO    | uvicorn.access | 127.0.0.1:52698 - "GET /api/functions?projectId=p261012195100507&includeDisabled=true HTTP/1.1" 200
+2026-10-17 17:03:28 | INFO    | uvicorn.access | 127.0.0.1:52699 - "GET /api/functions/days_diff?projectId=p261012195100507&type=%E6%97%B6%E9%97%B4%E5%A4%84%E7%90%86 HTTP/1.1" 200
+2026-10-17 17:03:28 | INFO    | uvicorn.access | 127.0.0.1:52700 - "GET /api/environments?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:03:32 | INFO    | uvicorn.access | 127.0.0.1:54141 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-17 17:03:32 | INFO    | uvicorn.access | 127.0.0.1:54142 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:03:33 | INFO    | uvicorn.access | 127.0.0.1:55647 - "GET /api/automation-flows?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:03:34 | INFO    | uvicorn.access | 127.0.0.1:55648 - "GET /api/automation-flows/f3248a21-fc0b-4909-99a9-c87cb17791b9?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:03:36 | INFO    | uvicorn.access | 127.0.0.1:49672 - "GET /api/environments?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:03:36 | INFO    | uvicorn.access | 127.0.0.1:49671 - "GET /api/automation-plans?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:03:36 | INFO    | uvicorn.access | 127.0.0.1:49676 - "GET /api/automation-plans/plan-20261015-121219-%E5%86%92%E7%83%9F%E6%B5%8B%E8%AF%95/runs?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:03:36 | INFO    | uvicorn.access | 127.0.0.1:49679 - "GET /api/functions/types?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:03:36 | INFO    | uvicorn.access | 127.0.0.1:49680 - "GET /api/functions?projectId=p261012195100507&includeDisabled=true HTTP/1.1" 200
+2026-10-17 17:03:37 | INFO    | uvicorn.access | 127.0.0.1:58111 - "GET /api/functions/days_diff?projectId=p261012195100507&type=%E6%97%B6%E9%97%B4%E5%A4%84%E7%90%86 HTTP/1.1" 200
+2026-10-17 17:03:37 | INFO    | uvicorn.access | 127.0.0.1:58110 - "GET /api/environments?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:03:50 | INFO    | uvicorn.access | 127.0.0.1:63377 - "GET /api/users/u001 HTTP/1.1" 200
+2026-10-17 17:04:01 | INFO    | uvicorn.access | 127.0.0.1:65285 - "PUT /api/users/u001 HTTP/1.1" 400
+2026-10-17 17:04:12 | INFO    | uvicorn.access | 127.0.0.1:50325 - "PUT /api/users/u001 HTTP/1.1" 400
+2026-10-17 17:04:32 | INFO    | uvicorn.access | 127.0.0.1:55684 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-17 17:04:32 | INFO    | uvicorn.access | 127.0.0.1:55685 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:04:33 | INFO    | uvicorn.access | 127.0.0.1:64830 - "GET /api/dashboard-stats/p261012195100507 HTTP/1.1" 200
+2026-10-17 17:04:41 | INFO    | uvicorn.access | 127.0.0.1:59096 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-17 17:04:41 | INFO    | uvicorn.access | 127.0.0.1:59097 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:04:42 | INFO    | uvicorn.access | 127.0.0.1:59788 - "GET /api/workspaces/p261012195100507/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:04:48 | INFO    | uvicorn.access | 127.0.0.1:54247 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-17 17:04:48 | INFO    | uvicorn.access | 127.0.0.1:54246 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:04:48 | INFO    | uvicorn.access | 127.0.0.1:54248 - "GET /api/workspaces/p261012195100507/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:04:48 | INFO    | uvicorn.access | 127.0.0.1:54249 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-17 17:04:48 | INFO    | uvicorn.access | 127.0.0.1:54250 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:07:44 | INFO    | uvicorn.access | 127.0.0.1:58137 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-17 17:07:44 | INFO    | uvicorn.access | 127.0.0.1:58136 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:07:44 | INFO    | uvicorn.access | 127.0.0.1:58139 - "GET /api/workspaces/p261012195100507/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:07:48 | INFO    | uvicorn.access | 127.0.0.1:58140 - "GET /api/workspaces/p261012195100507/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E6%97%B6%E9%97%B4%E5%A4%84%E7%90%86%2Fdays_diff.py HTTP/1.1" 200
+2026-10-17 17:07:56 | INFO    | uvicorn.access | 127.0.0.1:63003 - "GET /api/workspaces/p261012195100507/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E6%97%B6%E9%97%B4%E5%A4%84%E7%90%86%2Fformat_now.py HTTP/1.1" 200
+2026-10-17 17:08:02 | INFO    | uvicorn.access | 127.0.0.1:50293 - "GET /api/workspaces/p261012195100507/file?path=AI-%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B%2F%E4%B8%AA%E4%BA%BA%E4%B8%AD%E5%BF%83_%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B.md HTTP/1.1" 200
+2026-10-17 17:08:21 | INFO    | uvicorn.access | 127.0.0.1:55539 - "GET /api/workspaces/p261012195100507/file?path=AI-%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B%2F%E6%94%AF%E4%BB%98%E6%A8%A1%E5%9D%97_%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B.md HTTP/1.1" 200
+2026-10-17 17:08:30 | INFO    | uvicorn.access | 127.0.0.1:61621 - "GET /api/workspaces/p261012195100507/file?path=AI-%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B%2F%E6%94%AF%E4%BB%98%E6%A8%A1%E5%9D%97_%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B.md HTTP/1.1" 200
+2026-10-17 17:08:33 | INFO    | uvicorn.access | 127.0.0.1:60586 - "GET /api/workspaces/p261012195100507/download?path=AI-%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B%2F%E7%99%BB%E5%BD%95_%E6%96%B0%E5%A2%9E%E7%94%A8%E4%BE%8B.md HTTP/1.1" 200
+2026-10-17 17:08:39 | INFO    | uvicorn.access | 127.0.0.1:58538 - "GET /api/workspaces/p261012195100507/file?path=AI-%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B%2F%E7%99%BB%E5%BD%95_%E6%96%B0%E5%A2%9E%E7%94%A8%E4%BE%8B.md HTTP/1.1" 200
+2026-10-17 17:08:39 | INFO    | uvicorn.access | 127.0.0.1:63179 - "GET /api/workspaces/p261012195100507/file?path=AI-%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B%2F%E7%99%BB%E5%BD%95%E6%A8%A1%E5%9D%97_%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B.md HTTP/1.1" 200
+2026-10-17 17:09:01 | INFO    | uvicorn.access | 127.0.0.1:58311 - "GET /api/workspaces/p261012195100507/file?path=AI-%E6%B5%8B%E8%AF%95%E7%94%A8%E4%BE%8B%2F%E7%99%BB%E5%BD%95_%E6%96%B0%E5%A2%9E%E7%94%A8%E4%BE%8B.md HTTP/1.1" 200
+2026-10-17 17:09:15 | INFO    | uvicorn.access | 127.0.0.1:61350 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:09:15 | INFO    | uvicorn.access | 127.0.0.1:63709 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:09:15 | INFO    | uvicorn.access | 127.0.0.1:62137 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:09:20 | INFO    | uvicorn.access | 127.0.0.1:59546 - "GET /api/workspaces/p261010223049775/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E9%80%9A%E7%94%A8%E5%B7%A5%E5%85%B7%2Fget_login_credentials_app.py HTTP/1.1" 200
+2026-10-17 17:09:32 | INFO    | uvicorn.access | 127.0.0.1:53159 - "GET /api/environments?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:09:34 | INFO    | uvicorn.access | 127.0.0.1:54373 - "GET /api/users?page=1&pageSize=10 HTTP/1.1" 200
+2026-10-17 17:09:37 | INFO    | uvicorn.access | 127.0.0.1:63334 - "GET /api/users?page=1&pageSize=10 HTTP/1.1" 200
+2026-10-17 17:09:43 | INFO    | uvicorn.access | 127.0.0.1:63863 - "GET /api/automation-reports/plans?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:09:44 | INFO    | uvicorn.access | 127.0.0.1:63864 - "GET /api/automation-reports/plans/plan-app-20260917-153652-%E6%8B%89%E6%8B%89%E8%B4%A7APP-%E7%99%BB%E5%BD%95%E2%86%92%E4%B8%80%E9%94%AE%E4%B8%8B%E5%8D%95%E2%86%92%E6%B7%BB%E5%8A%A0%E5%8F%91%E8%B4%A7%E4%BA%BA%E4%BF%A1%E6%81%AF%EF%BC%88%E6%A0%B8%E5%BF%83%E6%B5%81%E7%A8%8B%EF%BC%89?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:09:45 | INFO    | uvicorn.access | 127.0.0.1:63868 - "GET /api/automation-reports/plans?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:09:51 | INFO    | uvicorn.access | 127.0.0.1:64564 - "GET /api/automation-plans?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:09:51 | INFO    | uvicorn.access | 127.0.0.1:64563 - "GET /api/environments?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:09:51 | INFO    | uvicorn.access | 127.0.0.1:64566 - "GET /api/automation-plans/plan-20261016-161040-4234/runs?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:09:54 | INFO    | uvicorn.access | 127.0.0.1:64573 - "GET /api/automation-reports/plans/plan-20261016-161040-4234/executions?projectId=p261010223049775 HTTP/1.1" 404
+2026-10-17 17:09:55 | INFO    | uvicorn.access | 127.0.0.1:64574 - "GET /api/automation-plans/plan-20261016-161040-4234/runs?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:10:01 | INFO    | uvicorn.access | 127.0.0.1:52941 - "GET /api/automation-plans/plan-20261016-161040-4234/runs?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:10:04 | INFO    | uvicorn.access | 127.0.0.1:56164 - "GET /api/automation-flows?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:10:08 | INFO    | uvicorn.access | 127.0.0.1:56167 - "GET /api/environments?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:10:08 | INFO    | uvicorn.access | 127.0.0.1:56166 - "GET /api/automation-plans?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:10:08 | INFO    | uvicorn.access | 127.0.0.1:56168 - "GET /api/automation-plans/plan-20261016-161040-4234/runs?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:10:09 | INFO    | uvicorn.access | 127.0.0.1:62183 - "GET /api/functions?projectId=p261010223049775&includeDisabled=true HTTP/1.1" 200
+2026-10-17 17:10:09 | INFO    | uvicorn.access | 127.0.0.1:62182 - "GET /api/functions/types?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:10:11 | INFO    | uvicorn.access | 127.0.0.1:49926 - "GET /api/environments?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:10:22 | INFO    | uvicorn.access | 127.0.0.1:64313 - "GET /api/functions/types?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:10:22 | INFO    | uvicorn.access | 127.0.0.1:64314 - "GET /api/functions?projectId=p261010223049775&includeDisabled=true HTTP/1.1" 200
+2026-10-17 17:10:23 | INFO    | uvicorn.access | 127.0.0.1:57911 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-17 17:10:23 | INFO    | uvicorn.access | 127.0.0.1:61216 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:10:28 | INFO    | uvicorn.access | 127.0.0.1:56227 - "GET /api/dashboard-stats/p261010223049775 HTTP/1.1" 200
+2026-10-17 17:11:14 | INFO    | uvicorn.access | 127.0.0.1:56401 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-17 17:11:14 | INFO    | uvicorn.access | 127.0.0.1:56402 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:11:34 | INFO    | uvicorn.access | 127.0.0.1:54082 - "POST /api/auth/login HTTP/1.1" 200
+2026-10-17 17:11:34 | INFO    | uvicorn.access | 127.0.0.1:62683 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-17 17:11:34 | INFO    | uvicorn.access | 127.0.0.1:62682 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:11:34 | INFO    | uvicorn.access | 127.0.0.1:62684 - "GET /api/dashboard-stats/p261012195100507 HTTP/1.1" 200
+2026-10-17 17:11:36 | INFO    | uvicorn.access | 127.0.0.1:57597 - "GET /api/environments?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:11:37 | INFO    | uvicorn.access | 127.0.0.1:51835 - "GET /api/functions/types?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:11:37 | INFO    | uvicorn.access | 127.0.0.1:52944 - "GET /api/functions?projectId=p261010223049775&includeDisabled=true HTTP/1.1" 200
+2026-10-17 17:11:39 | INFO    | uvicorn.access | 127.0.0.1:49161 - "GET /api/functions/get_login_credentials_app?projectId=p261010223049775&type=%E9%80%9A%E7%94%A8%E5%B7%A5%E5%85%B7 HTTP/1.1" 200
+2026-10-17 17:11:39 | INFO    | uvicorn.access | 127.0.0.1:49162 - "GET /api/environments?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:11:45 | INFO    | uvicorn.access | 127.0.0.1:51059 - "GET /api/functions/get_login_credentials_app?projectId=p261010223049775&type=%E9%80%9A%E7%94%A8%E5%B7%A5%E5%85%B7 HTTP/1.1" 200
+2026-10-17 17:11:45 | INFO    | uvicorn.access | 127.0.0.1:51060 - "GET /api/environments?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:11:55 | INFO    | uvicorn.access | 127.0.0.1:55413 - "GET /api/automation-flows?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:11:58 | INFO    | uvicorn.access | 127.0.0.1:53932 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-17 17:11:58 | INFO    | uvicorn.access | 127.0.0.1:63537 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:12:01 | INFO    | uvicorn.access | 127.0.0.1:62615 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:12:03 | INFO    | uvicorn.access | 127.0.0.1:57950 - "GET /api/workspaces/p261010223034416/file?path=AI-%E4%BF%A1%E6%81%AF%E9%87%87%E9%9B%86%2F20260917-170517%2Fraw01.json HTTP/1.1" 200
+2026-10-17 17:12:11 | INFO    | uvicorn.access | 127.0.0.1:53801 - "GET /api/workspaces/p261010223034416/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E9%80%9A%E7%94%A8%E5%B7%A5%E5%85%B7%2Fgenerate_nick_name.py HTTP/1.1" 200
+2026-10-17 17:12:14 | INFO    | uvicorn.access | 127.0.0.1:60123 - "GET /api/workspaces/p261010223034416/file?path=AI-%E6%8E%A5%E5%8F%A3%E7%AE%A1%E7%90%86%2F20260917-170517%2F001_GET_friendLink_listIndexLink.md HTTP/1.1" 200
+2026-10-17 17:12:37 | INFO    | uvicorn.access | 127.0.0.1:59619 - "GET /api/workspaces/p261010223034416/file?path=AI-%E6%8E%A5%E5%8F%A3%E7%AE%A1%E7%90%86%2F20260917-170517%2F002_GET_book_listUpdateRank.md HTTP/1.1" 200
+2026-10-17 17:12:38 | INFO    | uvicorn.access | 127.0.0.1:53589 - "GET /api/workspaces/p261010223034416/file?path=AI-%E6%8E%A5%E5%8F%A3%E7%AE%A1%E7%90%86%2F20260917-170517%2F003_GET_book_listNewRank.md HTTP/1.1" 200
+2026-10-17 17:12:39 | INFO    | uvicorn.access | 127.0.0.1:51401 - "GET /api/workspaces/p261010223034416/file?path=AI-%E6%8E%A5%E5%8F%A3%E7%AE%A1%E7%90%86%2F20260917-170517%2F005_POST_user_login.md HTTP/1.1" 200
+2026-10-17 17:12:48 | INFO    | uvicorn.access | 127.0.0.1:64827 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:13:01 | INFO    | uvicorn.access | 127.0.0.1:62749 - "GET /api/workspaces/p261010223034416/file?path=AI-%E6%8E%A5%E5%8F%A3%E7%AE%A1%E7%90%86%2F20260917-170517%2F001_GET_friendLink_listIndexLink.md HTTP/1.1" 200
+2026-10-17 17:13:03 | INFO    | uvicorn.access | 127.0.0.1:59594 - "GET /api/workspaces/p261010223034416/file?path=AI-%E6%8E%A5%E5%8F%A3%E7%AE%A1%E7%90%86%2F20260917-170517%2F002_GET_book_listUpdateRank.md HTTP/1.1" 200
+2026-10-17 17:13:08 | INFO    | uvicorn.access | 127.0.0.1:61557 - "GET /api/workspaces/p261010223034416/file?path=AI-%E6%8E%A5%E5%8F%A3%E7%AE%A1%E7%90%86%2F20260917-170517%2F001_GET_friendLink_listIndexLink.md HTTP/1.1" 200
+2026-10-17 17:13:31 | INFO    | uvicorn.access | 127.0.0.1:63252 - "GET /api/environments?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-17 17:13:34 | INFO    | uvicorn.access | 127.0.0.1:61987 - "GET /api/env-vars?projectId=p261010223034416&env=prod HTTP/1.1" 200
+2026-10-17 17:13:38 | INFO    | uvicorn.access | 127.0.0.1:54230 - "POST /api/env-vars/reload?projectId=p261010223034416&env=prod HTTP/1.1" 200
+2026-10-17 17:13:39 | INFO    | uvicorn.access | 127.0.0.1:50684 - "POST /api/env-vars/reload?projectId=p261010223034416&env=prod HTTP/1.1" 200
+2026-10-17 17:13:48 | INFO    | uvicorn.access | 127.0.0.1:57455 - "GET /api/env-vars?projectId=p261010223034416&env=prod HTTP/1.1" 200
+2026-10-17 17:13:53 | INFO    | uvicorn.access | 127.0.0.1:64303 - "GET /api/env-vars?projectId=p261010223034416&env=prod HTTP/1.1" 200
+2026-10-17 17:14:40 | INFO    | uvicorn.access | 127.0.0.1:59460 - "GET /api/env-vars?projectId=p261010223034416&env=default HTTP/1.1" 200
+2026-10-17 17:15:09 | INFO    | uvicorn.access | 127.0.0.1:56354 - "GET /api/functions/types?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-17 17:15:09 | INFO    | uvicorn.access | 127.0.0.1:56355 - "GET /api/functions?projectId=p261010223034416&includeDisabled=true HTTP/1.1" 200
+2026-10-17 17:15:35 | INFO    | uvicorn.access | 127.0.0.1:49670 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-17 17:15:35 | INFO    | uvicorn.access | 127.0.0.1:54291 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:15:41 | INFO    | uvicorn.access | 127.0.0.1:56254 - "GET /api/workspaces/p261010223034416/file?path=AI-%E6%8E%A5%E5%8F%A3%E7%AE%A1%E7%90%86%2F20260917-170517%2F002_GET_book_listUpdateRank.md HTTP/1.1" 200
+2026-10-17 17:15:41 | INFO    | uvicorn.access | 127.0.0.1:64387 - "GET /api/workspaces/p261010223034416/file?path=AI-%E6%8E%A5%E5%8F%A3%E7%AE%A1%E7%90%86%2F20260917-170517%2F004_GET_book_listClickRank.md HTTP/1.1" 200
+2026-10-17 17:15:43 | INFO    | uvicorn.access | 127.0.0.1:65055 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-17 17:15:43 | INFO    | uvicorn.access | 127.0.0.1:65054 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:15:43 | INFO    | uvicorn.access | 127.0.0.1:65056 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:15:44 | INFO    | uvicorn.access | 127.0.0.1:49363 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-17 17:15:44 | INFO    | uvicorn.access | 127.0.0.1:49362 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:15:45 | INFO    | uvicorn.access | 127.0.0.1:49364 - "GET /api/workspaces/p261010223034416/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:15:48 | INFO    | uvicorn.access | 127.0.0.1:49368 - "GET /api/workspaces/p261010223034416/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E9%80%9A%E7%94%A8%E5%B7%A5%E5%85%B7%2Fgenerate_nick_name.py HTTP/1.1" 200
+2026-10-17 17:15:52 | INFO    | uvicorn.access | 127.0.0.1:58083 - "GET /api/workspaces/p261010223034416/file?path=AI-%E6%8E%A5%E5%8F%A3%E7%AE%A1%E7%90%86%2F20260917-170517%2F001_GET_friendLink_listIndexLink.md HTTP/1.1" 200
+2026-10-17 17:15:59 | INFO    | uvicorn.access | 127.0.0.1:49670 - "GET /api/workspaces/p261010223034416/file?path=AI-%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F%2Fdefault%2Fenv_var.yaml HTTP/1.1" 200
+2026-10-17 17:16:00 | INFO    | uvicorn.access | 127.0.0.1:55117 - "GET /api/workspaces/p261010223034416/file?path=AI-%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F%2Fdefault%2Fmeta.yaml HTTP/1.1" 200
+2026-10-17 17:16:03 | INFO    | uvicorn.access | 127.0.0.1:56101 - "GET /api/workspaces/p261010223034416/file?path=AI-%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F%2Fprod%2Fenv_var.yaml HTTP/1.1" 200
+2026-10-17 17:16:04 | INFO    | uvicorn.access | 127.0.0.1:51353 - "GET /api/workspaces/p261010223034416/file?path=AI-%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F%2Fprod%2Fmeta.yaml HTTP/1.1" 200
+2026-10-17 17:16:07 | INFO    | uvicorn.access | 127.0.0.1:54464 - "GET /api/workspaces/p261010223034416/file?path=AI-%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95%E7%BC%96%E6%8E%92%2F8b6030cb-cdc1-47cf-b9dd-96e9726dfdd1.yaml HTTP/1.1" 200
+2026-10-17 17:16:08 | INFO    | uvicorn.access | 127.0.0.1:54095 - "GET /api/environments?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-17 17:16:10 | INFO    | uvicorn.access | 127.0.0.1:49875 - "GET /api/functions?projectId=p261010223034416&includeDisabled=true HTTP/1.1" 200
+2026-10-17 17:16:10 | INFO    | uvicorn.access | 127.0.0.1:53120 - "GET /api/functions/types?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-17 17:16:12 | INFO    | uvicorn.access | 127.0.0.1:65287 - "GET /api/functions/get_login_credentials?projectId=p261010223034416&type=%E9%80%9A%E7%94%A8%E5%B7%A5%E5%85%B7 HTTP/1.1" 200
+2026-10-17 17:16:12 | INFO    | uvicorn.access | 127.0.0.1:65286 - "GET /api/environments?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-17 17:16:18 | INFO    | uvicorn.access | 127.0.0.1:50176 - "GET /api/functions/get_login_credentials?projectId=p261010223034416&type=%E9%80%9A%E7%94%A8%E5%B7%A5%E5%85%B7 HTTP/1.1" 200
+2026-10-17 17:16:18 | INFO    | uvicorn.access | 127.0.0.1:50177 - "GET /api/environments?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-17 17:16:21 | INFO    | uvicorn.access | 127.0.0.1:56289 - "GET /api/automation-flows?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-17 17:16:22 | INFO    | uvicorn.access | 127.0.0.1:56303 - "GET /api/automation-flows/d3f21e48-d5f1-4497-8377-f1bd9baea13c?projectId=p261010223034416 HTTP/1.1" 200
+2026-10-17 17:16:28 | INFO    | uvicorn.access | 127.0.0.1:62342 - "GET /api/automation-flows?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:16:29 | INFO    | uvicorn.access | 127.0.0.1:62341 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:16:29 | INFO    | uvicorn.access | 127.0.0.1:64107 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:16:29 | INFO    | uvicorn.access | 127.0.0.1:52099 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:16:30 | INFO    | uvicorn.access | 127.0.0.1:60601 - "GET /api/automation-flows/a1b2c3d4-2026-4a91-8e57-app-login-order?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:16:31 | INFO    | uvicorn.access | 127.0.0.1:52093 - "GET /api/functions?projectId=p261010223049775&includeDisabled=true HTTP/1.1" 200
+2026-10-17 17:16:37 | INFO    | uvicorn.access | 127.0.0.1:55999 - "GET /api/testcases/cdee446f8170470fad3e8dae4320a87a?projectId=p261010223049775&type=app HTTP/1.1" 200
+2026-10-17 17:16:40 | INFO    | uvicorn.access | 127.0.0.1:64511 - "GET /api/automation-plans?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:16:40 | INFO    | uvicorn.access | 127.0.0.1:64512 - "GET /api/environments?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:16:40 | INFO    | uvicorn.access | 127.0.0.1:64513 - "GET /api/automation-plans/plan-20261016-161040-4234/runs?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:16:42 | INFO    | uvicorn.access | 127.0.0.1:64515 - "GET /api/automation-plans/plan-20261016-161040-4234?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:16:46 | INFO    | uvicorn.access | 127.0.0.1:64518 - "GET /api/automation-plans/plan-20261016-161040-4234/runs?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:16:51 | INFO    | uvicorn.access | 127.0.0.1:61967 - "GET /api/automation-plans/plan-20261016-161040-4234/runs?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:16:51 | INFO    | uvicorn.access | 127.0.0.1:61773 - "GET /api/automation-reports/plans?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:16:53 | INFO    | uvicorn.access | 127.0.0.1:61776 - "GET /api/automation-reports/plans/plan-app-20260917-153652-%E6%8B%89%E6%8B%89%E8%B4%A7APP-%E7%99%BB%E5%BD%95%E2%86%92%E4%B8%80%E9%94%AE%E4%B8%8B%E5%8D%95%E2%86%92%E6%B7%BB%E5%8A%A0%E5%8F%91%E8%B4%A7%E4%BA%BA%E4%BF%A1%E6%81%AF%EF%BC%88%E6%A0%B8%E5%BF%83%E6%B5%81%E7%A8%8B%EF%BC%89?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:19:10 | INFO    | uvicorn.access | 127.0.0.1:62542 - "GET /api/workspaces/p261010223049775/file?path=AI-%E6%B5%8B%E8%AF%95%E7%82%B9%E5%88%86%E6%9E%90%2F%E4%B8%AA%E4%BA%BA%E4%B8%AD%E5%BF%83%2F%E7%99%BB%E5%BD%95%E9%A1%B5%E9%9D%A2.md HTTP/1.1" 200
+2026-10-17 17:19:21 | INFO    | uvicorn.access | 127.0.0.1:61269 - "GET /api/workspaces/p261012195100507/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:19:27 | INFO    | uvicorn.access | 127.0.0.1:62989 - "GET /api/environments?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:19:30 | INFO    | uvicorn.access | 127.0.0.1:62990 - "GET /api/workspaces/p261012195100507/file?path=AI-%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95%E7%BC%96%E6%8E%92%2F22665ef9-3cff-43b8-ac42-19fd0aeda955.yaml HTTP/1.1" 200
+2026-10-17 17:20:01 | INFO    | uvicorn.access | 127.0.0.1:56112 - "GET /api/workspaces/p261010223049775/file?path=AI-%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F%2Fdefault%2Fenv_var.yaml HTTP/1.1" 200
+2026-10-17 17:20:02 | INFO    | uvicorn.access | 127.0.0.1:50737 - "GET /api/workspaces/p261010223049775/file?path=AI-%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F%2Fdefault%2Fmeta.yaml HTTP/1.1" 200
+2026-10-17 17:20:05 | INFO    | uvicorn.access | 127.0.0.1:57876 - "GET /api/workspaces/p261010223049775/file?path=AI-%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95%E8%AE%A1%E5%88%92%2Fplan-20261016-161040-4234%2Fmeta.yaml HTTP/1.1" 200
+2026-10-17 17:20:18 | INFO    | uvicorn.access | 127.0.0.1:49671 - "GET /api/environments?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:20:25 | INFO    | uvicorn.access | 127.0.0.1:54858 - "GET /api/functions/types?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:20:25 | INFO    | uvicorn.access | 127.0.0.1:58472 - "GET /api/functions?projectId=p261010223049775&includeDisabled=true HTTP/1.1" 200
+2026-10-17 17:20:28 | INFO    | uvicorn.access | 127.0.0.1:55817 - "GET /api/workspaces/root HTTP/1.1" 200
+2026-10-17 17:20:28 | INFO    | uvicorn.access | 127.0.0.1:55818 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:20:39 | INFO    | uvicorn.access | 127.0.0.1:55679 - "GET /api/workspaces/p261012195100507/file?path=AI-%E5%8A%A8%E6%80%81%E5%87%BD%E6%95%B0%E7%AE%A1%E7%90%86%2F%E9%80%9A%E7%94%A8%E5%B7%A5%E5%85%B7%2Fecho_text.py HTTP/1.1" 200
+2026-10-17 17:20:41 | INFO    | uvicorn.access | 127.0.0.1:55695 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:20:49 | INFO    | uvicorn.access | 127.0.0.1:53709 - "GET /api/automation-reports/plans?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:20:51 | INFO    | uvicorn.access | 127.0.0.1:62096 - "GET /api/automation-reports/plans/plan-app-20260917-153652-%E6%8B%89%E6%8B%89%E8%B4%A7APP-%E7%99%BB%E5%BD%95%E2%86%92%E4%B8%80%E9%94%AE%E4%B8%8B%E5%8D%95%E2%86%92%E6%B7%BB%E5%8A%A0%E5%8F%91%E8%B4%A7%E4%BA%BA%E4%BF%A1%E6%81%AF%EF%BC%88%E6%A0%B8%E5%BF%83%E6%B5%81%E7%A8%8B%EF%BC%89?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:20:53 | INFO    | uvicorn.access | 127.0.0.1:54093 - "GET /api/automation-reports/executions/plan-app-20260917-153652-%E6%8B%89%E6%8B%89%E8%B4%A7APP-%E7%99%BB%E5%BD%95%E2%86%92%E4%B8%80%E9%94%AE%E4%B8%8B%E5%8D%95%E2%86%92%E6%B7%BB%E5%8A%A0%E5%8F%91%E8%B4%A7%E4%BA%BA%E4%BF%A1%E6%81%AF%EF%BC%88%E6%A0%B8%E5%BF%83%E6%B5%81%E7%A8%8B%EF%BC%89/20260929-001809/custom-report?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:22:13 | INFO    | uvicorn.access | 127.0.0.1:56681 - "GET /api/environments?projectId=p261010223049775 HTTP/1.1" 200
+2026-10-17 17:22:17 | INFO    | uvicorn.access | 127.0.0.1:64570 - "GET /api/workspaces/p261010223049775/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:22:35 | INFO    | uvicorn.access | 127.0.0.1:56304 - "POST /api/auth/login HTTP/1.1" 200
+2026-10-17 17:22:36 | INFO    | uvicorn.access | 127.0.0.1:56306 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:22:36 | INFO    | uvicorn.access | 127.0.0.1:56307 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-17 17:22:36 | INFO    | uvicorn.access | 127.0.0.1:56310 - "GET /api/dashboard-stats/p261012195100507 HTTP/1.1" 200
+2026-10-17 17:22:41 | INFO    | uvicorn.access | 127.0.0.1:63233 - "GET /api/workspaces/p261012195100507/tree?depth=10 HTTP/1.1" 200
+2026-10-17 17:24:13 | INFO    | uvicorn.access | 127.0.0.1:60997 - "POST /api/auth/login HTTP/1.1" 200
+2026-10-17 17:24:13 | INFO    | uvicorn.access | 127.0.0.1:60999 - "GET /api/auth/me HTTP/1.1" 200
+2026-10-17 17:24:13 | INFO    | uvicorn.access | 127.0.0.1:60998 - "GET /api/projects HTTP/1.1" 200
+2026-10-17 17:24:13 | INFO    | uvicorn.access | 127.0.0.1:61000 - "GET /api/dashboard-stats/p261012195100507 HTTP/1.1" 200
+2026-10-17 17:24:15 | INFO    | uvicorn.access | 127.0.0.1:57800 - "GET /api/environments?projectId=p261012195100507 HTTP/1.1" 200
+2026-10-17 17:24:23 | INFO    | uvicorn.access | 127.0.0.1:57534 - "GET /api/env-vars?projectId=p261012195100507&env=default HTTP/1.1" 200
+2026-10-17 17:25:33 | ERROR   | app.error | Unhandled exception: [Errno 13] Permission denied: 'C:\\Users\\95431\\.huace_data\\workspace\\默认项目\\AI-环境变量\\default\\env_var.yaml.tmp'
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1791, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1800, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1279, in handle
+    await app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 158, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 144, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 706, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 352, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\env_var\router.py", line 53, in create_env_var
+    data = service.create_env_var(ws, _env(env), req.key, req.description, req.value)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\env_var\service.py", line 100, in create_env_var
+    _write_env_vars(workspace_path, env_key, data)
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\env_var\service.py", line 48, in _write_env_vars
+    with tmp.open("w", encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\95431\\.huace_data\\workspace\\默认项目\\AI-环境变量\\default\\env_var.yaml.tmp'
+2026-10-17 17:25:33 | INFO    | uvicorn.access | 127.0.0.1:61631 - "POST /api/env-vars?projectId=p261012195100507&env=default HTTP/1.1" 500
+2026-10-17 17:25:33 | ERROR   | uvicorn.error | Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 422, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\applications.py", line 1163, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1791, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1800, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1279, in handle
+    await app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 158, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 144, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 706, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 352, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\env_var\router.py", line 53, in create_env_var
+    data = service.create_env_var(ws, _env(env), req.key, req.description, req.value)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\env_var\service.py", line 100, in create_env_var
+    _write_env_vars(workspace_path, env_key, data)
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\env_var\service.py", line 48, in _write_env_vars
+    with tmp.open("w", encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\95431\\.huace_data\\workspace\\默认项目\\AI-环境变量\\default\\env_var.yaml.tmp'
+2026-10-17 17:25:48 | ERROR   | app.error | Unhandled exception: [Errno 13] Permission denied: 'C:\\Users\\95431\\.huace_data\\workspace\\默认项目\\AI-环境变量\\default\\env_var.yaml.tmp'
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1791, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1800, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1279, in handle
+    await app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 158, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 144, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 706, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 352, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\env_var\router.py", line 53, in create_env_var
+    data = service.create_env_var(ws, _env(env), req.key, req.description, req.value)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\env_var\service.py", line 100, in create_env_var
+    _write_env_vars(workspace_path, env_key, data)
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\env_var\service.py", line 48, in _write_env_vars
+    with tmp.open("w", encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\95431\\.huace_data\\workspace\\默认项目\\AI-环境变量\\default\\env_var.yaml.tmp'
+2026-10-17 17:25:48 | INFO    | uvicorn.access | 127.0.0.1:54504 - "POST /api/env-vars?projectId=p261012195100507&env=default HTTP/1.1" 500
+2026-10-17 17:25:48 | ERROR   | uvicorn.error | Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 422, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 63, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\applications.py", line 1163, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\routing.py", line 670, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2734, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1791, in _handle_selected
+    await route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1780, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 2789, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1800, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 1279, in handle
+    await app(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 158, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 144, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 706, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\routing.py", line 352, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\env_var\router.py", line 53, in create_env_var
+    data = service.create_env_var(ws, _env(env), req.key, req.description, req.value)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\env_var\service.py", line 100, in create_env_var
+    _write_env_vars(workspace_path, env_key, data)
+  File "D:\Code\AIQECourse\Phase3\Part5\backend\app\modules\env_var\service.py", line 48, in _write_env_vars
+    with tmp.open("w", encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\95431\AppData\Local\Programs\Python\Python311\Lib\pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\95431\\.huace_data\\workspace\\默认项目\\AI-环境变量\\default\\env_var.yaml.tmp'
