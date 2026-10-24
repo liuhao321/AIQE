@@ -51,6 +51,7 @@ e2e-test.png
 # 后端运行日志（每次启动生成新文件）
 Part2/backend/log/
 Part3/backend/log/
+aiqe/backend/log/
 
 # 后端 Swagger UI 静态资源（启动时自动从 PyPI 包复制）
 Part2/backend/swagger_vendor/

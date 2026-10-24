@@ -32,6 +32,26 @@ class Settings(BaseSettings):
     # CORS
     CORS_ORIGINS: str = "*"
 
+    # ===== AI 模型（AgentScope）=====
+    # 模型 API：openai(兼容) / dashscope / anthropic / deepseek / moonshot
+    #          / minimax / gemini / volcengine / xai / ollama
+    AI_MODEL_PROVIDER: str = "openai"
+    AI_MODEL_API_KEY: str = ""
+    AI_MODEL_BASE_URL: str = ""      # 留空 = 用该 API 的官方地址（OpenAI 兼容一般要带 /v1）
+    AI_MODEL_NAME: str = "gpt-4o-mini"
+    AI_MODEL_CONTEXT_SIZE: int = 128000
+    AI_MODEL_MAX_TOKENS: int = 2048
+    AI_MODEL_TEMPERATURE: float = 0.7
+
+    # ===== AI 智能体 =====
+    AI_AGENT_NAME: str = "AIQE-Assistant"
+    AI_AGENT_SYSTEM_PROMPT: str = (
+        "你是 AIQE 测试平台的 AI 助手，"
+        "擅长软件测试领域的问题解答，"
+        "包括测试用例设计、测试流程梳理、自动化测试脚本与测试报告分析。"
+        "请用简洁、专业的中文回答用户的问题。"
+    )
+
     @property
     def DATABASE_URL(self) -> str:
         return (

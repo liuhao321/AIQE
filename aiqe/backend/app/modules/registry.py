@@ -5,6 +5,7 @@
 from fastapi import APIRouter
 
 from app.modules.auth.router import router as auth_router
+from app.modules.chat.router import router as chat_router
 from app.modules.dashboard_stats.router import router as dashboard_stats_router
 from app.modules.project.router import router as project_router
 from app.modules.user.router import router as user_router
@@ -22,6 +23,7 @@ from app.modules.manual_testcase_sync.router import router as manual_testcase_sy
 # 在这里注册所有模块
 MODULES = [
     {"name": "auth", "router": auth_router},
+    {"name": "chat", "router": chat_router},
     {"name": "user", "router": user_router},
     {"name": "project", "router": project_router},
     {"name": "workspace", "router": workspace_router},

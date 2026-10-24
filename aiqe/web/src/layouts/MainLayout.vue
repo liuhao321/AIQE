@@ -92,6 +92,7 @@
       <aside class="app-sidebar" :class="{ collapsed: sidebarCollapsed }">
         <el-menu
           :default-active="activeMenu"
+          :default-openeds="defaultOpeneds"
           :collapse="sidebarCollapsed"
           :collapse-transition="false"
           @select="onMenuSelect"
@@ -190,6 +191,8 @@ const route = useRoute()
 
 const menus = collectAllMenus()
 const sidebarCollapsed = ref(false)
+// 默认展开的父级菜单（如 "AI 自动化"）
+const defaultOpeneds = menus.filter(m => m.children && m.children.length && m.id === 'ai-automation').map(m => m.id)
 
 const userName = computed(() => auth.currentUser?.name || auth.currentUser?.username || 'User')
 const userInitial = computed(() => (auth.currentUser?.name || auth.currentUser?.username || 'U').slice(0, 1).toUpperCase())

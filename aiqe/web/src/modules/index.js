@@ -38,11 +38,34 @@ export function collectAllRoutes() {
 /** 隐藏菜单入口的模块（仅不在侧栏显示，路由保留可直连访问） */
 const HIDDEN_MENU_MODULES = []
 
-/** 把所有模块的菜单拍平（用于侧栏渲染） */
+/** "AI 自动化" 父级菜单收纳的模块（按注册顺序收进其子级） */
+const AI_GROUP_MODULE_NAMES = ['environment', 'function', 'automation-flow-linear', 'automation-plan', 'automation-report']
+
+/** 把所有模块的菜单拍平（用于侧栏渲染）；AI 相关模块统一收进 "AI 自动化" 二级菜单（默认展开） */
 export function collectAllMenus() {
-  return modules
-    .filter(m => !HIDDEN_MENU_MODULES.includes(m.name))
-    .flatMap(m => m.menu || [])
+  const menus = []
+  let aiGroupAdded = false
+  for (const m of modules) {
+    if (HIDDEN_MENU_MODULES.includes(m.name)) continue
+    if (AI_GROUP_MODULE_NAMES.includes(m.name)) {
+      if (!aiGroupAdded) {
+        aiGroupAdded = true
+        menus.push({
+          id: 'ai-automation',
+          name: 'AiAutomation',
+          title: 'AI 自动化',
+          icon: 'MagicStick',
+          path: '',   // 父级菜单无自身页面
+          children: modules
+            .filter(x => AI_GROUP_MODULE_NAMES.includes(x.name))
+            .flatMap(x => x.menu || []),
+        })
+      }
+      continue
+    }
+    menus.push(...(m.menu || []))
+  }
+  return menus
 }
 
 export { dashboardModule, systemModule, personalModule, projectModule, environmentModule, functionModule, automationFlowLinearModule, automationPlanModule, automationReportModule, manualTestcaseSyncModule }
