@@ -19,23 +19,38 @@ class FakeChatModel(ChatModelBase):
     class Parameters(BaseModel):
         pass
 
-    def __init__(self, reply: str = "你好，我是 AIQE 助手", error: Exception | None = None):
+    def __init__(
+        self,
+        reply: str = "你好，我是 AIQE 助手",
+        error: Exception | None = None,
+        stream: bool = False,
+        chunks: list[str] | None = None,
+    ):
         super().__init__(
             credential=OpenAICredential(api_key="fake-key"),
             model="fake-model",
             parameters=self.Parameters(),
-            stream=False,
+            stream=stream,
         )
         # 真实模型类会自带 formatter，Agent 需要用它做输入格式转换
         self.formatter = OpenAIChatFormatter()
         self.reply = reply
         self.error = error
+        self.chunks = chunks if chunks is not None else list(reply)
         self.calls: list = []
 
     async def _call_api(self, model_name, messages, tools=None, tool_choice=None, **kwargs):
         self.calls.append(messages)
         if self.error is not None:
             raise self.error
+        if self.stream:
+            # 流式：先吐若干增量 chunk，最后再来一个 is_last 的完整结果
+            async def _gen():
+                for ch in self.chunks:
+                    yield ChatResponse(content=[TextBlock(text=ch)], is_last=False)
+                yield ChatResponse(content=[TextBlock(text=self.reply)], is_last=True)
+
+            return _gen()
         return ChatResponse(content=[TextBlock(text=self.reply)], is_last=True)
 
 
@@ -43,7 +58,7 @@ class FakeChatModel(ChatModelBase):
 def fake_model(monkeypatch):
     """把 service 里用到的 build_model 换成假的模型"""
     model = FakeChatModel()
-    monkeypatch.setattr(service, "build_model", lambda: model)
+    monkeypatch.setattr(service, "build_model", lambda stream=False, config=None: model)
     return model
 
 
@@ -97,7 +112,7 @@ def test_chat_message_too_long(client, auth_header, fake_model):
 def test_chat_model_error(client, auth_header, monkeypatch):
     """上游模型报错 → 业务失败（ok:false），不抛 500"""
     model = FakeChatModel(error=RuntimeError("连接模型服务失败"))
-    monkeypatch.setattr(service, "build_model", lambda: model)
+    monkeypatch.setattr(service, "build_model", lambda stream=False, config=None: model)
 
     r = client.post("/api/chat", json={"message": "你好"}, headers=auth_header)
     body = r.json()
@@ -142,3 +157,68 @@ def test_chat_no_context_leak(client, auth_header, fake_model):
     ]
     assert not any("第一条问题" in t for t in second_round_texts)
     assert any("第二条问题" in t for t in second_round_texts)
+
+
+# ============================================================
+# 流式接口 POST /api/chat/stream
+# ============================================================
+
+
+def _parse_sse(body: str) -> list[dict]:
+    """把 SSE 响应体拆成事件列表"""
+    import json
+
+    events = []
+    for frame in body.split("\n\n"):
+        for line in frame.splitlines():
+            if line.startswith("data:"):
+                events.append(json.loads(line[5:].strip()))
+    return events
+
+
+def test_chat_stream_success(client, auth_header, monkeypatch):
+    """流式对话 → 逐段 delta + done"""
+    model = FakeChatModel(reply="你好呀", stream=True, chunks=["你", "好", "呀"])
+    monkeypatch.setattr(service, "build_model", lambda stream=False, config=None: model)
+
+    r = client.post("/api/chat/stream", json={"message": "你好"}, headers=auth_header)
+    assert r.status_code == 200
+    assert "text/event-stream" in r.headers["content-type"]
+
+    events = _parse_sse(r.text)
+    assert events[0]["type"] == "start"
+    assert events[0]["model"] == "fake-model"
+    assert [e["content"] for e in events if e["type"] == "delta"] == ["你", "好", "呀"]
+    assert events[-1]["type"] == "done"
+
+
+def test_chat_stream_requires_login(client, monkeypatch):
+    """流式对话未登录 → 401（鉴权在开流之前就拦掉了）"""
+    model = FakeChatModel(stream=True)
+    monkeypatch.setattr(service, "build_model", lambda stream=False, config=None: model)
+
+    r = client.post("/api/chat/stream", json={"message": "你好"})
+    assert r.status_code == 401
+    assert r.json()["ok"] is False
+
+
+def test_chat_stream_invalid_message(client, auth_header, monkeypatch):
+    """入参非法 → 422"""
+    model = FakeChatModel(stream=True)
+    monkeypatch.setattr(service, "build_model", lambda stream=False, config=None: model)
+
+    r = client.post("/api/chat/stream", json={"message": ""}, headers=auth_header)
+    assert r.status_code == 422
+
+
+def test_chat_stream_model_error(client, auth_header, monkeypatch):
+    """上游报错 → 流里给出 error 事件（而不是把连接打断成 500）"""
+    model = FakeChatModel(error=RuntimeError("连接模型服务失败"), stream=True)
+    monkeypatch.setattr(service, "build_model", lambda stream=False, config=None: model)
+
+    r = client.post("/api/chat/stream", json={"message": "你好"}, headers=auth_header)
+    assert r.status_code == 200
+
+    events = _parse_sse(r.text)
+    assert events[-1]["type"] == "error"
+    assert "连接模型服务失败" in events[-1]["message"]

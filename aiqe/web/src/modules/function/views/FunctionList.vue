@@ -1,14 +1,13 @@
 <template>
   <div class="page-container func-page">
-    <div class="page-header">
-      <h1>AI-动态函数管理</h1>
-      <div class="header-meta">
+    <WorkspaceHeader title="AI-动态函数管理">
+      <template #desc>
         <el-icon><MagicStick /></el-icon>
         <span class="meta-text">
           函数按【类型】分类管理，代码文件落盘到 <code>AI-动态函数管理/{类型}/{函数代码}.py</code>
         </span>
-      </div>
-    </div>
+      </template>
+    </WorkspaceHeader>
 
     <!-- 工具栏 -->
     <div class="toolbar-row">
@@ -107,11 +106,13 @@
           </el-table-column>
           <el-table-column label="操作" width="250" fixed="right">
             <template #default="{ row }">
-              <el-button size="small" type="primary" plain :icon="Edit" @click="openEditDialog(row)">编辑</el-button>
-              <el-button size="small" link :type="row.enabled ? 'warning' : 'success'" :icon="row.enabled ? 'CircleClose' : 'CircleCheck'" @click="onToggle(row)">
-                {{ row.enabled ? '禁用' : '启用' }}
-              </el-button>
-              <el-button size="small" link type="danger" :icon="Delete" @click="onDelete(row)">删除</el-button>
+              <div class="row-actions">
+                <el-button size="small" :icon="Edit" @click="openEditDialog(row)">编辑</el-button>
+                <el-button size="small" :type="row.enabled ? 'warning' : 'success'" :icon="row.enabled ? 'CircleClose' : 'CircleCheck'" @click="onToggle(row)">
+                  {{ row.enabled ? '禁用' : '启用' }}
+                </el-button>
+                <el-button size="small" type="danger" :icon="Delete" @click="onDelete(row)">删除</el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -154,6 +155,7 @@ import { storeToRefs } from 'pinia'
 import { useCurrentProjectStore } from '../../../stores/currentProject.js'
 import { funcTypeApi, functionApi } from '../../../api/function.js'
 import FunctionEditDialog from '../../../components/dialogs/FunctionEditDialog.vue'
+import WorkspaceHeader from '../../../components/WorkspaceHeader.vue'
 import {
   Plus, Refresh, Search, MoreFilled, MagicStick, InfoFilled,
   FolderOpened, Edit, Delete, CircleClose, CircleCheck,
@@ -370,6 +372,14 @@ onMounted(refreshAll)
 </script>
 
 <style scoped>
+/* 操作列：与 MCP 中心一致（左对齐小号按钮组） */
+.row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
 .toolbar-row {
   display: flex; align-items: center; justify-content: space-between;
   margin-bottom: 12px; gap: 12px;
@@ -476,17 +486,6 @@ onMounted(refreshAll)
   font-size: 12px;
 }
 .form-hint { font-size: 12px; color: var(--color-text-3); margin-top: 2px; line-height: 1.5; }
+/* 页头说明已移到 WorkspaceHeader 的 #desc 插槽（行内 code 样式由该组件统一提供） */
 .meta-text { font-size: 12px; color: var(--color-text-3); }
-.header-meta {
-  display: flex; align-items: center; gap: 8px;
-  color: var(--color-text-3);
-  font-size: 13px;
-}
-.header-meta code {
-  background: var(--bg-elev-2);
-  padding: 1px 6px;
-  border-radius: 3px;
-  color: var(--color-primary);
-  font-size: 12px;
-}
 </style>

@@ -1,14 +1,13 @@
 <template>
   <div class="page-container">
-    <div class="page-header">
-      <h1>AI-测试环境</h1>
-      <div class="header-meta">
+    <WorkspaceHeader title="AI-测试环境">
+      <template #desc>
         <el-icon><InfoFilled /></el-icon>
         <span class="meta-text">
           环境以【默认】的为核心，文件落盘到 <code>AI-测试环境/{环境名称}</code>
         </span>
-      </div>
-    </div>
+      </template>
+    </WorkspaceHeader>
 
     <div class="toolbar-row">
       <div class="left-tip">
@@ -26,57 +25,65 @@
 
     <el-empty v-if="!loading && currentProjectId && envList.length === 0" description="该项目还没有环境，点击右上角「新增环境」创建" />
 
-    <el-row v-else-if="currentProjectId" :gutter="16" v-loading="loading">
-      <el-col v-for="env in envList" :key="env.key" :span="8" style="margin-bottom: 16px;">
-        <div
+    <!-- 卡片网格：布局与 Skill 中心一致 -->
+    <div v-else-if="currentProjectId" v-loading="loading" class="env-body">
+      <div class="env-grid">
+        <article
+          v-for="env in envList"
+          :key="env.key"
           class="env-card"
           :class="{ 'is-default': env.isDefault, 'is-disabled': !env.enabled }"
         >
-          <div class="card-header">
-            <div class="title-row">
-              <el-icon class="env-icon"><Cpu /></el-icon>
-              <span class="title" :title="env.name">{{ env.name }}</span>
-              <el-tag v-if="env.isDefault" type="warning" size="small" effect="dark">默认</el-tag>
-              <el-tag v-if="!env.enabled" type="info" size="small">已禁用</el-tag>
+          <div class="card-head">
+            <div class="card-icon">
+              <el-icon><Cpu /></el-icon>
             </div>
-            <el-dropdown @command="(c) => onCmd(c, env)" @click.stop>
-              <el-button text :icon="MoreFilled" size="small" />
-              <template #dropdown>
-                <el-dropdown-item command="vars" :icon="Setting">环境变量配置</el-dropdown-item>
-                <el-dropdown-item command="setDefault" :icon="Star" :disabled="env.isDefault">设为默认</el-dropdown-item>
-                <el-dropdown-item command="toggle" :icon="env.enabled ? 'CircleClose' : 'CircleCheck'" :disabled="env.isDefault">
-                  {{ env.enabled ? '禁用' : '启用' }}
-                </el-dropdown-item>
-                <el-dropdown-item command="delete" :icon="Delete" :disabled="env.isDefault" divided>删除</el-dropdown-item>
-              </template>
-            </el-dropdown>
+            <h3 class="card-title" :title="env.name">{{ env.name }}</h3>
+            <el-tag v-if="env.isDefault" type="warning" size="small" effect="plain">默认</el-tag>
+            <el-tag v-if="!env.enabled" type="info" size="small" effect="plain">已禁用</el-tag>
           </div>
 
-          <div class="description">{{ env.description || '（无说明）' }}</div>
-
-          <div class="meta-row">
-            <div class="meta-item">
-              <el-icon><Key /></el-icon>
-              <span class="key-text">{{ env.key }}</span>
-            </div>
-            <div class="meta-item">
-              <el-icon><DataLine /></el-icon>
-              <span>{{ env.varCount }} 个变量</span>
-            </div>
-          </div>
-          <div class="meta-row meta-sub">
-            <el-icon><Clock /></el-icon>
-            <span>{{ formatTime(env.updatedAt) }}</span>
-          </div>
+          <p class="card-desc">{{ env.description || '（无说明）' }}</p>
 
           <div class="card-footer">
-            <el-button size="small" type="primary" plain :icon="Setting" @click="openVarDialog(env)" style="width: 100%">
-              环境变量配置
-            </el-button>
+            <div class="meta-info">
+              <div class="meta-row">
+                <el-icon class="meta-icon"><Key /></el-icon>
+                <span class="key-text">{{ env.key }}</span>
+              </div>
+              <div class="meta-row">
+                <el-icon class="meta-icon"><DataLine /></el-icon>
+                <span>{{ env.varCount }} 个变量</span>
+              </div>
+              <div class="meta-row">
+                <el-icon class="meta-icon"><Clock /></el-icon>
+                <span>{{ formatTime(env.updatedAt) }}</span>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="action-btn" title="环境变量配置" aria-label="环境变量配置" @click="openVarDialog(env)">
+                <el-icon><Setting /></el-icon>
+              </button>
+              <button class="action-btn" title="设为默认" aria-label="设为默认" :disabled="env.isDefault" @click="onSetDefault(env)">
+                <el-icon><Star /></el-icon>
+              </button>
+              <button
+                class="action-btn"
+                :title="env.enabled ? '禁用' : '启用'"
+                :aria-label="env.enabled ? '禁用' : '启用'"
+                :disabled="env.isDefault"
+                @click="onToggle(env)"
+              >
+                <el-icon><CircleClose v-if="env.enabled" /><CircleCheck v-else /></el-icon>
+              </button>
+              <button class="action-btn danger" title="删除" aria-label="删除" :disabled="env.isDefault" @click="onDelete(env)">
+                <el-icon><Delete /></el-icon>
+              </button>
+            </div>
           </div>
-        </div>
-      </el-col>
-    </el-row>
+        </article>
+      </div>
+    </div>
   </div>
 
   <!-- 新增环境 弹窗 -->
@@ -120,9 +127,10 @@ import { storeToRefs } from 'pinia'
 import { useCurrentProjectStore } from '../../../stores/currentProject.js'
 import { envApi } from '../../../api/environment.js'
 import EnvVarDialog from '../../../components/dialogs/EnvVarDialog.vue'
+import WorkspaceHeader from '../../../components/WorkspaceHeader.vue'
 import {
-  InfoFilled, Plus, Refresh, MoreFilled,
-  Cpu, Setting, Star, Delete, Key, DataLine, Clock,
+  InfoFilled, Plus, Refresh,
+  Cpu, Setting, Star, Delete, Key, DataLine, Clock, CircleClose, CircleCheck,
 } from '@element-plus/icons-vue'
 
 const projectStore = useCurrentProjectStore()
@@ -215,13 +223,6 @@ async function onDelete(env) {
   else ElMessage.error(r.message)
 }
 
-function onCmd(cmd, env) {
-  if (cmd === 'vars') return openVarDialog(env)
-  if (cmd === 'setDefault') return onSetDefault(env)
-  if (cmd === 'toggle') return onToggle(env)
-  if (cmd === 'delete') return onDelete(env)
-}
-
 const varDialogOpen = ref(false)
 const currentEnv = ref(null)
 function openVarDialog(env) {
@@ -252,91 +253,160 @@ onMounted(refresh)
 .left-tip b { color: var(--color-text); font-weight: 600; }
 .right-actions { display: flex; gap: 8px; }
 
+/* ================= 卡片网格（与 Skill 中心一致） ================= */
+.env-body { min-height: 160px; }
+
+.env-grid {
+  display: grid;
+  /* 最小 320px，剩余空间平分 */
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  padding-bottom: 40px;
+}
+
 .env-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: 18px;
-  transition: var(--transition);
-  position: relative;
-  overflow: hidden;
-  height: 100%;
   display: flex;
   flex-direction: column;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+  transition: var(--transition);
+  height: 100%;          /* 同一行卡片等高 */
 }
 .env-card:hover {
   border-color: var(--color-border-glow);
+  box-shadow: var(--shadow);
   transform: translateY(-2px);
-  box-shadow: var(--shadow), 0 0 20px rgba(0, 212, 255, 0.15);
 }
-.env-card.is-default {
-  border-color: rgba(251, 191, 36, 0.4);
-}
-.env-card.is-disabled {
-  opacity: 0.55;
-}
+.env-card.is-default { border-color: rgba(251, 191, 36, 0.4); }
+.env-card.is-disabled { opacity: 0.55; }
 
-.card-header {
-  display: flex; align-items: flex-start; justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
+/* 卡片头：图标 + 标题 + 状态 tag */
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
 }
-.title-row {
-  display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;
-}
-.env-icon {
-  color: var(--color-primary);
-  font-size: 18px;
+.card-icon {
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-2);
+  font-size: 16px;
 }
-.title {
-  font-size: 15px; font-weight: 600; color: var(--color-text);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+.card-title {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text);
+  word-break: break-all;
+  /* 标题最多两行 */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.description {
-  color: var(--color-text-2);
+/* 卡片描述：最多两行，超出省略 */
+.card-desc {
+  margin: 0 0 16px;
   font-size: 13px;
   line-height: 1.6;
-  margin-bottom: 12px;
-  min-height: 40px;
+  color: var(--color-text-2);
+  flex-grow: 1;          /* 占满剩余空间，把底部推下去 */
   display: -webkit-box;
-  -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.meta-row {
-  display: flex; align-items: center; gap: 14px;
-  color: var(--color-text-3);
-  font-size: 12px;
-  font-family: var(--font-mono);
-  margin-bottom: 4px;
+/* 卡片底部：元信息 + 操作 */
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--color-border);
 }
-.meta-row.meta-sub { margin-bottom: 12px; }
-.meta-item { display: flex; align-items: center; gap: 4px; }
+.meta-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--color-text-3);
+  min-width: 0;
+}
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.meta-icon { font-size: 12px; flex-shrink: 0; }
 .key-text {
   color: var(--color-primary);
   background: rgba(0, 212, 255, 0.08);
   padding: 1px 6px;
   border-radius: 3px;
+  font-family: var(--font-mono);
   font-size: 12px;
 }
 
-.card-footer { margin-top: auto; padding-top: 8px; }
+/* 极简图标操作按钮 */
+.actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-3);
+  cursor: pointer;
+  font-size: 16px;
+  transition: var(--transition);
+}
+.action-btn:hover {
+  background: var(--bg-surface-2);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+.action-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.action-btn:disabled:hover {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-text-3);
+}
+.action-btn.danger:hover {
+  background: rgba(244, 63, 94, 0.12);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: var(--color-danger);
+}
 
 .form-hint { font-size: 12px; color: var(--color-text-3); margin-top: 2px; line-height: 1.5; }
-.header-meta {
-  display: flex; align-items: center; gap: 8px;
-  color: var(--color-text-3);
-  font-size: 13px;
-}
-.header-meta code {
-  background: var(--bg-elev-2);
-  padding: 1px 6px;
-  border-radius: 3px;
-  color: var(--color-primary);
-  font-size: 12px;
-}
+/* 页头说明已移到 WorkspaceHeader 的 #desc 插槽（行内 code 样式由该组件统一提供） */
 .meta-text { font-size: 12px; color: var(--color-text-3); }
 </style>

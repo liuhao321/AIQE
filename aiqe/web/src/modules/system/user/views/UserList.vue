@@ -47,12 +47,14 @@
         </el-table-column>
         <el-table-column label="操作" width="280" fixed="right">
           <template #default="{ row }">
-            <el-button size="small" @click="openForm(row.id)">编辑</el-button>
-            <el-button size="small" @click="openResetPwd(row)">重置密码</el-button>
-            <el-button v-if="row.username !== 'admin'" size="small" @click="onToggle(row)">
-              {{ row.status === 'enabled' ? '禁用' : '启用' }}
-            </el-button>
-            <el-button v-if="row.username !== 'admin'" size="small" type="danger" @click="onDelete(row)">删除</el-button>
+            <div class="row-actions">
+              <el-button size="small" @click="openForm(row.id)">编辑</el-button>
+              <el-button size="small" @click="openResetPwd(row)">重置密码</el-button>
+              <el-button v-if="row.username !== 'admin'" size="small" @click="onToggle(row)">
+                {{ row.status === 'enabled' ? '禁用' : '启用' }}
+              </el-button>
+              <el-button v-if="row.username !== 'admin'" size="small" type="danger" @click="onDelete(row)">删除</el-button>
+            </div>
           </template>
         </el-table-column>
         <template #empty>
@@ -180,6 +182,14 @@ onMounted(load)
 </script>
 
 <style scoped>
+/* 操作列：与 MCP 中心一致（左对齐小号按钮组） */
+.row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
 .app-pagination {
   display: flex; align-items: center; justify-content: flex-end;
   gap: 12px; padding: 14px 16px;

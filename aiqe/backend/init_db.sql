@@ -36,5 +36,66 @@ CREATE TABLE IF NOT EXISTS projects (
   KEY idx_projects_active (is_active, is_deleted)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- 会话表：AI 对话的会话状态（AgentScope AgentState 的 JSON）
+CREATE TABLE IF NOT EXISTS chat_sessions (
+  id            VARCHAR(32)  NOT NULL,
+  user_id       VARCHAR(32)  NOT NULL,
+  project_id    VARCHAR(32)  NOT NULL DEFAULT '',
+  title         VARCHAR(200) NOT NULL DEFAULT '',
+  state_json    LONGTEXT     NOT NULL,
+  message_count INT          NOT NULL DEFAULT 0,
+  created_at    BIGINT       NOT NULL,
+  updated_at    BIGINT       NOT NULL,
+  PRIMARY KEY (id, user_id),
+  KEY idx_chat_sessions_user (user_id, updated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 模型配置表：模型中心（接口类型 / 模型代码 / base_url / 密钥 / 是否默认）
+CREATE TABLE IF NOT EXISTS models (
+  id          VARCHAR(32)   PRIMARY KEY,
+  name        VARCHAR(100)  NOT NULL,
+  provider    VARCHAR(50)   NOT NULL,
+  model_code  VARCHAR(100)  NOT NULL,
+  base_url    VARCHAR(500)  NOT NULL DEFAULT '',
+  api_key     VARCHAR(500)  NOT NULL DEFAULT '',
+  is_default  TINYINT(1)    NOT NULL DEFAULT 0,
+  created_at  BIGINT        NOT NULL,
+  updated_at  BIGINT        NOT NULL,
+  UNIQUE KEY uk_models_name (name),
+  KEY idx_models_provider (provider),
+  KEY idx_models_default (is_default)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 智能体配置表：智能体中心
+-- 配置本身存 DB；每个智能体在项目工作空间下还有一个独立目录
+--   <project.workspace_path>/.aiqe/agents/agent_<时间戳>/
+--
+-- 字段说明（与「选择 skills / mcp 后回写」的数据格式对齐）：
+--   skills            LONGTEXT —— 绑定的 Skill 名称列表，JSON 数组字符串
+--                              例：'["huace-pc-testpoint", "huace-pc-case-generator"]'
+--   mcp_clients      LONGTEXT —— 绑定的 MCP 名称列表，JSON 数组字符串，例：'[]'
+--   model_id          VARCHAR —— 绑定的模型 id（来自模型中心），空串 = 不绑定
+--   workspace_path    VARCHAR —— 智能体工作空间路径（相对项目工作空间）
+--   migration_pending TINYINT —— 是否待迁移到新的执行引擎，0 = 不需要
+--   engine_code       VARCHAR —— 目标执行引擎代码（AgentScope / ClaudeCode …）
+CREATE TABLE IF NOT EXISTS agent_configs (
+  id                VARCHAR(32)   PRIMARY KEY,
+  name              VARCHAR(100)  NOT NULL,
+  description       VARCHAR(500)  NOT NULL DEFAULT '',
+  system_prompt     LONGTEXT      NOT NULL,
+  model_id          VARCHAR(100)  NOT NULL DEFAULT '',
+  skills            LONGTEXT      NOT NULL,
+  mcp_clients       LONGTEXT      NOT NULL,
+  workspace_path    VARCHAR(500)  NOT NULL DEFAULT '',
+  project_id        VARCHAR(32)   NOT NULL,
+  migration_pending TINYINT(1)    NOT NULL DEFAULT 0,
+  enabled           TINYINT(1)    NOT NULL DEFAULT 1,
+  engine_code       VARCHAR(50)   NOT NULL DEFAULT 'AgentScope',
+  created_at        BIGINT        NOT NULL,
+  updated_at        BIGINT        NOT NULL,
+  UNIQUE KEY uk_agent_configs_name (project_id, name),
+  KEY idx_agent_configs_project (project_id, updated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- 6 个测试用户（密码统一 123456，hash 由 app/db/init_db.py 启动时通过 bcrypt 生成）
 -- 留空表，由 Python 脚本插入

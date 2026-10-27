@@ -13,15 +13,20 @@
          列表模式
          ============================================================ -->
     <template v-else-if="viewMode === 'list'">
-      <div class="toolbar-row">
-        <div class="left-tip">
-          <el-icon><InfoFilled /></el-icon>
-          <span v-if="currentProject">
-            当前项目 <b>{{ currentProject.name }}</b>，共 {{ plans.length }} 个计划。
-            文件落盘到 <code v-pre>AI-自动化测试计划/plan-{YYYYMMDD-HHMMSS}-{名称}/meta.yaml</code>
-          </span>
-          <span v-else>共 {{ plans.length }} 个计划</span>
-        </div>
+      <WorkspaceHeader title="AI-自动化测试计划">
+        <template #desc>
+          <div class="left-tip">
+            <el-icon><InfoFilled /></el-icon>
+            <span v-if="currentProject">
+              当前项目 <b>{{ currentProject.name }}</b>，共 {{ plans.length }} 个计划。
+              文件落盘到 <code v-pre>AI-自动化测试计划/plan-{YYYYMMDD-HHMMSS}-{名称}/meta.yaml</code>
+            </span>
+            <span v-else>共 {{ plans.length }} 个计划</span>
+          </div>
+        </template>
+      </WorkspaceHeader>
+
+      <div class="toolbar-row toolbar-row--end">
         <div class="right-actions">
           <el-button :icon="Refresh" :loading="loading" @click="refreshList" :disabled="!currentProjectId">刷新</el-button>
           <el-button type="primary" :icon="Plus" @click="openCreateDialog" :disabled="!currentProjectId">新增计划</el-button>
@@ -33,67 +38,75 @@
         description="该项目还没有测试计划，点击右上角「新增计划」创建"
       />
 
-      <el-row v-else :gutter="16" v-loading="loading">
-        <el-col
-          v-for="p in plans"
-          :key="p.id"
-          :xs="24" :sm="12" :md="8"
-          style="margin-bottom: 16px;"
-        >
-          <div class="plan-card">
-            <div class="card-header">
-              <div class="title-row">
-                <el-icon class="plan-icon"><Calendar /></el-icon>
-                <span class="title" :title="p.name">{{ p.name || '(未命名)' }}</span>
-                <el-tag size="small" :type="priorityTag(p.priority).type" effect="plain">
-                  {{ priorityTag(p.priority).label }}
-                </el-tag>
-                <el-tag
-                  v-if="isPlanLiveRunning(p.id)"
-                  size="small"
-                  type="warning"
-                  effect="dark"
-                  class="live-tag"
+      <!-- 卡片网格：布局与 Skill 中心一致 -->
+      <div v-else v-loading="loading" class="plan-body">
+        <div class="plan-grid">
+          <article
+            v-for="p in plans"
+            :key="p.id"
+            class="plan-card"
+            :class="{ 'is-running': isPlanLiveRunning(p.id) }"
+          >
+            <div class="card-head">
+              <div class="card-icon">
+                <el-icon><Calendar /></el-icon>
+              </div>
+              <h3 class="card-title" :title="p.name">{{ p.name || '(未命名)' }}</h3>
+              <el-tag size="small" :type="priorityTag(p.priority).type" effect="plain">
+                {{ priorityTag(p.priority).label }}
+              </el-tag>
+              <el-tag v-if="isPlanLiveRunning(p.id)" size="small" type="warning" effect="dark" class="live-tag">
+                <el-icon class="live-icon"><Loading /></el-icon>
+                执行中
+              </el-tag>
+            </div>
+
+            <p class="card-desc">{{ p.description || '（无说明）' }}</p>
+
+            <div class="card-footer">
+              <div class="meta-info">
+                <div class="meta-row">
+                  <el-icon class="meta-icon"><Connection /></el-icon>
+                  <span>编排 <b>{{ p.flowCount }}</b></span>
+                </div>
+                <div class="meta-row">
+                  <el-icon class="meta-icon"><Cpu /></el-icon>
+                  <span>{{ p.environmentKey ? `环境：${envLabel(p.environmentKey)}` : '未设执行环境' }}</span>
+                </div>
+                <div class="meta-row">
+                  <el-icon class="meta-icon"><Clock /></el-icon>
+                  <span>{{ formatTime(p.updatedAt) }}</span>
+                </div>
+              </div>
+              <div class="actions">
+                <button class="action-btn" title="编辑计划" aria-label="编辑计划" @click="onEdit(p)">
+                  <el-icon><Edit /></el-icon>
+                </button>
+                <button
+                  class="action-btn run"
+                  :title="startingPlanId === p.id ? '启动中…' : '立即执行'"
+                  :aria-label="'立即执行'"
+                  :disabled="isPlanLiveRunning(p.id) || startingPlanId === p.id"
+                  @click="openRunConfirm(p)"
                 >
-                  <el-icon class="live-icon"><Loading /></el-icon>
-                  执行中
-                </el-tag>
-              </div>
-              <!-- 右上角操作：复制 / 删除 -->
-              <div class="corner-actions" @click.stop>
-                <el-button text size="small" :icon="CopyDocument" class="corner-copy" @click="onDuplicate(p)">复制</el-button>
-                <el-button text size="small" :icon="Delete" class="corner-del" @click="onDelete(p)">删除</el-button>
-              </div>
-            </div>
-
-            <div class="description">
-              {{ p.description || '（无说明）' }}
-            </div>
-
-            <div class="meta-row">
-              <div class="meta-item">
-                <el-icon><Connection /></el-icon>
-                <span>编排 <b>{{ p.flowCount }}</b></span>
-              </div>
-              <div class="meta-item">
-                <el-icon><Cpu /></el-icon>
-                <span>{{ p.environmentKey ? `环境：${envLabel(p.environmentKey)}` : '未设执行环境' }}</span>
+                  <el-icon :class="{ 'spin-icon': startingPlanId === p.id }">
+                    <Loading v-if="startingPlanId === p.id" /><VideoPlay v-else />
+                  </el-icon>
+                </button>
+                <button class="action-btn" title="执行记录" aria-label="执行记录" @click="openRunListOf(p)">
+                  <el-icon><Memo /></el-icon>
+                </button>
+                <button class="action-btn" title="复制" aria-label="复制" @click="onDuplicate(p)">
+                  <el-icon><CopyDocument /></el-icon>
+                </button>
+                <button class="action-btn danger" title="删除" aria-label="删除" @click="onDelete(p)">
+                  <el-icon><Delete /></el-icon>
+                </button>
               </div>
             </div>
-            <div class="meta-row meta-sub">
-              <el-icon><Clock /></el-icon>
-              <span>{{ formatTime(p.updatedAt) }}</span>
-            </div>
-
-            <!-- 底部操作栏 -->
-            <div class="action-row">
-              <el-button size="small" type="primary" plain :icon="Edit" @click="onEdit(p)">编辑计划</el-button>
-              <el-button size="small" type="warning" plain :icon="VideoPlay" :loading="startingPlanId === p.id" :disabled="isPlanLiveRunning(p.id)" @click="openRunConfirm(p)">立即执行</el-button>
-              <el-button size="small" :icon="Memo" @click="openRunListOf(p)">执行记录</el-button>
-            </div>
-          </div>
-        </el-col>
-      </el-row>
+          </article>
+        </div>
+      </div>
 
       <!-- 新增弹窗（仅 name + description；提交后切到编辑视图） -->
       <el-dialog
@@ -387,6 +400,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useCurrentProjectStore } from '../../../stores/currentProject.js'
+import WorkspaceHeader from '../../../components/WorkspaceHeader.vue'
 import { automationPlanApi } from '../../../api/automation-plan.js'
 import { envApi } from '../../../api/environment.js'
 import FlowPickerDialog from '../components/FlowPickerDialog.vue'
@@ -924,12 +938,16 @@ function goProjectCenter() {
   display: flex; align-items: center; justify-content: space-between;
   margin-bottom: 16px; gap: 12px; flex-wrap: wrap;
 }
+/* 说明已移到页头（WorkspaceHeader），工具栏只剩按钮 → 右对齐 */
+.toolbar-row--end { justify-content: flex-end; }
 .left-tip {
   color: var(--color-text-3);
   font-size: 13px;
   display: flex; align-items: center; gap: 6px;
   flex: 1; min-width: 0;
+  flex-wrap: wrap;
 }
+.left-tip b { color: var(--color-text); font-weight: 600; }
 .left-tip code {
   font-family: var(--font-mono);
   color: var(--color-primary);
@@ -943,87 +961,171 @@ function goProjectCenter() {
 
 .empty-tip { padding: 60px 0; text-align: center; }
 
+/* ================= 卡片网格（与 Skill 中心一致） ================= */
+.plan-body { min-height: 160px; }
+
+.plan-grid {
+  display: grid;
+  /* 最小 320px，剩余空间平分 */
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  padding-bottom: 40px;
+}
+
 .plan-card {
-  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: 18px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
   transition: var(--transition);
-  position: relative;
-  overflow: hidden;
-  height: 100%;
-  display: flex; flex-direction: column;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  height: 100%;          /* 同一行卡片等高 */
 }
 .plan-card:hover {
   border-color: var(--color-border-glow);
+  box-shadow: var(--shadow);
   transform: translateY(-2px);
-  box-shadow: var(--shadow), 0 0 20px rgba(0, 212, 255, 0.15);
 }
-.card-header {
-  display: flex; align-items: flex-start; justify-content: space-between;
-  gap: 8px; margin-bottom: 10px;
+.plan-card.is-running { border-color: rgba(251, 191, 36, 0.45); }
+
+/* 卡片头：图标 + 标题 + 状态 tag */
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
 }
-/* 底部操作栏：主按钮 + 常规按钮右对齐，上方细分隔线 */
-.action-row {
-  margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--color-border);
-  display: flex; align-items: center; justify-content: flex-end; gap: 8px;
-}
-.action-row .el-button + .el-button { margin-left: 0; }
-/* 卡片右上角操作：复制 / 删除（参考 AI-测试环境 卡片样式） */
-.corner-actions {
-  display: flex; align-items: center; gap: 2px;
+.card-icon {
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-2);
+  font-size: 16px;
 }
-.corner-actions .el-button + .el-button { margin-left: 0; }
-/* 复制：绿色文字+图标；删除：红色文字+图标（深浅主题一致）
-   注意：浅色主题全局黑字规则的 -webkit-text-fill-color 会被继承且优先于 color
-   渲染，必须同时覆盖 fill，否则 color 生效但文字仍显示黑色 */
-.corner-actions .corner-copy {
-  color: var(--el-color-success);
-  -webkit-text-fill-color: var(--el-color-success);
+.card-title {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text);
+  word-break: break-all;
+  /* 标题最多两行 */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-.corner-actions .corner-copy:hover,
-.corner-actions .corner-copy:focus {
-  color: var(--el-color-success);
-  -webkit-text-fill-color: var(--el-color-success);
-  opacity: .75;
+
+/* 卡片描述：最多两行，超出省略 */
+.card-desc {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text-2);
+  flex-grow: 1;          /* 占满剩余空间，把底部推下去 */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-.corner-actions .corner-del {
-  color: var(--el-color-danger);
-  -webkit-text-fill-color: var(--el-color-danger);
+
+/* 卡片底部：元信息 + 操作 */
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--color-border);
 }
-.corner-actions .corner-del:hover,
-.corner-actions .corner-del:focus {
-  color: var(--el-color-danger);
-  -webkit-text-fill-color: var(--el-color-danger);
-  opacity: .75;
+.meta-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--color-text-3);
+  min-width: 0;
 }
-/* 浅色主题：提高选择器优先级，确保字色不被全局规则覆盖 */
-html[data-theme="light"] body .corner-actions .corner-copy {
-  color: #16a34a;
-  -webkit-text-fill-color: #16a34a;
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
 }
-html[data-theme="light"] body .corner-actions .corner-del {
-  color: #dc2626;
-  -webkit-text-fill-color: #dc2626;
+.meta-row > span {
+  overflow: hidden; text-overflow: ellipsis;
 }
-.title-row {
-  display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;
-}
-.plan-icon {
+.meta-icon { font-size: 12px; flex-shrink: 0; }
+.meta-row b {
   color: var(--color-primary);
-  font-size: 18px;
+  font-weight: 700;
+  margin: 0 2px;
+}
+
+/* 极简图标操作按钮 */
+.actions {
+  display: flex;
+  gap: 4px;
   flex-shrink: 0;
 }
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-3);
+  cursor: pointer;
+  font-size: 16px;
+  transition: var(--transition);
+}
+.action-btn:hover {
+  background: var(--bg-surface-2);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+.action-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.action-btn:disabled:hover {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-text-3);
+}
+/* 立即执行：琥珀色悬停 */
+.action-btn.run:hover {
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: var(--el-color-warning);
+}
+.action-btn.danger:hover {
+  background: rgba(244, 63, 94, 0.12);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: var(--color-danger);
+}
+.spin-icon { animation: live-spin 1.1s linear infinite; }
 
 /* 执行中 badge（带旋转动画） */
 .live-tag {
   display: inline-flex; align-items: center; gap: 3px;
   font-size: 11px;
+  flex-shrink: 0;
 }
 .live-icon {
   animation: live-spin 1.1s linear infinite;
@@ -1031,33 +1133,6 @@ html[data-theme="light"] body .corner-actions .corner-del {
 @keyframes live-spin {
   from { transform: rotate(0deg); }
   to   { transform: rotate(360deg); }
-}
-.title {
-  font-size: 15px; font-weight: 600; color: var(--color-text);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.description {
-  color: var(--color-text-2);
-  font-size: 13px;
-  line-height: 1.6;
-  margin-bottom: 12px;
-  min-height: 40px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
-.meta-row {
-  display: flex; align-items: center; gap: 14px;
-  color: var(--color-text-3);
-  font-size: 12px;
-  font-family: var(--font-mono);
-  margin-bottom: 4px;
-}
-.meta-row.meta-sub { margin-bottom: 0; }
-.meta-item { display: flex; align-items: center; gap: 4px; }
-.meta-item b {
-  color: var(--color-primary);
-  font-weight: 700;
-  margin: 0 2px;
 }
 
 /* ============================================================

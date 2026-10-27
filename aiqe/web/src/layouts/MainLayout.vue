@@ -20,6 +20,27 @@
       </div>
 
       <div class="header-right">
+        <div class="header-text-btn" :class="{ active: route.path === '/model' }" @click="goModelCenter">
+          <el-icon><Cpu /></el-icon>
+          <span>模型中心</span>
+        </div>
+        <div class="header-text-btn" :class="{ active: route.path === '/skill' }" @click="goSkillCenter">
+          <el-icon><Collection /></el-icon>
+          <span>Skill 中心</span>
+        </div>
+        <div class="header-text-btn" :class="{ active: route.path === '/mcp' }" @click="goMcpCenter">
+          <el-icon><Connection /></el-icon>
+          <span>MCP 中心</span>
+        </div>
+        <div class="header-text-btn" :class="{ active: route.path === '/agent' }" @click="goAgentCenter">
+          <el-icon><Avatar /></el-icon>
+          <span>智能体中心</span>
+        </div>
+        <el-tooltip :content="chatStore.panelOpen ? '收起 AI 对话' : '展开 AI 对话'" placement="bottom">
+          <div class="header-icon-btn" :class="{ active: chatStore.panelOpen }" @click="chatStore.togglePanel()">
+            <el-icon><ChatDotRound /></el-icon>
+          </div>
+        </el-tooltip>
         <el-tooltip :content="theme.mode === 'dark' ? '切换到浅色' : '切换到深色'" placement="bottom">
           <div class="header-icon-btn" @click="onToggleTheme">
             <el-icon v-if="theme.mode === 'dark'"><Sunny /></el-icon>
@@ -163,6 +184,9 @@
           </router-view>
         </div>
       </section>
+
+      <!-- 右侧停靠的 AI 对话面板（挤压式：主内容区自动变窄） -->
+      <ChatPanel />
     </div>
   </div>
 </template>
@@ -173,19 +197,22 @@ import { useRouter, useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Menu, FullScreen, Bell, CaretBottom, User, SwitchButton,
-  Refresh, MoreFilled, Sunny, Moon, Folder, FolderOpened, Select, Plus
+  Refresh, MoreFilled, Sunny, Moon, Folder, FolderOpened, Select, Plus, ChatDotRound, Cpu, Collection, Connection, Avatar
 } from '@element-plus/icons-vue'
 import { useAuthStore } from '../stores/auth.js'
 import { useTabsStore } from '../stores/tabs.js'
 import { useThemeStore } from '../stores/theme.js'
 import { useCurrentProjectStore } from '../stores/currentProject.js'
+import { useChatStore } from '../stores/chat.js'
 import { collectAllMenus } from '../modules/index.js'
 import { projectApi } from '../api/project.js'
+import ChatPanel from '../modules/chat/components/ChatPanel.vue'
 
 const auth = useAuthStore()
 const tabsStore = useTabsStore()
 const theme = useThemeStore()
 const currentProjectStore = useCurrentProjectStore()
+const chatStore = useChatStore()
 const routerInstance = useRouter()
 const route = useRoute()
 
@@ -267,6 +294,26 @@ function toggleFullscreen() {
 function onToggleTheme() { theme.toggle() }
 
 function onMsg() { ElMessage.info('暂无新消息（演示）') }
+
+// ===== 模型中心（顶栏入口）=====
+function goModelCenter() {
+  routerInstance.push('/model').catch(() => {})
+}
+
+// ===== Skill 中心（顶栏入口）=====
+function goSkillCenter() {
+  routerInstance.push('/skill').catch(() => {})
+}
+
+// ===== MCP 中心（顶栏入口）=====
+function goMcpCenter() {
+  routerInstance.push('/mcp').catch(() => {})
+}
+
+// ===== 智能体中心（顶栏入口）=====
+function goAgentCenter() {
+  routerInstance.push('/agent').catch(() => {})
+}
 
 onMounted(() => {
   // 1) 从 localStorage 恢复当前项目 id
@@ -370,6 +417,17 @@ function onTabCmd(cmd) {
   font-size: 16px;
 }
 .header-icon-btn:hover { background: var(--bg-hover); color: var(--color-primary); }
+/* AI 对话面板展开时高亮 */
+.header-icon-btn.active { color: var(--color-primary); background: rgba(0, 212, 255, 0.12); }
+/* 模型中心：图标 + 文字入口 */
+.header-text-btn {
+  display: flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 12px; border-radius: var(--radius);
+  color: var(--color-text-2); cursor: pointer; transition: var(--transition);
+  font-size: 13px; white-space: nowrap;
+}
+.header-text-btn:hover { background: var(--bg-hover); color: var(--color-primary); }
+.header-text-btn.active { color: var(--color-primary); background: rgba(0, 212, 255, 0.12); }
 .header-icon-btn .badge {
   position: absolute; top: 8px; right: 8px;
   width: 6px; height: 6px; border-radius: 50%;

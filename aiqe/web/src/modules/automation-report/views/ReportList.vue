@@ -17,9 +17,22 @@
     </div>
 
     <!-- ============================================================
-         主视图：左计划列表 + 右汇总+执行列表
+         主视图：页头 + 左计划列表 + 右汇总+执行列表
          ============================================================ -->
-    <div v-else class="report-layout">
+    <template v-else>
+      <WorkspaceHeader title="AI-自动化测试报告">
+        <template #desc>
+          <div class="left-tip">
+            <el-icon><InfoFilled /></el-icon>
+            <span v-if="currentProject">
+              当前项目 <b>{{ currentProject.name }}</b> · 共 {{ plans.length }} 个测试计划
+            </span>
+            <span v-else>共 {{ plans.length }} 个测试计划</span>
+          </div>
+        </template>
+      </WorkspaceHeader>
+
+      <div class="report-layout">
       <!-- 左：计划列表 -->
       <aside class="plan-side">
         <div class="plan-side-header">
@@ -172,12 +185,12 @@
                 </template>
               </el-table-column>
 
-              <el-table-column label="操作" width="240" align="center" fixed="right">
+              <el-table-column label="操作" width="250" fixed="right">
                 <template #default="{ row }">
-                  <div class="action-buttons">
-                    <el-button size="small" type="primary" plain :icon="View" @click="onView(row)">查看</el-button>
+                  <div class="row-actions">
+                    <el-button size="small" :icon="View" @click="onView(row)">查看</el-button>
                     <el-button size="small" :icon="Download" @click="onDownload(row)">下载</el-button>
-                    <el-button size="small" :icon="Delete" class="del-btn" @click="onDelete(row)">删除</el-button>
+                    <el-button size="small" type="danger" :icon="Delete" @click="onDelete(row)">删除</el-button>
                   </div>
                 </template>
               </el-table-column>
@@ -196,7 +209,8 @@
           </div>
         </template>
       </section>
-    </div>
+      </div>
+    </template>
 
     <!-- ============================================================
          查看报告 - 自封装 HTML 弹窗
@@ -231,6 +245,7 @@ import {
 } from '@element-plus/icons-vue'
 
 import { useCurrentProjectStore } from '../../../stores/currentProject.js'
+import WorkspaceHeader from '../../../components/WorkspaceHeader.vue'
 import { automationReportApi } from '../../../api/automation-report.js'
 import ReportViewer from '../components/ReportViewer.vue'
 
@@ -446,6 +461,14 @@ watch(currentProjectId, async () => {
 </script>
 
 <style scoped>
+/* 操作列：与 MCP 中心一致（左对齐小号按钮组） */
+.row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
 .page-container {
   height: 100%;
   display: flex;
@@ -457,6 +480,14 @@ watch(currentProjectId, async () => {
   align-items: center;
   justify-content: center;
 }
+
+/* 页头说明里的提示行 */
+.left-tip {
+  color: var(--color-text-3);
+  font-size: 13px;
+  display: flex; align-items: center; gap: 6px;
+}
+.left-tip b { color: var(--color-text); font-weight: 600; }
 
 .report-layout {
   display: grid;

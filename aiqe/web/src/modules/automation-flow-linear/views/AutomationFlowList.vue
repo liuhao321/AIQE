@@ -13,14 +13,19 @@
          列表模式
          ============================================================ -->
     <template v-else-if="viewMode === 'list'">
-      <div class="toolbar-row">
-        <div class="left-tip">
-          <el-icon><InfoFilled /></el-icon>
-          <span v-if="currentProject">
-            当前项目 <b>{{ currentProject.name }}</b> · 共 {{ flows.length }} 个编排
-          </span>
-          <span v-else>共 {{ flows.length }} 个编排</span>
-        </div>
+      <WorkspaceHeader title="AI-自动化流程编排">
+        <template #desc>
+          <div class="left-tip">
+            <el-icon><InfoFilled /></el-icon>
+            <span v-if="currentProject">
+              当前项目 <b>{{ currentProject.name }}</b> · 共 {{ flows.length }} 个编排
+            </span>
+            <span v-else>共 {{ flows.length }} 个编排</span>
+          </div>
+        </template>
+      </WorkspaceHeader>
+
+      <div class="toolbar-row toolbar-row--end">
         <div class="right-actions">
           <el-button :icon="Refresh" :loading="loading" @click="refreshList" :disabled="!currentProjectId">刷新</el-button>
           <el-button type="primary" :icon="Plus" @click="openCreateDialog" :disabled="!currentProjectId">新增编排</el-button>
@@ -58,12 +63,14 @@
           <el-table-column label="更新时间" width="180">
             <template #default="{ row }">{{ formatTime(row.updatedAt) }}</template>
           </el-table-column>
-          <el-table-column label="操作" width="280" fixed="right">
+          <el-table-column label="操作" width="320" fixed="right">
             <template #default="{ row }">
-              <el-button size="small" type="primary" plain :icon="View" @click="onView(row)">查看</el-button>
-              <el-button size="small" link type="warning" :icon="Edit" @click="onEdit(row)">编辑</el-button>
-              <el-button size="small" link type="success" :icon="CopyDocument" @click="onDuplicate(row)" :loading="duplicatingId === row.id">复制</el-button>
-              <el-button size="small" link type="danger" :icon="Delete" @click="onDelete(row)">删除</el-button>
+              <div class="row-actions">
+                <el-button size="small" :icon="View" @click="onView(row)">查看</el-button>
+                <el-button size="small" :icon="Edit" @click="onEdit(row)">编辑</el-button>
+                <el-button size="small" :icon="CopyDocument" @click="onDuplicate(row)" :loading="duplicatingId === row.id">复制</el-button>
+                <el-button size="small" type="danger" :icon="Delete" @click="onDelete(row)">删除</el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -512,6 +519,7 @@ import {
   Top, Bottom, ArrowDown,
 } from '@element-plus/icons-vue'
 import { useCurrentProjectStore } from '../../../stores/currentProject.js'
+import WorkspaceHeader from '../../../components/WorkspaceHeader.vue'
 import { automationFlowApi } from '../../../api/automation-flow.js'
 import { funcTypeApi, functionApi } from '../../../api/function.js'
 import { testcaseApi } from '../../../api/testcase.js'
@@ -1117,6 +1125,14 @@ function onNodeAddConfirm() {
 </script>
 
 <style scoped>
+/* 操作列：与 MCP 中心一致（左对齐小号按钮组） */
+.row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
 .af-page {
   display: flex; flex-direction: column;
   height: calc(100vh - 56px - 40px);
@@ -1134,11 +1150,14 @@ function onNodeAddConfirm() {
   display: flex; align-items: center; justify-content: space-between;
   margin: 16px 0 12px; gap: 12px; flex-wrap: wrap;
 }
+/* 说明已移到页头（WorkspaceHeader），工具栏只剩按钮 → 右对齐 */
+.toolbar-row--end { justify-content: flex-end; }
 .left-tip {
   color: var(--color-text-3);
   font-size: 13px;
   display: flex; align-items: center; gap: 6px;
 }
+.left-tip b { color: var(--color-text); font-weight: 600; }
 .left-tip code {
   font-family: var(--font-mono);
   color: var(--color-primary);

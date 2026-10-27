@@ -1,14 +1,15 @@
 <template>
   <div class="workspace-page" @click="closeContextMenu">
-    <div class="page-header">
-      <h1>工作空间</h1>
-      <div class="header-meta">
-        <el-tag v-if="project" type="success" size="small">当前项目</el-tag>
-        <span v-if="project" class="project-name">{{ project.name }}</span>
-        <el-tag v-if="project && project.isDefault" type="warning" size="small">默认</el-tag>
-        <span v-else-if="!project" class="project-name empty">未选择项目</span>
-      </div>
-    </div>
+    <WorkspaceHeader title="工作空间">
+      <template #extra>
+        <div class="header-meta">
+          <el-tag v-if="project" type="success" size="small">当前项目</el-tag>
+          <span v-if="project" class="project-name">{{ project.name }}</span>
+          <el-tag v-if="project && project.isDefault" type="warning" size="small">默认</el-tag>
+          <span v-else-if="!project" class="project-name empty">未选择项目</span>
+        </div>
+      </template>
+    </WorkspaceHeader>
 
     <!-- 未选项目：引导 -->
     <div v-if="!project" class="empty">
@@ -395,6 +396,7 @@ import {
   workspaceApi, triggerBrowserDownload,
 } from '../../../api/workspace.js'
 
+import WorkspaceHeader from '../../../components/WorkspaceHeader.vue'
 import MarkdownEditor from '../../../components/file-viewers/MarkdownEditor.vue'
 import CodeEditor from '../../../components/file-viewers/CodeEditor.vue'
 import ImageViewer from '../../../components/file-viewers/ImageViewer.vue'
@@ -996,13 +998,7 @@ window.addEventListener('aiqe:current-project-changed', onProjectChanged)
   height: calc(100vh - 56px - 40px);
   position: relative;
 }
-.page-header {
-  display: flex; align-items: center; justify-content: space-between;
-  /* 高度、字号、边距已由全局 .page-header 统一管理 */
-}
-.page-header h1 {
-  /* 全局已设置 font-size/font-weight/margin */
-}
+/* 页头已换成共享组件 WorkspaceHeader（标题 + 右上角项目信息） */
 .header-meta {
   display: flex; align-items: center; gap: 8px;
   font-size: 13px; color: var(--color-text-3);

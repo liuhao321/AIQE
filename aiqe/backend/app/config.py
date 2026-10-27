@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     AI_MODEL_TEMPERATURE: float = 0.7
 
     # ===== AI 智能体 =====
+    # 是否允许 Agent 用 Bash 跑脚本。Bash 不是操作系统级沙箱，
+    # 开了等于让模型在服务器上跑真实进程（继承运行账号权限），默认关闭。
+    AI_ENABLE_BASH_TOOL: bool = False
     AI_AGENT_NAME: str = "AIQE-Assistant"
     AI_AGENT_SYSTEM_PROMPT: str = (
         "你是 AIQE 测试平台的 AI 助手，"

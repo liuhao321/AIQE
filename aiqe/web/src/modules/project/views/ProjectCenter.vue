@@ -1,51 +1,58 @@
 <template>
   <div class="page-container">
-    <div class="page-header">
-      <h1>项目中心</h1>
-    </div>
+    <WorkspaceHeader title="项目中心">
+      <template #desc>
+        共 {{ projects.length }} 个项目。点击卡片可切换为"当前项目"，跳转到文件管理。
+      </template>
+    </WorkspaceHeader>
 
-    <div class="toolbar-row">
-      <div class="left-tip">
-        <el-icon><InfoFilled /></el-icon>
-        <span>共 {{ projects.length }} 个项目。点击卡片可切换为"当前项目"，跳转到文件管理。</span>
-      </div>
+    <div class="toolbar-row toolbar-row--end">
       <el-button type="primary" :icon="Plus" @click="openCreate">新建项目</el-button>
     </div>
 
     <el-empty v-if="!loading && projects.length === 0" description="暂无项目，点击右上角新建" />
 
-    <el-row v-else :gutter="16" v-loading="loading">
-      <el-col v-for="p in projects" :key="p.id" :span="8" style="margin-bottom: 16px;">
-        <div
+    <!-- 卡片网格：布局与 Skill 中心一致 -->
+    <div v-else v-loading="loading" class="project-body">
+      <div class="project-grid">
+        <article
+          v-for="p in projects"
+          :key="p.id"
           class="project-card"
           :class="{ 'is-current': currentId === p.id, 'is-default': p.isDefault }"
           @click="onSelect(p)"
         >
-          <div class="card-header">
-            <div class="title-row">
-              <el-icon class="folder-icon"><Folder /></el-icon>
-              <span class="title">{{ p.name }}</span>
-              <el-tag v-if="p.isDefault" type="warning" size="small" effect="dark">默认</el-tag>
-              <el-tag v-if="currentId === p.id" type="success" size="small" effect="dark">当前</el-tag>
+          <div class="card-head">
+            <div class="card-icon">
+              <el-icon><Folder /></el-icon>
             </div>
-            <el-dropdown @command="(c) => onCmd(c, p)" @click.stop>
-              <el-button text :icon="MoreFilled" @click.stop size="small" />
-              <template #dropdown>
-                <el-dropdown-item command="edit" :disabled="p.isDefault">编辑</el-dropdown-item>
-                <el-dropdown-item command="delete" :disabled="p.isDefault" divided>删除</el-dropdown-item>
-              </template>
-            </el-dropdown>
+            <h3 class="card-title" :title="p.name">{{ p.name }}</h3>
+            <el-tag v-if="p.isDefault" type="warning" size="small" effect="plain">默认</el-tag>
+            <el-tag v-if="currentId === p.id" type="success" size="small" effect="plain">当前</el-tag>
           </div>
 
-          <div class="description">{{ p.description || '（无描述）' }}</div>
+          <p class="card-desc">{{ p.description || '（无描述）' }}</p>
 
-          <div class="workspace">
-            <el-icon><FolderOpened /></el-icon>
-            <span class="path">{{ p.workspacePath || '默认目录' }}</span>
+          <div class="card-footer">
+            <div class="meta-info">
+              <div class="meta-row">
+                <el-icon class="meta-icon"><FolderOpened /></el-icon>
+                <span class="path" :title="p.workspacePath || ''">{{ p.workspacePath || '默认目录' }}</span>
+              </div>
+            </div>
+            <!-- 极简图标操作：阻止冒泡，避免触发卡片选中 -->
+            <div class="actions" @click.stop>
+              <button class="action-btn" title="编辑" aria-label="编辑" :disabled="p.isDefault" @click="openEdit(p)">
+                <el-icon><EditPen /></el-icon>
+              </button>
+              <button class="action-btn danger" title="删除" aria-label="删除" :disabled="p.isDefault" @click="onDelete(p)">
+                <el-icon><Delete /></el-icon>
+              </button>
+            </div>
           </div>
-        </div>
-      </el-col>
-    </el-row>
+        </article>
+      </div>
+    </div>
   </div>
 
   <!-- 新建 / 编辑弹窗 -->
@@ -81,10 +88,11 @@
 import { ref, onMounted, computed, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { InfoFilled, Plus, MoreFilled, Folder, FolderOpened } from '@element-plus/icons-vue'
+import { Plus, Folder, FolderOpened, EditPen, Delete } from '@element-plus/icons-vue'
 import { projectApi } from '../../../api/project.js'
 import { workspaceApi } from '../../../api/workspace.js'
 import { useCurrentProjectStore } from '../../../stores/currentProject.js'
+import WorkspaceHeader from '../../../components/WorkspaceHeader.vue'
 
 const router = useRouter()
 const currentStore = useCurrentProjectStore()
@@ -181,11 +189,6 @@ async function onDelete(p) {
 // 监听顶栏项目切换，刷新列表
 window.addEventListener('aiqe:project-switched', load)
 
-function onCmd(cmd, p) {
-  if (cmd === 'edit') openEdit(p)
-  else if (cmd === 'delete') onDelete(p)
-}
-
 function onSelect(p) {
   currentStore.setProject(p)
   ElMessage.success(`已切换到「${p.name}」`)
@@ -201,82 +204,162 @@ onMounted(load)
   display: flex; align-items: center; justify-content: space-between;
   margin-bottom: 16px;
 }
-.left-tip {
-  color: var(--color-text-3);
-  font-size: 13px;
-  display: flex; align-items: center; gap: 6px;
+/* 说明文字已移到页头（WorkspaceHeader），工具栏只剩按钮 → 右对齐 */
+.toolbar-row--end { justify-content: flex-end; }
+/* ================= 卡片网格（与 Skill 中心一致） ================= */
+.project-body { min-height: 160px; }
+
+.project-grid {
+  display: grid;
+  /* 最小 320px，剩余空间平分 */
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  padding-bottom: 40px;
 }
+
 .project-card {
-  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: 18px;
-  cursor: pointer;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
   transition: var(--transition);
-  position: relative;
-  overflow: hidden;
-  height: 100%;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  height: 100%;          /* 同一行卡片等高 */
+  cursor: pointer;
 }
 .project-card:hover {
   border-color: var(--color-border-glow);
+  box-shadow: var(--shadow);
   transform: translateY(-2px);
-  box-shadow: var(--shadow), 0 0 20px rgba(0, 212, 255, 0.15);
 }
 .project-card.is-current {
   border-color: var(--color-accent);
   box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
 }
-.project-card.is-default {
-  border-color: rgba(251, 191, 36, 0.4);
-}
-.card-header {
-  display: flex; align-items: flex-start; justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.title-row {
-  display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;
-}
-.folder-icon {
-  color: var(--color-primary);
-  font-size: 18px;
-  flex-shrink: 0;
-}
-.title {
-  font-size: 15px; font-weight: 600; color: var(--color-text);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.description {
-  color: var(--color-text-2);
-  font-size: 13px;
-  line-height: 1.6;
+.project-card.is-default { border-color: rgba(251, 191, 36, 0.4); }
+
+/* 卡片头：图标 + 标题 + 状态 tag */
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
   margin-bottom: 12px;
-  min-height: 40px;
+}
+.card-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-2);
+  font-size: 16px;
+}
+.card-title {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text);
+  word-break: break-all;
+  /* 标题最多两行 */
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.workspace {
-  display: flex; align-items: center; gap: 6px;
-  color: var(--color-text-3);
+
+/* 卡片描述：最多两行，超出省略 */
+.card-desc {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text-2);
+  flex-grow: 1;          /* 占满剩余空间，把底部推下去 */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 卡片底部：元信息 + 操作 */
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--color-border);
+}
+.meta-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   font-size: 12px;
+  color: var(--color-text-3);
+  min-width: 0;
+}
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.meta-icon { font-size: 12px; flex-shrink: 0; }
+.meta-row .path {
   font-family: var(--font-mono);
-  padding: 6px 10px;
-  background: rgba(15, 23, 42, 0.4);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
+  overflow: hidden; text-overflow: ellipsis;
 }
-/* 浅色主题：项目地址底色变浅 */
-html[data-theme="light"] .workspace {
-  background: rgba(15, 23, 42, 0.04);
+
+/* 极简图标操作按钮 */
+.actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
 }
-.workspace .path {
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  font-family: var(--font-mono);
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-3);
+  cursor: pointer;
+  font-size: 16px;
+  transition: var(--transition);
 }
+.action-btn:hover {
+  background: var(--bg-surface-2);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+.action-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.action-btn:disabled:hover {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-text-3);
+}
+.action-btn.danger:hover {
+  background: rgba(244, 63, 94, 0.12);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: var(--color-danger);
+}
+
 .form-tip {
   font-size: 12px;
   color: var(--color-text-3);

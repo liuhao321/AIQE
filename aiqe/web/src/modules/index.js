@@ -14,6 +14,11 @@ import automationFlowLinearModule from './automation-flow-linear/routes.js'
 import automationPlanModule from './automation-plan/routes.js'
 import automationReportModule from './automation-report/routes.js'
 import manualTestcaseSyncModule from './manual-testcase-sync/routes.js'
+import chatModule from './chat/routes.js'
+import modelCenterModule from './model-center/routes.js'
+import skillCenterModule from './skill-center/routes.js'
+import mcpCenterModule from './mcp-center/routes.js'
+import agentCenterModule from './agent-center/routes.js'
 
 // 注册所有模块（按菜单显示顺序）
 const modules = [
@@ -25,6 +30,11 @@ const modules = [
   automationPlanModule,
   automationReportModule,
   manualTestcaseSyncModule,   // 无菜单入口：仅在 ApitestView/UitestView 里使用 SyncToAutomationButton
+  chatModule,
+  modelCenterModule,   // 无菜单入口：仅在顶栏 header 里跳转
+  skillCenterModule,   // 无菜单入口：仅在顶栏 header 里跳转
+  mcpCenterModule,   // 无菜单入口：仅在顶栏 header 里跳转
+  agentCenterModule,   // 无菜单入口：仅在顶栏 header 里跳转
   // menuExampleModule,  // 暂时注释
   systemModule,
   personalModule
@@ -36,7 +46,7 @@ export function collectAllRoutes() {
 }
 
 /** 隐藏菜单入口的模块（仅不在侧栏显示，路由保留可直连访问） */
-const HIDDEN_MENU_MODULES = []
+const HIDDEN_MENU_MODULES = ['chat', 'model-center', 'skill-center', 'mcp-center', 'agent-center']
 
 /** "AI 自动化" 父级菜单收纳的模块（按注册顺序收进其子级） */
 const AI_GROUP_MODULE_NAMES = ['environment', 'function', 'automation-flow-linear', 'automation-plan', 'automation-report']
@@ -68,4 +78,4 @@ export function collectAllMenus() {
   return menus
 }
 
-export { dashboardModule, systemModule, personalModule, projectModule, environmentModule, functionModule, automationFlowLinearModule, automationPlanModule, automationReportModule, manualTestcaseSyncModule }
+export { dashboardModule, systemModule, personalModule, projectModule, environmentModule, functionModule, automationFlowLinearModule, automationPlanModule, automationReportModule, manualTestcaseSyncModule, chatModule, modelCenterModule, skillCenterModule, mcpCenterModule, agentCenterModule }
