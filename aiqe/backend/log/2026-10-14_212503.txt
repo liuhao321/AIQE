@@ -1,3 +1,0 @@
-2026-10-14 21:25:03 | INFO    | uvicorn.error | Will watch for changes in these directories: ['D:\\Code\\AIQECourse\\Phase3\\Part5\\backend']
-2026-10-14 21:25:03 | INFO    | uvicorn.error | Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
-2026-10-14 21:25:03 | INFO    | uvicorn.error | Started reloader process [46108] using WatchFiles

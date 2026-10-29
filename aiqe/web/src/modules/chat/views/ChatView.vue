@@ -16,8 +16,11 @@ import ChatBody from '../components/ChatBody.vue'
 
 <style scoped>
 .chat-page {
-  height: 100%;
+  /* 高度由布局层的 .tab-page-view（flex）分配，这里撑满并纵向排列 */
+  flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
   padding: 12px 16px;
 }
 </style>

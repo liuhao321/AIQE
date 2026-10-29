@@ -97,5 +97,32 @@ CREATE TABLE IF NOT EXISTS agent_configs (
   KEY idx_agent_configs_project (project_id, updated_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- 智能体会话表：一次对话的上下文说明
+-- 对话上下文（AgentState）本身存在 chat_sessions 里，这里补上「属于谁、
+-- 关联哪个智能体、在哪个目录跑的、是什么类型的会话」，让历史列表能按
+-- 项目 / 智能体 / 时间过滤，也能把会话恢复回原来的工作空间。
+--
+--   acp_session_id  AgentScope 会话 id（= chat_sessions.id，对话上下文按它存取）
+--   cwd             会话工作空间：选了智能体 = 它自己的目录；没选 = 项目目录
+--   status          running（进行中）/ stopped（已停止）
+CREATE TABLE IF NOT EXISTS agent_sessions (
+  id              VARCHAR(32)   PRIMARY KEY,
+  user_id         VARCHAR(32)   NOT NULL,
+  project_id      VARCHAR(32)   NOT NULL DEFAULT '',
+  agent_id        VARCHAR(32)   NOT NULL DEFAULT '',
+  session_type    VARCHAR(50)   NOT NULL DEFAULT '',
+  title           VARCHAR(200)  NOT NULL DEFAULT '新会话',
+  acp_session_id  VARCHAR(64)   NOT NULL,
+  cwd             VARCHAR(500)  NOT NULL DEFAULT '',
+  status          VARCHAR(20)   NOT NULL DEFAULT 'running',
+  stop_reason     VARCHAR(200)  NOT NULL DEFAULT '',
+  cancelled_at    BIGINT        NULL DEFAULT NULL,
+  created_at      BIGINT        NOT NULL,
+  updated_at      BIGINT        NOT NULL,
+  KEY idx_agent_sessions_user (user_id, created_at),
+  KEY idx_agent_sessions_project (project_id, created_at),
+  KEY idx_agent_sessions_agent (agent_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- 6 个测试用户（密码统一 123456，hash 由 app/db/init_db.py 启动时通过 bcrypt 生成）
 -- 留空表，由 Python 脚本插入

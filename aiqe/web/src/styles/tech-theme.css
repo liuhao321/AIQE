@@ -323,3 +323,28 @@ html[data-theme="light"] .app-card-title {
   color: var(--color-text);
   border-bottom-color: var(--color-border);
 }
+
+/* ============================================================
+   全局：输入框占位符 / role="alert" 提示文字
+   ============================================================ */
+
+/* 浅色主题：placeholder 用浅灰（不用纯黑，太刺眼） */
+html[data-theme="light"] ::placeholder {
+  color: #9aa4b2 !important;
+  opacity: 1; /* 盖过 Firefox 默认的降透明度 */
+}
+
+/* 所有 role="alert" 提示（表单校验错误等）统一红色字体 */
+[role="alert"] {
+  color: var(--color-danger) !important;
+}
+
+/* 操作栏「!」提示的 tooltip（popper 挂 body，需全局样式） */
+.action-hint-popper { max-width: 460px; line-height: 1.8; }
+.action-hint-popper code {
+  font-family: var(--font-mono);
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 12px;
+}

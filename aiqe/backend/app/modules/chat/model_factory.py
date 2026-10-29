@@ -43,21 +43,41 @@ from app.core.exceptions import BizException
 # 规避方式：请求时不让服务端用 br 压缩（gzip / deflate 的解码器没有这个问题）。
 _NO_BROTLI = {"default_headers": {"Accept-Encoding": "gzip, deflate"}}
 
-# provider -> (凭证类, 对话模型类, 额外的 client 参数)
+# 走 httpx2 的那批 provider 用的客户端参数
+#   - max_retries=0：**关掉 SDK 自己的重试**。
+#     否则它会和 AgentScope 的重试**叠乘** —— 一次 503 会被打
+#     4(AgentScope) × 3(SDK) = 12 次请求，用户要等 8 秒才看到报错，
+#     而模型没通道这种错误重试多少次都没用。
+#   - timeout：网关挂住时不要无限等。
+_HTTPX_CLIENT = "httpx"
+
+
+def _httpx_client_kwargs() -> dict:
+    """走 httpx2 的 provider 专用的 SDK 客户端参数"""
+    return {
+        **_NO_BROTLI,
+        "max_retries": 0,
+        "timeout": settings.AI_MODEL_TIMEOUT,
+    }
+
+
+# provider -> (凭证类, 对话模型类, 客户端参数)
+#   客户端参数为 _HTTPX_CLIENT = 走 httpx2（要关 SDK 重试 + 设超时 + 规避 br）；
+#   None = 各自独立的 SDK，不走 httpx2。
 # openai 一项按「OpenAI 兼容接口」处理：把 AI_MODEL_BASE_URL 指向任意兼容网关即可
-_PROVIDERS: dict[str, tuple[type, type, dict]] = {
-    # —— 走 anthropic / openai SDK（底层 httpx2），需要规避 br ——
-    "anthropic": (AnthropicCredential, AnthropicChatModel, _NO_BROTLI),
-    "minimax": (MiniMaxCredential, MiniMaxChatModel, _NO_BROTLI),
-    "openai": (OpenAICredential, OpenAIChatModel, _NO_BROTLI),
-    "dashscope": (DashScopeCredential, DashScopeChatModel, _NO_BROTLI),
-    "deepseek": (DeepSeekCredential, DeepSeekChatModel, _NO_BROTLI),
-    "moonshot": (MoonshotCredential, MoonshotChatModel, _NO_BROTLI),
-    "volcengine": (VolcengineCredential, VolcengineChatModel, _NO_BROTLI),
+_PROVIDERS: dict[str, tuple[type, type, str | None]] = {
+    # —— 走 anthropic / openai SDK（底层 httpx2）——
+    "anthropic": (AnthropicCredential, AnthropicChatModel, _HTTPX_CLIENT),
+    "minimax": (MiniMaxCredential, MiniMaxChatModel, _HTTPX_CLIENT),
+    "openai": (OpenAICredential, OpenAIChatModel, _HTTPX_CLIENT),
+    "dashscope": (DashScopeCredential, DashScopeChatModel, _HTTPX_CLIENT),
+    "deepseek": (DeepSeekCredential, DeepSeekChatModel, _HTTPX_CLIENT),
+    "moonshot": (MoonshotCredential, MoonshotChatModel, _HTTPX_CLIENT),
+    "volcengine": (VolcengineCredential, VolcengineChatModel, _HTTPX_CLIENT),
     # —— 各自独立的 SDK，不走 httpx2 ——
-    "gemini": (GeminiCredential, GeminiChatModel, {}),
-    "xai": (XAICredential, XAIChatModel, {}),
-    "ollama": (OllamaCredential, OllamaChatModel, {}),
+    "gemini": (GeminiCredential, GeminiChatModel, None),
+    "xai": (XAICredential, XAIChatModel, None),
+    "ollama": (OllamaCredential, OllamaChatModel, None),
 }
 
 # 已构建的模型实例缓存（key = 配置快照）
@@ -105,7 +125,7 @@ def build_model(stream: bool = False, config: dict | None = None):
             code=500,
         )
 
-    cred_cls, model_cls, client_kwargs = _PROVIDERS[provider]
+    cred_cls, model_cls, client_kind = _PROVIDERS[provider]
     cred_fields = cred_cls.model_fields
 
     # 不是每家 API 都要 Key（ollama 本地就没有）
@@ -132,6 +152,9 @@ def build_model(stream: bool = False, config: dict | None = None):
         settings.AI_MODEL_CONTEXT_SIZE,
         settings.AI_MODEL_MAX_TOKENS,
         settings.AI_MODEL_TEMPERATURE,
+        settings.AI_MODEL_MAX_RETRIES,
+        settings.AI_MODEL_RETRY_DELAY,
+        settings.AI_MODEL_TIMEOUT,
         stream,
     )
     if cache_key in _model_cache:
@@ -144,7 +167,10 @@ def build_model(stream: bool = False, config: dict | None = None):
         parameters=_build_parameters(model_cls),
         stream=stream,
         context_size=settings.AI_MODEL_CONTEXT_SIZE,
-        client_kwargs=client_kwargs,
+        client_kwargs=_httpx_client_kwargs() if client_kind == _HTTPX_CLIENT else None,
+        # 重试预算：SDK 自己的重试已经关掉了，这里是**唯一**一层
+        max_retries=settings.AI_MODEL_MAX_RETRIES,
+        retry_delay=settings.AI_MODEL_RETRY_DELAY,
     )
     _model_cache[cache_key] = model
     return model

@@ -127,7 +127,8 @@ html[data-theme="light"] {
    yaml/python/json 的所有语法 token 都会变成纯黑，代码失去高亮效果 */
 /* 排除 .method-badge / .method-popper：接口调试弹窗的 HTTP 方法徽章需要保持
    方法专属彩色文字（GET 绿 / POST 橙等），不参与全局强制黑字 */
-html[data-theme="light"] *:not(.el-tag):not(.el-tag *):not(.el-button):not(.el-button *):not(code):not(code *):not(pre):not(pre *):not(.method-badge):not(.method-popper):not(.method-popper *) {
+/* 排除 [role="alert"]：表单校验等警示文字需要保持红色（tech-theme.css 统一规则） */
+html[data-theme="light"] *:not(.el-tag):not(.el-tag *):not(.el-button):not(.el-button *):not(code):not(code *):not(pre):not(pre *):not(.method-badge):not(.method-popper):not(.method-popper *):not([role="alert"]):not([role="alert"] *) {
   color: #000000 !important;
   -webkit-text-fill-color: #000000 !important;
 }

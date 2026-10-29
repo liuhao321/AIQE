@@ -1,12 +1,22 @@
 <template>
   <div class="page-container">
-    <div class="page-header">
-      <h1>系统管理 / 用户管理</h1>
-      <div class="desc">系统用户的增删改查演示。新增/编辑后会自动持久化到浏览器 localStorage。</div>
+    <!-- 操作栏：标题 + 数量 + 弱化提示（左） / 新增按钮（右），底部细分割线 -->
+    <div class="page-action-bar">
+      <div class="page-title-area">
+        <h1 class="page-title">
+          用户管理
+          <span class="count">共 {{ total }} 个用户</span>
+        </h1>
+        <div class="action-hint">
+          <el-icon><InfoFilled /></el-icon>
+          系统用户的增删改查，新增/编辑后自动持久化
+        </div>
+      </div>
+      <el-button type="primary" :icon="Plus" @click="openForm()">新增用户</el-button>
     </div>
 
     <div class="glass-card" style="padding: 0;">
-      <!-- 工具栏 -->
+      <!-- 工具栏：搜索筛选 -->
       <div class="toolbar">
         <div class="toolbar-left">
           <el-input v-model="filter.keyword" placeholder="搜索 账号/姓名/手机号" clearable style="width: 240px;" @keyup.enter="onSearch" />
@@ -19,9 +29,6 @@
           </el-select>
           <el-button type="primary" @click="onSearch" plain>🔍 搜索</el-button>
           <el-button @click="onReset">重置</el-button>
-        </div>
-        <div class="toolbar-right">
-          <el-button type="primary" @click="openForm()">＋ 新增用户</el-button>
         </div>
       </div>
 
@@ -99,6 +106,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useUserStore } from '../../../../stores/user.js'
 import { useTabsStore } from '../../../../stores/tabs.js'
+import { Plus, InfoFilled } from '@element-plus/icons-vue'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -182,6 +190,49 @@ onMounted(load)
 </script>
 
 <style scoped>
+/* 操作栏：标题 + 提示（左） / 按钮（右），细分割线（与项目中心同款） */
+.page-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+.page-title-area {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.page-title .count {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-text-3);
+}
+.action-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text-3);
+}
+.action-hint .el-icon { font-size: 14px; }
+/* 提示过长换行时，按钮保持靠右 */
+.page-action-bar > .el-button { margin-left: auto; }
+
 /* 操作列：与 MCP 中心一致（左对齐小号按钮组） */
 .row-actions {
   display: flex;

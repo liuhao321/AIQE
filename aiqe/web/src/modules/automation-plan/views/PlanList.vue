@@ -13,20 +13,23 @@
          列表模式
          ============================================================ -->
     <template v-else-if="viewMode === 'list'">
-      <WorkspaceHeader title="AI-自动化测试计划">
-        <template #desc>
-          <div class="left-tip">
-            <el-icon><InfoFilled /></el-icon>
-            <span v-if="currentProject">
-              当前项目 <b>{{ currentProject.name }}</b>，共 {{ plans.length }} 个计划。
-              文件落盘到 <code v-pre>AI-自动化测试计划/plan-{YYYYMMDD-HHMMSS}-{名称}/meta.yaml</code>
-            </span>
-            <span v-else>共 {{ plans.length }} 个计划</span>
-          </div>
-        </template>
-      </WorkspaceHeader>
-
-      <div class="toolbar-row toolbar-row--end">
+      <!-- 操作栏：标题 + 数量 + 「!」悬停提示（左） / 按钮组（右），底部细分割线 -->
+      <div class="page-action-bar">
+        <div class="page-title-area">
+          <h1 class="page-title">
+            AI-自动化测试计划
+            <span class="count">共 {{ plans.length }} 个计划</span>
+            <el-tooltip placement="bottom" effect="dark" popper-class="action-hint-popper">
+              <template #content>
+                <span v-if="currentProject">
+                  当前项目 {{ currentProject.name }}，文件落盘到 <code v-pre>AI-自动化测试计划/plan-{YYYYMMDD-HHMMSS}-{名称}/meta.yaml</code>
+                </span>
+                <span v-else>共 {{ plans.length }} 个计划</span>
+              </template>
+              <el-icon class="hint-icon"><InfoFilled /></el-icon>
+            </el-tooltip>
+          </h1>
+        </div>
         <div class="right-actions">
           <el-button :icon="Refresh" :loading="loading" @click="refreshList" :disabled="!currentProjectId">刷新</el-button>
           <el-button type="primary" :icon="Plus" @click="openCreateDialog" :disabled="!currentProjectId">新增计划</el-button>
@@ -400,7 +403,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useCurrentProjectStore } from '../../../stores/currentProject.js'
-import WorkspaceHeader from '../../../components/WorkspaceHeader.vue'
 import { automationPlanApi } from '../../../api/automation-plan.js'
 import { envApi } from '../../../api/environment.js'
 import FlowPickerDialog from '../components/FlowPickerDialog.vue'
@@ -934,30 +936,47 @@ function goProjectCenter() {
 /* ============================================================
    列表视图样式
    ============================================================ */
-.toolbar-row {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 16px; gap: 12px; flex-wrap: wrap;
+/* 操作栏：标题 + 提示（左） / 按钮组（右），细分割线（与项目中心同款） */
+.page-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
 }
-/* 说明已移到页头（WorkspaceHeader），工具栏只剩按钮 → 右对齐 */
-.toolbar-row--end { justify-content: flex-end; }
-.left-tip {
-  color: var(--color-text-3);
-  font-size: 13px;
-  display: flex; align-items: center; gap: 6px;
-  flex: 1; min-width: 0;
+.page-title-area {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
   flex-wrap: wrap;
 }
-.left-tip b { color: var(--color-text); font-weight: 600; }
-.left-tip code {
-  font-family: var(--font-mono);
-  color: var(--color-primary);
-  background: rgba(0, 212, 255, 0.08);
-  padding: 1px 4px;
-  border-radius: 3px;
-  font-size: 12px;
-  margin: 0 2px;
+.page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
-.right-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.page-title .count {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-text-3);
+}
+/* 标题旁的「!」提示图标：悬停显示 tooltip */
+.page-title .hint-icon {
+  font-size: 16px;
+  color: var(--color-text-3);
+  cursor: help;
+  transition: var(--transition);
+}
+.page-title .hint-icon:hover { color: var(--color-primary); }
+.right-actions { display: flex; gap: 8px; flex-shrink: 0; margin-left: auto; }
 
 .empty-tip { padding: 60px 0; text-align: center; }
 

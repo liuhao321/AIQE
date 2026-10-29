@@ -26,3 +26,8 @@ class ChatReq(BaseModel):
         max_length=32,
         description="模型中心的模型配置 id；为空则用默认模型（都没有则回退 .env 配置）",
     )
+    agent_id: str = Field(
+        default="",
+        max_length=64,
+        description="智能体 id（来自智能体中心）；为空则走默认对话",
+    )

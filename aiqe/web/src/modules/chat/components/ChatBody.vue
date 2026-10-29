@@ -15,25 +15,17 @@
         </el-tag>
       </div>
       <div class="chat-header-right">
-        <!-- 模型选择：用「模型中心」里配置的模型 -->
-        <el-select
-          v-model="chat.modelId"
-          class="model-select"
-          size="small"
-          :loading="chat.loadingModels"
-          :disabled="chat.sending || !chat.models.length"
-          :placeholder="chat.models.length ? '选择模型' : '模型中心未配置'"
-          @change="chat.setModel"
-        >
-          <el-option v-for="m in chat.models" :key="m.id" :label="m.name" :value="m.id">
-            <span class="opt-name">{{ m.name }}</span>
-            <span class="opt-extra">{{ m.modelCode }} · {{ m.providerLabel }}</span>
-            <el-tag v-if="m.isDefault" size="small" type="warning" effect="plain">默认</el-tag>
-          </el-option>
-        </el-select>
-
+        <el-tooltip content="历史会话" placement="bottom">
+          <el-button size="small" plain :icon="Clock" @click="onOpenHistory" />
+        </el-tooltip>
         <el-tooltip content="新会话（清空上下文）" placement="bottom">
-          <el-button size="small" plain :icon="Delete" :disabled="!chat.messages.length" @click="onNewSession">
+          <el-button
+            size="small"
+            plain
+            :icon="Delete"
+            :disabled="!chat.messages.length && !sessionStore.current"
+            @click="onNewSession"
+          >
             新会话
           </el-button>
         </el-tooltip>
@@ -45,11 +37,33 @@
       </div>
     </header>
 
+    <!-- 智能体选择 + 摘要（对话页顶部）：先定会话上下文，再发起对话 -->
+    <div class="chat-agent-bar">
+      <AgentPicker />
+      <!-- 工作目录 / 对话归档目录：默认折叠，点击展开（路径太长，常驻显示太占地方） -->
+      <div class="chat-path-info">
+        <button class="path-toggle" type="button" @click="pathExpanded = !pathExpanded">
+          <el-icon><FolderOpened /></el-icon>
+          <span>路径信息</span>
+          <el-icon class="toggle-arrow" :class="{ open: pathExpanded }"><ArrowDown /></el-icon>
+        </button>
+        <template v-if="pathExpanded">
+          <div class="path-line" :title="workDir">
+            工作目录：{{ workDir || '未绑定项目工作空间' }}
+          </div>
+          <div v-if="recordDir" class="path-line" :title="recordDir">
+            对话归档：{{ recordDir }}
+          </div>
+        </template>
+      </div>
+    </div>
+
     <!-- ==================== 中间：消息列表 ==================== -->
     <div class="chat-body" ref="listRef">
       <div v-if="!chat.messages.length" class="chat-empty">
         <el-empty description="发一句话，开始和 AI 对话" :image-size="90" />
         <p class="chat-empty-tip">例如：帮我写一个登录接口的测试用例</p>
+        <p class="chat-empty-tip">输入 "/" 可以调用项目里的技能，如 /技能名 你的需求</p>
         <p v-if="workspaceName" class="chat-empty-tip">
           已绑定工作空间：{{ workspaceName }}
         </p>
@@ -89,7 +103,7 @@
             </template>
           </div>
           <div class="msg-meta">
-            {{ m.role === 'user' ? '我' : 'AI 助手' }} · {{ m.time }}
+            {{ m.role === 'user' ? '我' : 'AI 助手' }}<template v-if="m.time"> · {{ m.time }}</template>
           </div>
         </div>
       </div>
@@ -97,20 +111,70 @@
 
     <!-- ==================== 底部：输入 ==================== -->
     <footer class="chat-input-bar">
-      <el-input
-        v-model="input"
-        type="textarea"
-        :rows="rows"
-        resize="none"
-        :disabled="chat.sending"
-        placeholder="输入你的问题…"
-        @keydown.enter.exact.prevent="onSend"
-      />
+      <!-- 当前智能体绑定的能力（Skill / MCP，只读展示） -->
+      <AgentCapabilityChips />
+
+      <div class="chat-input-wrap">
+        <!-- /技能命令：输入 / 弹出技能选择面板，选中后以 /技能名 发送 -->
+        <div v-if="slashVisible" class="slash-popover">
+          <div class="slash-title">加载技能 · ↑↓ 选择 · Enter 确认</div>
+          <template v-if="filteredSkills.length">
+            <div
+              v-for="(s, i) in filteredSkills"
+              :key="s.name"
+              class="slash-item"
+              :class="{ active: i === slashIndex }"
+              @mouseenter="slashIndex = i"
+              @mousedown.prevent="pickSkill(s)"
+            >
+              <span class="slash-name">/{{ s.name }}</span>
+              <span class="slash-desc">{{ s.description || '暂无说明' }}</span>
+            </div>
+          </template>
+          <div v-else class="slash-empty">{{ slashEmptyText }}</div>
+        </div>
+
+        <el-input
+          ref="inputRef"
+          v-model="input"
+          type="textarea"
+          :rows="rows"
+          resize="none"
+          :disabled="chat.sending"
+          placeholder='输入你的问题… 输入 "/" 可加载技能'
+          @keydown="onKeydown"
+        />
+      </div>
+
       <div class="chat-input-actions">
+        <!-- 模型选择：用「模型中心」里配置的模型（智能体自己绑了模型时以智能体为准） -->
+        <el-tooltip
+          content="该智能体已绑定模型，以绑定的为准"
+          :disabled="!agentLocksModel"
+          placement="top"
+        >
+          <el-select
+            v-model="chat.modelId"
+            class="model-select"
+            size="small"
+            :loading="chat.loadingModels"
+            :disabled="chat.sending || !chat.models.length || agentLocksModel"
+            :placeholder="chat.models.length ? '选择模型' : '模型中心未配置'"
+            @change="chat.setModel"
+          >
+            <el-option v-for="m in chat.models" :key="m.id" :label="m.name" :value="m.id">
+              <span class="opt-name">{{ m.name }}</span>
+              <span class="opt-extra">{{ m.modelCode }} · {{ m.providerLabel }}</span>
+              <el-tag v-if="m.isDefault" size="small" type="warning" effect="plain">默认</el-tag>
+            </el-option>
+          </el-select>
+        </el-tooltip>
+
         <span class="chat-status">
           <template v-if="chat.sending">思考中…</template>
           <template v-else>Enter 发送 · Shift+Enter 换行</template>
         </span>
+
         <div class="chat-buttons">
           <el-button v-if="chat.sending" plain type="danger" @click="chat.stop()">停止</el-button>
           <el-button
@@ -125,16 +189,25 @@
         </div>
       </div>
     </footer>
+
+    <!-- 历史会话：列出所有会话，点一条可以恢复 -->
+    <SessionHistoryDrawer v-model:visible="historyVisible" />
   </div>
 </template>
 
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
-import { ElMessage } from 'element-plus'
-import { ChatDotRound, Cpu, DArrowRight, Delete, Promotion, User } from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { useRouter } from 'vue-router'
+import { ArrowDown, ChatDotRound, Clock, Cpu, DArrowRight, Delete, FolderOpened, Promotion, User } from '@element-plus/icons-vue'
 
+import { useAgentSessionStore } from '../../../stores/agentSession.js'
 import { useChatStore } from '../../../stores/chat.js'
 import { useCurrentProjectStore } from '../../../stores/currentProject.js'
+import { skillApi } from '../../../api/skill.js'
+import AgentCapabilityChips from '../../agent-session/components/AgentCapabilityChips.vue'
+import AgentPicker from '../../agent-session/components/AgentPicker.vue'
+import SessionHistoryDrawer from '../../agent-session/components/SessionHistoryDrawer.vue'
 import MarkdownBlock from './MarkdownBlock.vue'
 
 const props = defineProps({
@@ -145,11 +218,163 @@ const props = defineProps({
 })
 
 const chat = useChatStore()
+const sessionStore = useAgentSessionStore()
 const projectStore = useCurrentProjectStore()
+const router = useRouter()
 const input = ref('')
 const listRef = ref(null)
+const inputRef = ref(null)
+const historyVisible = ref(false)
+
+/* ---------------- /技能命令选择 ---------------- */
+
+const projectSkills = ref([])     // 当前项目的技能（弹出面板时才拉）
+const slashIndex = ref(0)         // 键盘上下选择的当前项
+const slashDismissed = ref(false) // Esc 关掉面板后不再自动弹出（直到输入变化）
+
+/** 正在输入 /命令：整个输入框还是「/xxx」且没敲空格 → 弹技能面板 */
+const slashQuery = computed(() => {
+  const m = /^\/([^\s]*)$/.exec(input.value)
+  return m ? m[1] : null
+})
+
+const slashVisible = computed(
+  () => slashQuery.value !== null && !chat.sending && !slashDismissed.value,
+)
+
+/** 技能作用域：默认对话 → 项目全部技能；选了智能体 → 只显示它绑定的技能 */
+const scopedSkills = computed(() => {
+  const bound = chat.currentAgent()?.skills
+  // 没选智能体 / 智能体没带 skills 字段 → 全部
+  if (!Array.isArray(bound)) return projectSkills.value
+  return projectSkills.value.filter((s) => bound.includes(s.name))
+})
+
+/** 按已输入的 / 后缀过滤技能 */
+const filteredSkills = computed(() => {
+  const q = (slashQuery.value || '').toLowerCase()
+  return scopedSkills.value.filter(
+    (s) => !q || s.name.toLowerCase().includes(q),
+  )
+})
+
+/** 面板空态文案：区分「项目没技能 / 智能体没绑定 / 没匹配上」 */
+const slashEmptyText = computed(() => {
+  if (filteredSkills.value.length) return ''
+  if (!projectSkills.value.length) return '当前项目还没有可用技能，去「技能中心」创建'
+  if (!scopedSkills.value.length) return '该智能体没有绑定技能，去「智能体中心」配置'
+  return '没有匹配的技能'
+})
+
+async function loadProjectSkills() {
+  const projectId = projectStore.currentProjectId || ''
+  if (!projectId) {
+    projectSkills.value = []
+    return
+  }
+  try {
+    projectSkills.value = (await skillApi.list(projectId)) || []
+  } catch {
+    projectSkills.value = []
+  }
+}
+
+// 面板弹出时拉一次技能列表（技能中心可能刚改过，每次都重新拉）
+watch(slashVisible, (visible) => {
+  if (visible) {
+    slashIndex.value = 0
+    loadProjectSkills()
+  }
+})
+
+// 输入变化后恢复自动弹出
+watch(() => input.value, () => {
+  slashDismissed.value = false
+})
+
+/** 选中一个技能：输入框变成「/技能名 」，光标回到输入框继续写需求 */
+function pickSkill(skill) {
+  input.value = `/${skill.name} `
+  slashDismissed.value = false
+  nextTick(() => inputRef.value?.focus())
+}
+
+/* ---------------- 键盘：/面板优先，其次 Enter 发送 ---------------- */
+
+function onKeydown(e) {
+  if (slashVisible.value && filteredSkills.value.length) {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      slashIndex.value = (slashIndex.value + 1) % filteredSkills.value.length
+      return
+    }
+    if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      slashIndex.value =
+        (slashIndex.value - 1 + filteredSkills.value.length) % filteredSkills.value.length
+      return
+    }
+    if (e.key === 'Enter' || e.key === 'Tab') {
+      e.preventDefault()
+      pickSkill(filteredSkills.value[slashIndex.value])
+      return
+    }
+  }
+  if (e.key === 'Escape' && slashVisible.value) {
+    slashDismissed.value = true
+    return
+  }
+  // 中文输入法选词的回车不发送
+  if (e.isComposing || e.keyCode === 229) return
+  if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+    e.preventDefault()
+    onSend()
+  }
+}
 
 const workspaceName = computed(() => projectStore.currentProject?.name || '')
+
+// 路径信息（工作目录 / 对话归档）默认折叠，点击「路径信息」展开
+const pathExpanded = ref(false)
+
+/**
+ * 当前工作目录（完整路径）—— 文件工具的根目录
+ *
+ * 选了智能体也一样是**项目工作空间**（智能体带的是能力，不是工作目录）。
+ * 后端回报的路径最准；还没发过消息时用当前项目的工作空间兜底。
+ */
+const workDir = computed(() => {
+  return (
+    chat.workspace ||
+    projectStore.currentProject?.workspacePath ||
+    sessionStore.current?.cwd ||
+    ''
+  )
+})
+
+/**
+ * 对话归档目录（选了智能体才有）
+ *
+ * 后端回报的路径最准；没发过消息时用「项目工作空间 + 智能体相对目录」兜底拼一个。
+ */
+const recordDir = computed(() => {
+  if (chat.recordDir) return chat.recordDir
+  const ws = projectStore.currentProject?.workspacePath || ''
+  const rel = chat.currentAgent()?.workspacePath || ''
+  if (!ws || !rel) return ''
+  const sep = ws.includes('\\') ? '\\' : '/'
+  return ws.replace(/[\\/]+$/, '') + sep + rel.replace(/[\\/]+/g, sep)
+})
+
+/* ---------------- 智能体选择 ---------------- */
+
+/** 当前选中的智能体（只读展示用） */
+const selectedAgent = computed(() => chat.currentAgent())
+
+/** 智能体自己绑了模型 → 顶部的模型下拉就不该再能改（以智能体的为准） */
+const agentLocksModel = computed(
+  () => !!(selectedAgent.value && selectedAgent.value.model),
+)
 
 /* ---------------- 滚动 ---------------- */
 
@@ -170,13 +395,55 @@ async function onSend() {
   const text = input.value.trim()
   if (!text || chat.sending) return
   input.value = ''
-  await chat.send(text)
+  // 先定会话上下文（没有会话就先建一条），再发起对话
+  try {
+    await sessionStore.ensureSession()
+  } catch (e) {
+    ElMessage.error(e?.message || '创建会话失败')
+    return
+  }
+  const err = await chat.send(text)
+  if (err) await promptModelUnavailable(err)
   scrollToBottom(true)
 }
 
+/**
+ * 模型不可用（网关上没给这个模型配渠道）→ 直接弹窗告诉用户怎么办
+ *
+ * 光在气泡里显示一行报错不够 —— 用户不知道该干什么。
+ * 这里直接给一条「去模型中心」的路。
+ */
+let modelErrorBoxOpen = false
+
+async function promptModelUnavailable(msg) {
+  if (modelErrorBoxOpen) return
+  if (!/没有可用通道|model_not_found/.test(msg)) return
+  modelErrorBoxOpen = true
+  try {
+    await ElMessageBox.alert(msg, '模型不可用', {
+      confirmButtonText: '去模型中心',
+      type: 'warning',
+    })
+    router.push('/model').catch(() => {})
+  } catch {
+    /* 用户点了取消 */
+  } finally {
+    modelErrorBoxOpen = false
+  }
+}
+
 async function onNewSession() {
-  await chat.newSession()
-  ElMessage.success('已新建会话，上下文已清空')
+  try {
+    await sessionStore.newSession()
+    ElMessage.success('已新建会话，上下文已清空')
+  } catch (e) {
+    ElMessage.error(e?.message || '新建会话失败')
+  }
+}
+
+/** 打开历史会话抽屉 */
+function onOpenHistory() {
+  historyVisible.value = true
 }
 
 // 新消息 / 逐字显示 → 跟着滚到底
@@ -185,10 +452,23 @@ watch(
   () => scrollToBottom(),
 )
 
-onMounted(() => {
+// 切了项目 → 智能体是按项目隔离的，要重新拉；会话也是按项目隔离的
+watch(
+  () => projectStore.currentProjectId,
+  async () => {
+    await chat.loadAgents(true)
+    await sessionStore.loadSessions()
+  },
+)
+
+onMounted(async () => {
   chat.restore()
   // 拉模型中心的可用模型（force=true：模型中心可能刚改过）
   chat.loadModels(true)
+  // 拉当前项目下的智能体
+  await chat.loadAgents(true)
+  // 恢复上次的会话记录（会话里的智能体优先于本地上次的选择）
+  await sessionStore.restore()
   scrollToBottom(true)
 })
 
@@ -263,8 +543,8 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
-/* ============ 模型选择 ============ */
-.model-select { width: 190px; }
+/* ============ 模型选择（输入栏左下角） ============ */
+.model-select { width: 200px; flex: none; }
 
 .model-select :deep(.el-select__placeholder),
 .model-select :deep(.el-select__selected-item) {
@@ -433,6 +713,128 @@ onUnmounted(() => {
   background: #0f172a;
 }
 
+/* 输入区外壳：/技能 面板相对它定位 */
+.chat-input-wrap {
+  position: relative;
+}
+
+/* ============ /技能命令面板 ============ */
+.slash-popover {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--color-border-glow);
+  border-radius: var(--radius-sm);
+  background: #1e293b;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.slash-title {
+  padding: 4px 8px 6px;
+  font-size: 11px;
+  color: var(--color-text-3);
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: 4px;
+}
+
+.slash-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.slash-item.active {
+  background: rgba(0, 212, 255, 0.12);
+}
+
+.slash-name {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-primary);
+}
+
+.slash-desc {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--color-text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slash-empty {
+  padding: 10px 8px;
+  font-size: 12px;
+  color: var(--color-text-3);
+  text-align: center;
+}
+
+/* ============ 智能体选择（对话页顶部） ============ */
+.chat-agent-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  backdrop-filter: blur(12px);
+  min-width: 0;
+}
+
+/* 工作目录 / 对话归档目录（独占一行，面板窄的时候也不会挤爆） */
+.chat-path-info {
+  flex: 1 0 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* 折叠开关：一行小按钮，点击展开/收起路径 */
+.path-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  padding: 2px 8px;
+  margin-left: -8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 11px;
+  font-family: inherit;
+  color: var(--color-text-3);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.path-toggle:hover {
+  color: var(--color-text-2);
+  background: var(--bg-surface-2);
+}
+.toggle-arrow { transition: transform 0.15s ease; }
+.toggle-arrow.open { transform: rotate(180deg); }
+
+.path-line {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--color-text-3);
+  word-break: break-all;
+}
+
 /* 输入文本框：纯色底（!important 压过 element-overrides.css 的全局强制背景） */
 .chat-input-bar :deep(.el-textarea__inner) {
   background: #1e293b !important;
@@ -457,12 +859,18 @@ onUnmounted(() => {
 .chat-input-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   margin-top: 8px;
+  min-width: 0;
 }
 
 .chat-status {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 12px;
   color: var(--color-text-3);
 }
@@ -492,6 +900,18 @@ onUnmounted(() => {
 /* 面板窄（420px）：模型下拉收窄，实际使用的模型名标签让位给下拉框 */
 .chat-body-root.in-panel .model-select { width: 132px; }
 .chat-body-root.in-panel .chat-header-left .el-tag { display: none; }
+/* 面板窄：输入栏放不下快捷键提示，隐藏状态文字 */
+.chat-body-root.in-panel .chat-status { display: none; }
+
+/* 面板窄：智能体选择条贴边、通栏，去掉圆角 */
+.chat-body-root.in-panel .chat-agent-bar {
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  background: rgba(2, 6, 23, 0.5);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
 
 .chat-body-root.in-panel .chat-body {
   border: none;
@@ -515,6 +935,11 @@ html[data-theme='light'] .chat-body-root.in-panel .chat-header {
   border-bottom: 1px solid var(--color-border);
 }
 
+html[data-theme='light'] .chat-body-root.in-panel .chat-agent-bar {
+  background: rgba(255, 255, 255, 0.5);
+  border-bottom-color: rgba(15, 30, 60, 0.12);
+}
+
 /* 浅色主题：容器用浅底 */
 html[data-theme='light'] .chat-header,
 html[data-theme='light'] .chat-body {
@@ -522,9 +947,25 @@ html[data-theme='light'] .chat-body {
   border-color: rgba(15, 30, 60, 0.12);
 }
 
+html[data-theme='light'] .chat-agent-bar {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 30, 60, 0.12);
+}
+
 html[data-theme='light'] .chat-input-bar {
   background: #ffffff;
   border-color: rgba(15, 30, 60, 0.12);
+}
+
+/* 浅色主题：/技能 面板换浅底 */
+html[data-theme='light'] .slash-popover {
+  background: #ffffff;
+  border-color: rgba(15, 30, 60, 0.12);
+  box-shadow: 0 -8px 24px rgba(15, 30, 60, 0.14);
+}
+
+html[data-theme='light'] .slash-item.active {
+  background: rgba(14, 165, 233, 0.10);
 }
 
 /* 浅色主题：输入文本框用纯色浅灰底，与白色容器区分 */

@@ -1,22 +1,26 @@
 <template>
   <div class="page-container">
-    <div class="page-header">
-      <h1>模型中心</h1>
-      <div class="desc">维护平台可用的 AI 模型接口配置（名称 / 接口类型 / 模型代码 / URL / Key）。本期仅做配置管理。</div>
+    <!-- 操作栏：标题 + 数量 + 「!」悬停提示（左） / 按钮组（右），底部细分割线 -->
+    <div class="page-action-bar">
+      <div class="page-title-area">
+        <h1 class="page-title">
+          模型中心
+          <span class="count">共 {{ rows.length }} 个模型配置</span>
+          <el-tooltip placement="bottom" effect="dark" popper-class="action-hint-popper">
+            <template #content>
+              维护平台可用的 AI 模型接口配置（名称 / 接口类型 / 模型代码 / URL / Key），本期仅做配置管理
+            </template>
+            <el-icon class="hint-icon"><InfoFilled /></el-icon>
+          </el-tooltip>
+        </h1>
+      </div>
+      <div class="right-actions">
+        <el-button :icon="Refresh" :loading="loading" @click="load">刷新</el-button>
+        <el-button type="primary" :icon="Plus" @click="openCreate">新增模型</el-button>
+      </div>
     </div>
 
     <div class="glass-card model-card">
-      <!-- 工具栏 -->
-      <div class="toolbar">
-        <div class="toolbar-left">
-          <el-button :icon="Refresh" @click="load">刷新</el-button>
-          <span class="text-3 count-tip">共 {{ rows.length }} 个模型配置</span>
-        </div>
-        <div class="toolbar-right">
-          <el-button type="primary" :icon="Plus" @click="openCreate">新增模型</el-button>
-        </div>
-      </div>
-
       <!-- 表格 -->
       <el-table :data="rows" stripe v-loading="loading">
         <el-table-column prop="name" label="名称" min-width="140" show-overflow-tooltip>
@@ -115,7 +119,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Refresh, Plus } from '@element-plus/icons-vue'
+import { Refresh, Plus, InfoFilled } from '@element-plus/icons-vue'
 import { modelApi, FALLBACK_PROVIDERS } from '../../../api/model.js'
 
 const rows = ref([])
@@ -261,6 +265,48 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* ================= 操作栏（与环境页一致） ================= */
+.page-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+.page-title-area {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.page-title .count {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-text-3);
+}
+/* 标题旁的「!」提示图标：悬停显示 tooltip */
+.page-title .hint-icon {
+  font-size: 16px;
+  color: var(--color-text-3);
+  cursor: help;
+  transition: var(--transition);
+}
+.page-title .hint-icon:hover { color: var(--color-primary); }
+.right-actions { display: flex; gap: 8px; margin-left: auto; }
+
 /* 操作列：与 MCP 中心一致（左对齐小号按钮组） */
 .row-actions {
   display: flex;
@@ -270,7 +316,6 @@ onMounted(() => {
 }
 
 .model-card { padding: 0; }
-.count-tip { font-size: 12px; }
 .cell-strong { font-weight: 600; color: var(--color-text); }
 .form-tip {
   font-size: 12px;

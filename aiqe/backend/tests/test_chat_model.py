@@ -174,3 +174,53 @@ def test_log_records_selected_model(client, auth_header, fake_build, caplog):
     assert "gpt-4-turbo" in text
     # Key 绝不能进日志
     assert "sk-test-key-123456" not in text
+
+
+# ---------- 调用失败要快速暴露 ----------
+
+def test_model_has_single_retry_layer():
+    """SDK 自带的重试关掉，只留 AgentScope 一层（否则 4×3=12 次请求）"""
+    from app.config import settings
+    from app.modules.chat import model_factory
+
+    model = model_factory.build_model(
+        stream=False,
+        config={
+            "provider": "minimax",
+            "api_key": "sk-test",
+            "base_url": "http://127.0.0.1:9",
+            "model_code": "MiniMax-M3",
+        },
+    )
+    # AgentScope 这一层：可配，默认 1 次
+    assert model.max_retries == settings.AI_MODEL_MAX_RETRIES
+    assert model.retry_delay == settings.AI_MODEL_RETRY_DELAY
+    # SDK 那一层：关掉
+    assert model.client.max_retries == 0
+    # 超时：网关挂住时不要无限等
+    assert model.client.timeout == settings.AI_MODEL_TIMEOUT
+
+
+def test_model_error_message_explains_no_channel():
+    """网关上没通道的 503 → 翻译成能照着做的提示"""
+    from app.modules.chat.service import _model_error_message
+
+    exc = RuntimeError(
+        "Error code: 503 - {'error': {'code': 'model_not_found', "
+        "'message': 'No available channel for model MiniMax-M2.7 ...'}}"
+    )
+    msg = _model_error_message(exc, "MiniMax-M2.7")
+    assert "没有可用通道" in msg
+    assert "模型中心" in msg
+    assert "MiniMax-M2.7" in msg
+    # 原始那坨 JSON 不该再甩给用户
+    assert "model_not_found" not in msg
+
+
+def test_model_error_message_keeps_other_errors():
+    """其它报错照原样带出去（只是加个前缀）"""
+    from app.modules.chat.service import _model_error_message
+
+    msg = _model_error_message(RuntimeError("连接超时"), "MiniMax-M3")
+    assert msg.startswith("模型调用失败：")
+    assert "连接超时" in msg

@@ -1,12 +1,17 @@
 <template>
   <div class="page-container">
-    <WorkspaceHeader title="项目中心">
-      <template #desc>
-        共 {{ projects.length }} 个项目。点击卡片可切换为"当前项目"，跳转到文件管理。
-      </template>
-    </WorkspaceHeader>
-
-    <div class="toolbar-row toolbar-row--end">
+    <!-- 操作栏：标题 + 数量 + 弱化操作提示（左） / 新建按钮（右），底部细分割线 -->
+    <div class="page-action-bar">
+      <div class="page-title-area">
+        <h1 class="page-title">
+          项目中心
+          <span class="count">共 {{ projects.length }} 个</span>
+        </h1>
+        <div class="action-hint">
+          <el-icon><InfoFilled /></el-icon>
+          点击卡片可切换为「当前项目」并跳转到文件管理
+        </div>
+      </div>
       <el-button type="primary" :icon="Plus" @click="openCreate">新建项目</el-button>
     </div>
 
@@ -69,9 +74,9 @@
       </el-form-item>
       <el-form-item label="工作空间目录" prop="workspace_path">
         <el-input v-model="form.workspace_path" :placeholder="workspacePlaceholder" maxlength="500" />
-        <div class="form-tip">
+        <!-- <div class="form-tip">
           不填则使用默认目录 <code>{{ workspaceHint }}</code>
-        </div>
+        </div> -->
       </el-form-item>
       <el-form-item label="项目描述" prop="description">
         <el-input v-model="form.description" type="textarea" :rows="3" placeholder="可选" maxlength="500" show-word-limit />
@@ -88,11 +93,10 @@
 import { ref, onMounted, computed, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Folder, FolderOpened, EditPen, Delete } from '@element-plus/icons-vue'
+import { Plus, Folder, FolderOpened, EditPen, Delete, InfoFilled } from '@element-plus/icons-vue'
 import { projectApi } from '../../../api/project.js'
 import { workspaceApi } from '../../../api/workspace.js'
 import { useCurrentProjectStore } from '../../../stores/currentProject.js'
-import WorkspaceHeader from '../../../components/WorkspaceHeader.vue'
 
 const router = useRouter()
 const currentStore = useCurrentProjectStore()
@@ -200,19 +204,57 @@ onMounted(load)
 </script>
 
 <style scoped>
-.toolbar-row {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 16px;
+/* ================= 操作栏：标题 + 提示（左） / 按钮（右），细分割线 ================= */
+.page-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
 }
-/* 说明文字已移到页头（WorkspaceHeader），工具栏只剩按钮 → 右对齐 */
-.toolbar-row--end { justify-content: flex-end; }
-/* ================= 卡片网格（与 Skill 中心一致） ================= */
+.page-title-area {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.page-title .count {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-text-3);
+}
+/* 操作提示：弱化的灰色小字 + info 图标 */
+.action-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text-3);
+}
+.action-hint .el-icon { font-size: 14px; }
+/* 提示过长换行时，按钮组保持靠右 */
+.page-action-bar > .el-button { margin-left: auto; }
+
+/* ================= 卡片网格 ================= */
 .project-body { min-height: 160px; }
 
 .project-grid {
   display: grid;
-  /* 最小 320px，剩余空间平分 */
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  /* 最小 360px，剩余空间平分 */
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
   gap: 20px;
   padding-bottom: 40px;
 }
@@ -227,6 +269,7 @@ onMounted(load)
   box-shadow: var(--shadow-sm);
   transition: var(--transition);
   height: 100%;          /* 同一行卡片等高 */
+  min-height: 150px;     /* 参考稿：卡片保持一定呼吸高度 */
   cursor: pointer;
 }
 .project-card:hover {
@@ -240,16 +283,16 @@ onMounted(load)
 }
 .project-card.is-default { border-color: rgba(251, 191, 36, 0.4); }
 
-/* 卡片头：图标 + 标题 + 状态 tag */
+/* 卡片头：图标 + 标题 + 状态 tag（垂直居中，对齐参考稿） */
 .card-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
   margin-bottom: 12px;
 }
 .card-icon {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -258,7 +301,7 @@ onMounted(load)
   background: var(--bg-surface-2);
   border: 1px solid var(--color-border);
   color: var(--color-text-2);
-  font-size: 16px;
+  font-size: 15px;
 }
 .card-title {
   margin: 0;
@@ -268,12 +311,10 @@ onMounted(load)
   font-weight: 600;
   line-height: 1.4;
   color: var(--color-text);
-  word-break: break-all;
-  /* 标题最多两行 */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  /* 标题单行省略（悬停看全名） */
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* 卡片描述：最多两行，超出省略 */

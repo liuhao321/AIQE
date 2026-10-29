@@ -24,7 +24,14 @@ from app.main import app
 ensure_schema()
 
 # 测试期间会被清空 + 还原的表
-MANAGED_TABLES = ("users", "projects", "chat_sessions", "models", "agent_configs")
+MANAGED_TABLES = (
+    "users",
+    "projects",
+    "chat_sessions",
+    "models",
+    "agent_configs",
+    "agent_sessions",
+)
 
 
 @pytest.fixture
@@ -117,6 +124,9 @@ def isolate_and_restore_data():
     sessions_backup = _backup_table("chat_sessions") if "chat_sessions" in existing else []
     models_backup = _backup_table("models") if "models" in existing else []
     agents_backup = _backup_table("agent_configs") if "agent_configs" in existing else []
+    agent_sessions_backup = (
+        _backup_table("agent_sessions") if "agent_sessions" in existing else []
+    )
 
     # 测试前：清表 + seed admin
     _truncate_all(existing)
@@ -129,6 +139,7 @@ def isolate_and_restore_data():
     _restore_table("chat_sessions", sessions_backup)
     _restore_table("models", models_backup)
     _restore_table("agent_configs", agents_backup)
+    _restore_table("agent_sessions", agent_sessions_backup)
 
 
 @pytest.fixture

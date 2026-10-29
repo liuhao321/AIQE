@@ -29,13 +29,16 @@ async def chat(
 ):
     """AI 对话（一次性返回）
 
-    请求：{"message": "用户说的话", "session_id": "可选", "project_id": "可选", "model_id": "可选"}
+    请求：
+      {"message": "用户说的话", "session_id": "可选", "project_id": "可选",
+       "model_id": "可选", "agent_id": "可选"}
 
     返回：
       {
         "reply": "Agent 回复的内容",
         "model": "实际使用的模型名",
-        "session_id": "会话 id（后续请求带上它即可多轮）"
+        "session_id": "会话 id（后续请求带上它即可多轮）",
+        "agent": "本次使用的智能体名（没选智能体则为空串）"
       }
     """
     result = await service.chat(
@@ -44,6 +47,7 @@ async def chat(
         user_id=user["id"],
         project_id=req.project_id,
         model_id=req.model_id,
+        agent_id=req.agent_id,
         db=db,
     )
     return ok(result, message="回复成功")
@@ -58,7 +62,7 @@ async def chat_stream(
 
     请求体同上。响应为 `text/event-stream`，每帧一行 `data: <json>`：
 
-      {"type": "start", "model": "MiniMax-M3", "session_id": "xxx"}
+      {"type": "start", "model": "MiniMax-M3", "session_id": "xxx", "agent": "接口智能体"}
       {"type": "delta", "content": "增量文本"}
       {"type": "done"}
       {"type": "error", "message": "错误信息"}
@@ -70,6 +74,7 @@ async def chat_stream(
             user_id=user["id"],
             project_id=req.project_id,
             model_id=req.model_id,
+            agent_id=req.agent_id,
         ),
         media_type="text/event-stream",
         headers={

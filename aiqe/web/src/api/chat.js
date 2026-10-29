@@ -32,14 +32,16 @@ export const chatApi = {
    * @param {string} opts.sessionId     会话 id（带上就能接上上一轮上下文）
    * @param {string} opts.projectId     绑定的项目 id（带上就能读写项目工作空间）
    * @param {string} opts.modelId       模型中心的模型配置 id（为空则后端用默认模型）
+   * @param {string} opts.agentId       智能体 id（带上就按智能体的配置对话；为空则默认对话）
    * @param {object} handlers
-   * @param {Function} handlers.onStart  收到 start 事件（带模型名 / 会话 id）
+   * @param {Function} handlers.onStart  收到 start 事件（带模型名 / 会话 id / 智能体名 /
+   *                                     工作目录 workspace / 归档目录 record_dir）
    * @param {Function} handlers.onDelta  收到一段增量文本
    * @param {Function} handlers.onDone   流正常结束
    * @param {Function} handlers.onError  出错（网络错误 / 业务错误）
    * @param {AbortSignal} handlers.signal 外部中断
    */
-  async stream(message, { sessionId = '', projectId = '', modelId = '', onStart, onDelta, onDone, onError, signal } = {}) {
+  async stream(message, { sessionId = '', projectId = '', modelId = '', agentId = '', onStart, onDelta, onDone, onError, signal } = {}) {
     let res
     try {
       res = await fetch(`${API_BASE}/chat/stream`, {
@@ -53,6 +55,7 @@ export const chatApi = {
           session_id: sessionId,
           project_id: projectId,
           model_id: modelId,
+          agent_id: agentId,
         }),
         signal,
       })

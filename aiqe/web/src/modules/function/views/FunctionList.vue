@@ -1,24 +1,21 @@
 <template>
   <div class="page-container func-page">
-    <WorkspaceHeader title="AI-动态函数管理">
-      <template #desc>
-        <el-icon><MagicStick /></el-icon>
-        <span class="meta-text">
-          函数按【类型】分类管理，代码文件落盘到 <code>AI-动态函数管理/{类型}/{函数代码}.py</code>
-        </span>
-      </template>
-    </WorkspaceHeader>
-
-    <!-- 工具栏 -->
-    <div class="toolbar-row">
-      <div class="left-tip">
-        <el-icon><InfoFilled /></el-icon>
-        <span v-if="currentProject">
-          当前项目 <b>{{ currentProject.name }}</b>
-          · 共 {{ typeList.length }} 个类型
-          · {{ totalFunctions }} 个函数
-        </span>
-        <span v-else>请先在左侧选择项目。</span>
+    <!-- 操作栏：标题 + 数量 + 「!」悬停提示（左） / 按钮组（右），底部细分割线 -->
+    <div class="page-action-bar">
+      <div class="page-title-area">
+        <h1 class="page-title">
+          AI-动态函数管理
+          <span v-if="currentProject" class="count">共 {{ totalFunctions }} 个函数</span>
+          <el-tooltip placement="bottom" effect="dark" popper-class="action-hint-popper">
+            <template #content>
+              <span v-if="currentProject">
+                当前项目 {{ currentProject.name }}，按【类型】分类管理，代码落盘到 <code>AI-动态函数管理/{类型}/{函数代码}.py</code>
+              </span>
+              <span v-else>请先在左侧选择项目</span>
+            </template>
+            <el-icon class="hint-icon"><InfoFilled /></el-icon>
+          </el-tooltip>
+        </h1>
       </div>
       <div class="right-actions">
         <el-button :icon="Refresh" :loading="loading" @click="refreshAll" :disabled="!currentProjectId">刷新</el-button>
@@ -155,7 +152,6 @@ import { storeToRefs } from 'pinia'
 import { useCurrentProjectStore } from '../../../stores/currentProject.js'
 import { funcTypeApi, functionApi } from '../../../api/function.js'
 import FunctionEditDialog from '../../../components/dialogs/FunctionEditDialog.vue'
-import WorkspaceHeader from '../../../components/WorkspaceHeader.vue'
 import {
   Plus, Refresh, Search, MoreFilled, MagicStick, InfoFilled,
   FolderOpened, Edit, Delete, CircleClose, CircleCheck,
@@ -372,6 +368,14 @@ onMounted(refreshAll)
 </script>
 
 <style scoped>
+/* 页面根：占满布局分配的高度，让 .layout 内部自行滚动（进入页面无整页滚动条） */
+.func-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 /* 操作列：与 MCP 中心一致（左对齐小号按钮组） */
 .row-actions {
   display: flex;
@@ -380,25 +384,56 @@ onMounted(refreshAll)
   gap: 8px;
 }
 
-.toolbar-row {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 12px; gap: 12px;
+/* 操作栏：标题 + 提示（左） / 按钮组（右），细分割线（与项目中心同款） */
+.page-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
 }
-.left-tip {
-  color: var(--color-text-3);
+.page-title-area {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.page-title .count {
   font-size: 13px;
-  display: flex; align-items: center; gap: 6px;
+  font-weight: 400;
+  color: var(--color-text-3);
 }
-.left-tip b { color: var(--color-text); font-weight: 600; }
-.right-actions { display: flex; gap: 8px; }
+/* 标题旁的「!」提示图标：悬停显示 tooltip */
+.page-title .hint-icon {
+  font-size: 16px;
+  color: var(--color-text-3);
+  cursor: help;
+  transition: var(--transition);
+}
+.page-title .hint-icon:hover { color: var(--color-primary); }
+.right-actions { display: flex; gap: 8px; margin-left: auto; }
 
 .empty-tip { margin-top: 40px; }
 
 .layout {
   display: flex;
   gap: 12px;
-  height: calc(100vh - 220px);
-  min-height: 520px;
+  /* 高度由布局层分配（页面根 flex column），不再用 100vh 魔法数 */
+  flex: 1;
+  min-height: 0;
 }
 
 /* 左侧类型面板 */
@@ -486,6 +521,5 @@ onMounted(refreshAll)
   font-size: 12px;
 }
 .form-hint { font-size: 12px; color: var(--color-text-3); margin-top: 2px; line-height: 1.5; }
-/* 页头说明已移到 WorkspaceHeader 的 #desc 插槽（行内 code 样式由该组件统一提供） */
-.meta-text { font-size: 12px; color: var(--color-text-3); }
+/* 页头说明已并入 page-action-bar 的 action-hint（含行内 code 样式） */
 </style>

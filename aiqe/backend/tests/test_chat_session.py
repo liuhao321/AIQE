@@ -149,28 +149,34 @@ def test_chat_session_isolated_by_user(client, auth_header, fake_model):
 # ============================================================
 
 
-def test_build_agent_without_project_has_no_toolkit(fake_model):
+@pytest.mark.asyncio
+async def test_build_agent_without_project_has_no_toolkit(fake_model):
     """没传 project_id → 不给 Agent 挂任何工具"""
     db = SessionLocal()
     try:
-        agent, _model, _state = service.build_agent(db, "s1", "u001", "", stream=False)
+        run = await service.prepare_run(
+            db, session_id="s1", user_id="u001", project_id="", stream=False,
+        )
     finally:
         db.close()
     # Agent 在没传 toolkit 时会自己建一个空的
-    assert _tool_names(agent.toolkit) == set()
+    assert _tool_names(run.agent.toolkit) == set()
 
 
-def test_build_agent_with_project_has_file_tools(fake_model, tmp_path):
+@pytest.mark.asyncio
+async def test_build_agent_with_project_has_file_tools(fake_model, tmp_path):
     """传了 project_id → 挂上受限于该项目目录的文件工具"""
     _make_project(tmp_path)
     db = SessionLocal()
     try:
-        agent, _model, _state = service.build_agent(db, "s2", "u001", "pjtest", stream=False)
+        run = await service.prepare_run(
+            db, session_id="s2", user_id="u001", project_id="pjtest", stream=False,
+        )
     finally:
         db.close()
 
-    assert agent.toolkit is not None
-    names = _tool_names(agent.toolkit)
+    assert run.agent.toolkit is not None
+    names = _tool_names(run.agent.toolkit)
     assert {"Read", "Write", "Edit", "Glob"} <= names
     # Grep 依赖本机的 ripgrep，没装就不给
     import shutil
@@ -181,22 +187,44 @@ def test_build_agent_with_project_has_file_tools(fake_model, tmp_path):
         assert "Grep" not in names
 
 
-def test_build_agent_bash_disabled_by_default(fake_model, tmp_path, monkeypatch):
-    """Bash 默认不给（它不是沙箱）"""
+@pytest.mark.asyncio
+async def test_build_agent_bash_disabled_by_flag(fake_model, tmp_path, monkeypatch):
+    """把开关关掉 → 不给 Bash（它不是沙箱，要能收回）"""
     from app.config import settings
 
     monkeypatch.setattr(settings, "AI_ENABLE_BASH_TOOL", False)
     _make_project(tmp_path)
     db = SessionLocal()
     try:
-        agent, _model, _state = service.build_agent(db, "s3", "u001", "pjtest", stream=False)
+        run = await service.prepare_run(
+            db, session_id="s3", user_id="u001", project_id="pjtest", stream=False,
+        )
     finally:
         db.close()
 
-    assert "Bash" not in _tool_names(agent.toolkit)
+    assert "Bash" not in _tool_names(run.agent.toolkit)
 
 
-def test_build_agent_bash_enabled_by_flag(fake_model, tmp_path, monkeypatch):
+@pytest.mark.asyncio
+async def test_build_agent_bash_enabled_by_default(fake_model, tmp_path, monkeypatch):
+    """默认给 Bash —— 智能体要能驱动本机的测试工具链"""
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "AI_ENABLE_BASH_TOOL", True)
+    _make_project(tmp_path)
+    db = SessionLocal()
+    try:
+        run = await service.prepare_run(
+            db, session_id="s5", user_id="u001", project_id="pjtest", stream=False,
+        )
+    finally:
+        db.close()
+
+    assert "Bash" in _tool_names(run.agent.toolkit)
+
+
+@pytest.mark.asyncio
+async def test_build_agent_bash_enabled_by_flag(fake_model, tmp_path, monkeypatch):
     """显式打开开关后才给 Bash"""
     from app.config import settings
 
@@ -204,11 +232,13 @@ def test_build_agent_bash_enabled_by_flag(fake_model, tmp_path, monkeypatch):
     _make_project(tmp_path)
     db = SessionLocal()
     try:
-        agent, _model, _state = service.build_agent(db, "s4", "u001", "pjtest", stream=False)
+        run = await service.prepare_run(
+            db, session_id="s4", user_id="u001", project_id="pjtest", stream=False,
+        )
     finally:
         db.close()
 
-    assert "Bash" in _tool_names(agent.toolkit)
+    assert "Bash" in _tool_names(run.agent.toolkit)
 
 
 def test_project_backend_allows_inside_path(tmp_path):

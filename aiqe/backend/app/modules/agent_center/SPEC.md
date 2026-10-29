@@ -55,7 +55,7 @@ VALUES
 - `migration_pending` 固定 0；`engine_code` 写当前运行时（`AgentScope`）。
 - `created_at` / `updated_at` 用**毫秒时间戳**（与平台其它表一致）。
 
-### 1.2 工作空间目录
+### 1.2 智能体自己的目录
 
 ```
 <project.workspace_path>/.aiqe/agents/
@@ -66,6 +66,8 @@ VALUES
 - 目录名 = `agent_` + 时间戳（`%Y%m%d%H%M%S`），同一秒内重复则加 `-2` / `-3` 后缀。
 - **目录名与智能体名称解耦** → 改名只改 DB 的 `name`，目录不动。
 - `workspace_path` 存相对路径，统一用 `/` 分隔：`.aiqe/agents/agent_20261026214530`。
+- 这个目录用来**归档对话全文**（`conversation.md` / `messages.json`），
+  **不是**文件工具的根目录（那个恒为项目工作空间，见 `chat` 模块 §3）。
 
 ## 2. 接口契约
 

@@ -23,6 +23,8 @@ from app.modules.model_center.router import router as model_center_router
 from app.modules.skill_center.router import router as skill_center_router
 from app.modules.mcp_center.router import router as mcp_center_router
 from app.modules.agent_center.router import router as agent_center_router
+from app.modules.agent_sessions.router import router as agent_sessions_router
+from app.modules.record_center.router import router as record_center_router
 
 # 在这里注册所有模块
 MODULES = [
@@ -45,6 +47,8 @@ MODULES = [
     {"name": "skill_center", "router": skill_center_router},
     {"name": "mcp_center", "router": mcp_center_router},
     {"name": "agent_center", "router": agent_center_router},
+    {"name": "agent_sessions", "router": agent_sessions_router},
+    {"name": "record_center", "router": record_center_router},
 ]
 
 

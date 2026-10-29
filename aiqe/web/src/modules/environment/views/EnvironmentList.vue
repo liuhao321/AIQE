@@ -1,21 +1,21 @@
 <template>
   <div class="page-container">
-    <WorkspaceHeader title="AI-测试环境">
-      <template #desc>
-        <el-icon><InfoFilled /></el-icon>
-        <span class="meta-text">
-          环境以【默认】的为核心，文件落盘到 <code>AI-测试环境/{环境名称}</code>
-        </span>
-      </template>
-    </WorkspaceHeader>
-
-    <div class="toolbar-row">
-      <div class="left-tip">
-        <el-icon><InfoFilled /></el-icon>
-        <span v-if="currentProject">
-          当前项目 <b>{{ currentProject.name }}</b>，共 {{ envList.length }} 个环境。Key 仅允许英文字母。
-        </span>
-        <span v-else>请先在左侧选择项目，再配置测试环境。</span>
+    <!-- 操作栏：标题 + 数量 + 「!」悬停提示（左） / 按钮组（右），底部细分割线 -->
+    <div class="page-action-bar">
+      <div class="page-title-area">
+        <h1 class="page-title">
+          AI-测试环境
+          <span v-if="currentProject" class="count">共 {{ envList.length }} 个环境</span>
+          <el-tooltip placement="bottom" effect="dark" popper-class="action-hint-popper">
+            <template #content>
+              <span v-if="currentProject">
+                当前项目 {{ currentProject.name }}，文件落盘到 <code>AI-测试环境/{环境名称}</code>，Key 仅允许英文字母
+              </span>
+              <span v-else>请先在左侧选择项目，再配置测试环境</span>
+            </template>
+            <el-icon class="hint-icon"><InfoFilled /></el-icon>
+          </el-tooltip>
+        </h1>
       </div>
       <div class="right-actions">
         <el-button :icon="Refresh" :loading="loading" @click="refresh" :disabled="!currentProjectId">刷新</el-button>
@@ -127,7 +127,6 @@ import { storeToRefs } from 'pinia'
 import { useCurrentProjectStore } from '../../../stores/currentProject.js'
 import { envApi } from '../../../api/environment.js'
 import EnvVarDialog from '../../../components/dialogs/EnvVarDialog.vue'
-import WorkspaceHeader from '../../../components/WorkspaceHeader.vue'
 import {
   InfoFilled, Plus, Refresh,
   Cpu, Setting, Star, Delete, Key, DataLine, Clock, CircleClose, CircleCheck,
@@ -241,17 +240,47 @@ onMounted(refresh)
 </script>
 
 <style scoped>
-.toolbar-row {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 16px;
+/* 操作栏：标题 + 提示（左） / 按钮组（右），细分割线（与项目中心同款） */
+.page-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
 }
-.left-tip {
-  color: var(--color-text-3);
+.page-title-area {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.page-title .count {
   font-size: 13px;
-  display: flex; align-items: center; gap: 6px;
+  font-weight: 400;
+  color: var(--color-text-3);
 }
-.left-tip b { color: var(--color-text); font-weight: 600; }
-.right-actions { display: flex; gap: 8px; }
+/* 标题旁的「!」提示图标：悬停显示 tooltip */
+.page-title .hint-icon {
+  font-size: 16px;
+  color: var(--color-text-3);
+  cursor: help;
+  transition: var(--transition);
+}
+.page-title .hint-icon:hover { color: var(--color-primary); }
+.right-actions { display: flex; gap: 8px; margin-left: auto; }
 
 /* ================= 卡片网格（与 Skill 中心一致） ================= */
 .env-body { min-height: 160px; }
@@ -407,6 +436,5 @@ onMounted(refresh)
 }
 
 .form-hint { font-size: 12px; color: var(--color-text-3); margin-top: 2px; line-height: 1.5; }
-/* 页头说明已移到 WorkspaceHeader 的 #desc 插槽（行内 code 样式由该组件统一提供） */
-.meta-text { font-size: 12px; color: var(--color-text-3); }
+/* 页头说明已并入 page-action-bar 的 action-hint（含行内 code 样式） */
 </style>

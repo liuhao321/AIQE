@@ -470,7 +470,9 @@ watch(currentProjectId, async () => {
 }
 
 .page-container {
-  height: 100%;
+  /* 占满布局分配的高度，内容超出时内部滚动 */
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }

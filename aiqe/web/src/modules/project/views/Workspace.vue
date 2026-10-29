@@ -1,14 +1,7 @@
 <template>
   <div class="workspace-page" @click="closeContextMenu">
     <WorkspaceHeader title="工作空间">
-      <template #extra>
-        <div class="header-meta">
-          <el-tag v-if="project" type="success" size="small">当前项目</el-tag>
-          <span v-if="project" class="project-name">{{ project.name }}</span>
-          <el-tag v-if="project && project.isDefault" type="warning" size="small">默认</el-tag>
-          <span v-else-if="!project" class="project-name empty">未选择项目</span>
-        </div>
-      </template>
+      <!-- 顶部项目 meta 已随页头卡片移除，当前项目以顶栏切换器为准 -->
     </WorkspaceHeader>
 
     <!-- 未选项目：引导 -->
@@ -995,16 +988,12 @@ window.addEventListener('aiqe:current-project-changed', onProjectChanged)
   display: flex; flex-direction: column;
   padding: 12px 16px 16px;
   box-sizing: border-box;
-  height: calc(100vh - 56px - 40px);
+  /* 高度由布局层 .tab-page-view（flex）分配，不再用 100vh 魔法数 */
+  flex: 1;
+  min-height: 0;
   position: relative;
 }
-/* 页头已换成共享组件 WorkspaceHeader（标题 + 右上角项目信息） */
-.header-meta {
-  display: flex; align-items: center; gap: 8px;
-  font-size: 13px; color: var(--color-text-3);
-}
-.header-meta .project-name { color: var(--color-text); font-weight: 500; }
-.header-meta .project-name.empty { color: var(--color-text-3); font-style: italic; }
+/* 页头大卡片已移除，只留 WorkspaceHeader 的说明行 */
 
 .empty { padding: 60px 0; text-align: center; }
 .content { flex: 1; display: flex; flex-direction: column; min-height: 0; }

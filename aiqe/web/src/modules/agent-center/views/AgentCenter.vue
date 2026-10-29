@@ -1,11 +1,28 @@
 <template>
   <div class="page-container">
-    <WorkspaceHeader title="智能体中心" :path="agentsDirLabel">
-      <template #desc>
-        管理当前项目下的智能体 —— 每个智能体一条数据库记录，并在工作空间
-        <code class="mono">.aiqe/agents/</code> 下拥有独立的工作空间目录。
-      </template>
-    </WorkspaceHeader>
+    <!-- 操作栏：标题 + 数量 + 「!」悬停提示（左） / 按钮组（右），底部细分割线 -->
+    <div class="page-action-bar">
+      <div class="page-title-area">
+        <h1 class="page-title">
+          智能体中心
+          <span v-if="projectId" class="count">共 {{ rows.length }} 个智能体</span>
+          <el-tooltip placement="bottom" effect="dark" popper-class="action-hint-popper">
+            <template #content>
+              <span v-if="projectId">
+                当前项目 {{ projectStore.currentProject?.name }}，每个智能体一条数据库记录，
+                文件落盘到 <code>{{ agentsDirLabel }}</code>
+              </span>
+              <span v-else>请先到「项目列表」选择一个当前项目</span>
+            </template>
+            <el-icon class="hint-icon"><InfoFilled /></el-icon>
+          </el-tooltip>
+        </h1>
+      </div>
+      <div class="right-actions">
+        <el-button :icon="Refresh" :loading="loading" @click="load" :disabled="!projectId">刷新</el-button>
+        <el-button type="primary" :icon="Plus" @click="openCreate" :disabled="!projectId">新增智能体</el-button>
+      </div>
+    </div>
 
     <!-- 未选项目：引导 -->
     <div v-if="!projectId" class="glass-card">
@@ -13,20 +30,6 @@
         <el-button type="primary" @click="goProjectCenter">前往项目列表</el-button>
       </el-empty>
     </div>
-
-    <template v-else>
-      <!-- 工具栏 -->
-      <div class="toolbar agent-toolbar">
-        <div class="toolbar-left">
-          <el-button :icon="Refresh" :loading="loading" @click="load">刷新</el-button>
-          <span class="count-badge">
-            共 <strong>{{ rows.length }}</strong> 个智能体
-          </span>
-        </div>
-        <div class="toolbar-right">
-          <el-button type="primary" :icon="Plus" @click="openCreate">新增智能体</el-button>
-        </div>
-      </div>
 
       <!-- 列表 -->
       <div v-loading="loading" class="agent-body">
@@ -77,7 +80,6 @@
           </article>
         </div>
       </div>
-    </template>
 
     <!-- 新增 / 编辑智能体（共用一个弹窗） -->
     <AgentFormDialog
@@ -94,10 +96,9 @@
 import { ref, computed, watch, onMounted, onActivated } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Refresh, Plus, EditPen, Delete, Avatar, Cpu, Files, Clock, FolderOpened } from '@element-plus/icons-vue'
+import { Refresh, Plus, EditPen, Delete, Avatar, Cpu, Files, Clock, FolderOpened, InfoFilled } from '@element-plus/icons-vue'
 import { agentApi } from '../../../api/agent.js'
 import { useCurrentProjectStore } from '../../../stores/currentProject.js'
-import WorkspaceHeader from '../../../components/WorkspaceHeader.vue'
 import AgentFormDialog from '../components/AgentFormDialog.vue'
 
 const router = useRouter()
@@ -208,32 +209,47 @@ onActivated(() => {
 </script>
 
 <style scoped>
-/* ================= 工具栏 ================= */
-.agent-toolbar {
-  /* 页头已经画了一条分隔线，工具栏不再重复画 */
-  border-bottom: none;
-  padding: 4px 0 16px;
-  margin-top: 0;
-}
-
-/* 数量徽章：中性描边 + 胶囊形 */
-.count-badge {
-  display: inline-flex;
+/* ================= 操作栏（与环境页一致） ================= */
+.page-action-bar {
+  display: flex;
   align-items: center;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: var(--bg-surface);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
-  font-size: 13px;
-  color: var(--color-text-2);
-  white-space: nowrap;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
 }
-.count-badge strong {
-  color: var(--color-primary);
+.page-title-area {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.page-title {
+  margin: 0;
+  font-size: 20px;
   font-weight: 600;
-  margin: 0 4px;
+  color: var(--color-text);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
+.page-title .count {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-text-3);
+}
+/* 标题旁的「!」提示图标：悬停显示 tooltip */
+.page-title .hint-icon {
+  font-size: 16px;
+  color: var(--color-text-3);
+  cursor: help;
+  transition: var(--transition);
+}
+.page-title .hint-icon:hover { color: var(--color-primary); }
+.right-actions { display: flex; gap: 8px; margin-left: auto; }
 
 /* ================= 卡片网格（与 Skill 中心一致） ================= */
 .agent-body { min-height: 160px; }

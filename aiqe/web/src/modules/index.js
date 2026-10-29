@@ -19,6 +19,7 @@ import modelCenterModule from './model-center/routes.js'
 import skillCenterModule from './skill-center/routes.js'
 import mcpCenterModule from './mcp-center/routes.js'
 import agentCenterModule from './agent-center/routes.js'
+import agentSessionModule from './agent-session/routes.js'
 
 // 注册所有模块（按菜单显示顺序）
 const modules = [
@@ -35,6 +36,7 @@ const modules = [
   skillCenterModule,   // 无菜单入口：仅在顶栏 header 里跳转
   mcpCenterModule,   // 无菜单入口：仅在顶栏 header 里跳转
   agentCenterModule,   // 无菜单入口：仅在顶栏 header 里跳转
+  agentSessionModule,   // 无菜单入口：组件挂在 AI 对话页里用
   // menuExampleModule,  // 暂时注释
   systemModule,
   personalModule
@@ -78,4 +80,4 @@ export function collectAllMenus() {
   return menus
 }
 
-export { dashboardModule, systemModule, personalModule, projectModule, environmentModule, functionModule, automationFlowLinearModule, automationPlanModule, automationReportModule, manualTestcaseSyncModule, chatModule, modelCenterModule, skillCenterModule, mcpCenterModule, agentCenterModule }
+export { dashboardModule, systemModule, personalModule, projectModule, environmentModule, functionModule, automationFlowLinearModule, automationPlanModule, automationReportModule, manualTestcaseSyncModule, chatModule, modelCenterModule, skillCenterModule, mcpCenterModule, agentCenterModule, agentSessionModule }

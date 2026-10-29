@@ -1,10 +1,38 @@
 <template>
   <div class="page-container">
-    <WorkspaceHeader title="Skill 中心" :path="skillsDirLabel">
-      <template #desc>
-        管理当前项目工作空间 <code class="mono">.aiqe/skills</code> 下的技能包 —— 每个 Skill 是一个独立目录，内含一份 <code class="mono">SKILL.md</code>。
-      </template>
-    </WorkspaceHeader>
+    <!-- 操作栏：标题 + 数量 + 「!」悬停提示（左） / 按钮组（右），底部细分割线 -->
+    <div class="page-action-bar">
+      <div class="page-title-area">
+        <h1 class="page-title">
+          Skill 中心
+          <span v-if="projectId" class="count">共 {{ rows.length }} 个 Skill</span>
+          <el-tooltip placement="bottom" effect="dark" popper-class="action-hint-popper">
+            <template #content>
+              <span v-if="projectId">
+                当前项目 {{ projectStore.currentProject?.name }}，每个 Skill 是一个独立目录，
+                内含一份 <code>SKILL.md</code>，文件落盘到 <code>{{ skillsDirLabel }}</code>
+              </span>
+              <span v-else>请先到「项目列表」选择一个当前项目</span>
+            </template>
+            <el-icon class="hint-icon"><InfoFilled /></el-icon>
+          </el-tooltip>
+        </h1>
+      </div>
+      <div class="right-actions">
+        <el-button :icon="Refresh" :loading="loading" @click="load" :disabled="!projectId">刷新</el-button>
+        <el-upload
+          action="#"
+          accept=".zip"
+          :show-file-list="false"
+          :disabled="uploading || !projectId"
+          :before-upload="beforeUpload"
+          :http-request="onUploadRequest"
+        >
+          <el-button :icon="Upload" :loading="uploading" :disabled="!projectId">上传技能包</el-button>
+        </el-upload>
+        <el-button type="primary" :icon="Plus" @click="openCreate" :disabled="!projectId">新增 Skill</el-button>
+      </div>
+    </div>
 
     <!-- 未选项目：引导 -->
     <div v-if="!projectId" class="glass-card">
@@ -13,32 +41,8 @@
       </el-empty>
     </div>
 
-    <template v-else>
-      <!-- 工具栏 -->
-      <div class="toolbar skill-toolbar">
-        <div class="toolbar-left">
-          <el-button :icon="Refresh" :loading="loading" @click="load">刷新</el-button>
-          <span class="count-badge">
-            共 <strong>{{ rows.length }}</strong> 个 Skill
-          </span>
-        </div>
-        <div class="toolbar-right">
-          <el-upload
-            action="#"
-            accept=".zip"
-            :show-file-list="false"
-            :disabled="uploading"
-            :before-upload="beforeUpload"
-            :http-request="onUploadRequest"
-          >
-            <el-button :icon="Upload" :loading="uploading">上传技能包</el-button>
-          </el-upload>
-          <el-button type="primary" :icon="Plus" @click="openCreate">新增 Skill</el-button>
-        </div>
-      </div>
-
-      <!-- 列表 -->
-      <div v-loading="loading" class="skill-body">
+    <!-- 列表 -->
+    <div v-loading="loading" class="skill-body">
         <el-empty
           v-if="!loading && !rows.length"
           description="当前项目还没有 Skill，点击「新增 Skill」创建，或用「上传技能包」导入 zip"
@@ -80,7 +84,6 @@
           </article>
         </div>
       </div>
-    </template>
 
     <!-- 新增 Skill -->
     <el-dialog
@@ -128,11 +131,10 @@ import { ref, reactive, computed, watch, onMounted, onActivated } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
-  Refresh, Plus, Upload, View, EditPen, Delete, Files, Clock, Document
+  Refresh, Plus, Upload, View, EditPen, Delete, Files, Clock, Document, InfoFilled
 } from '@element-plus/icons-vue'
 import { skillApi } from '../../../api/skill.js'
 import { useCurrentProjectStore } from '../../../stores/currentProject.js'
-import WorkspaceHeader from '../../../components/WorkspaceHeader.vue'
 
 const router = useRouter()
 const projectStore = useCurrentProjectStore()
@@ -306,31 +308,51 @@ onActivated(() => {
 </script>
 
 <style scoped>
-/* ================= 工具栏 ================= */
-.skill-toolbar {
-  /* 页头已经画了一条分隔线，工具栏不再重复画 */
-  border-bottom: none;
-  padding: 4px 0 16px;
-  margin-top: 0;
-}
-
-/* 数量徽章：中性描边 + 胶囊形 */
-.count-badge {
-  display: inline-flex;
+/* ================= 操作栏（与环境页一致） ================= */
+.page-action-bar {
+  display: flex;
   align-items: center;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: var(--bg-surface);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
-  font-size: 13px;
-  color: var(--color-text-2);
-  white-space: nowrap;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
 }
-.count-badge strong {
-  color: var(--color-primary);
+.page-title-area {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.page-title {
+  margin: 0;
+  font-size: 20px;
   font-weight: 600;
-  margin: 0 4px;
+  color: var(--color-text);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.page-title .count {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-text-3);
+}
+/* 标题旁的「!」提示图标：悬停显示 tooltip */
+.page-title .hint-icon {
+  font-size: 16px;
+  color: var(--color-text-3);
+  cursor: help;
+  transition: var(--transition);
+}
+.page-title .hint-icon:hover { color: var(--color-primary); }
+.right-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
 }
 
 /* ================= 卡片网格 ================= */

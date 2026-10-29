@@ -1,16 +1,22 @@
 // stores/chat.js — AI 对话的全局状态
 //
-// 四块状态：
+// 六块状态：
 //   1) 对话内容：messages / sessionId / sending / modelName
 //   2) 右侧面板：panelOpen（默认展开，可折叠；选择记到 localStorage）
 //   3) 会话持久化：sessionId + messages 存 localStorage，刷新页面能接上上下文
 //   4) 模型选择：models（模型中心的可用模型）/ modelId（当前选中的模型配置 id）
+//   5) 智能体选择：agents（当前项目下的智能体）/ agentId（当前选中的智能体 id）
+//   6) 路径：workspace（工作目录 = 项目工作空间）/ recordDir（对话归档目录）
+//
+// 「会话记录」（智能体 / 会话类型 / 工作空间目录 / 状态）由 `stores/agentSession.js`
+// 管理，本 store 只负责把 `sessionId`（= 会话记录的 acpSessionId）与对话内容对上。
 //
 // 后端按 session_id 存 AgentScope 的 AgentState，所以只要带上同一个
 // session_id，模型就能接上上一轮的内容（真正的多轮）。
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
+import { agentApi } from '../api/agent.js'
 import { chatApi } from '../api/chat.js'
 import { modelApi } from '../api/model.js'
 import { useAuthStore } from './auth.js'
@@ -18,6 +24,7 @@ import { useCurrentProjectStore } from './currentProject.js'
 
 const PANEL_KEY = 'aiqe:chat-panel-open'
 const MODEL_KEY = 'aiqe:chat-model-id'
+const AGENT_KEY = 'aiqe:chat-agent-id'
 const HISTORY_PREFIX = 'aiqe:chat-history:'
 
 // 上游模型不逐字返回时，用这个速度做「逐字显示」的效果（字符/秒）
@@ -34,10 +41,19 @@ export const useChatStore = defineStore('chat', () => {
   const modelName = ref('')
   const panelOpen = ref(readPanelOpen())
 
+  // ---- 路径（后端回报的，权威）----
+  const workspace = ref('')   // 当前工作目录（文件工具的根目录）= 项目工作空间
+  const recordDir = ref('')   // 对话归档目录（选了智能体才有）
+
   // ---- 模型选择 ----
   const models = ref([])          // 模型中心的可用模型（带 providerLabel）
   const modelId = ref(readModelId())   // 当前选中的模型配置 id
   const loadingModels = ref(false)
+
+  // ---- 智能体选择 ----
+  const agents = ref([])              // 当前项目下的智能体
+  const agentId = ref('')             // 当前选中的智能体 id（'' = 默认对话）
+  const loadingAgents = ref(false)
 
   let seq = 0
   let revealTimer = null
@@ -45,6 +61,8 @@ export const useChatStore = defineStore('chat', () => {
   let controller = null
   let modelsPromise = null
   let modelsLoaded = false
+  let agentsLoaded = false
+  let agentsProjectId = ''
 
   /** 当前用户维度的历史存储 key（换个账号登录不会串会话） */
   function historyKey() {
@@ -144,6 +162,85 @@ export const useChatStore = defineStore('chat', () => {
     return models.value.find((m) => m.id === modelId.value) || null
   }
 
+  /* ---------------- 智能体选择 ---------------- */
+
+  /**
+   * 选中的智能体按**项目**分别记
+   * （智能体本身是按项目隔离的，切项目不该把上一个项目的选择冲掉）
+   */
+  function agentKey(projectId) {
+    return projectId ? `${AGENT_KEY}:${projectId}` : ''
+  }
+
+  function readAgentId(projectId) {
+    const key = agentKey(projectId)
+    if (!key) return ''
+    try {
+      return localStorage.getItem(key) || ''
+    } catch {
+      return ''
+    }
+  }
+
+  function saveAgentId(projectId, id) {
+    const key = agentKey(projectId)
+    if (!key) return
+    try {
+      if (id) localStorage.setItem(key, id)
+      else localStorage.removeItem(key)
+    } catch (e) { /* ignore */ }
+  }
+
+  /**
+   * 拉取当前项目下的智能体（智能体中心），并决定默认选中谁
+   *
+   * 上次在这个项目下选的那个还在 → 继续选它；不在了（被删了）→ 回到「默认对话」。
+   */
+  async function loadAgents(force = false) {
+    const projectId = projectStore.currentProjectId || ''
+    if (!projectId) {
+      agents.value = []
+      agentId.value = ''
+      agentsLoaded = false
+      agentsProjectId = ''
+      return []
+    }
+    if (agentsLoaded && !force && agentsProjectId === projectId) return agents.value
+
+    loadingAgents.value = true
+    try {
+      const list = await agentApi.list(projectId)
+      agents.value = Array.isArray(list) ? list : []
+
+      const saved = readAgentId(projectId)
+      agentId.value = agents.value.some((a) => a.id === saved) ? saved : ''
+      saveAgentId(projectId, agentId.value)
+
+      agentsLoaded = true
+      agentsProjectId = projectId
+      return agents.value
+    } catch (e) {
+      // 拉取失败（后端没起 / 网络问题）→ 先别动记忆的选择，等下次成功再说
+      agents.value = []
+      agentId.value = ''
+      return []
+    } finally {
+      loadingAgents.value = false
+    }
+  }
+
+  /** 切换智能体（记到 localStorage，下次打开还在） */
+  function setAgent(id) {
+    const projectId = projectStore.currentProjectId || ''
+    agentId.value = id || ''
+    saveAgentId(projectId, agentId.value)
+  }
+
+  /** 当前选中的智能体对象 */
+  function currentAgent() {
+    return agents.value.find((a) => a.id === agentId.value) || null
+  }
+
   /** 把当前会话写回 localStorage（刷新后能接上） */
   function persist() {
     try {
@@ -229,13 +326,21 @@ export const useChatStore = defineStore('chat', () => {
       streaming: true,
     }) - 1
 
+    // 出错时把错误文案带回去（'' = 没出错）
+    // 由调用方决定怎么提示 —— store 不碰 UI（约定见本文件头）
+    let error = ''
+
     await chatApi.stream(content, {
       sessionId: sessionId.value,
       projectId: projectStore.currentProjectId || '',
       modelId: modelId.value || '',
+      agentId: agentId.value || '',
       signal: controller.signal,
       onStart: (ev) => {
         modelName.value = ev?.model || ''
+        // 工作目录 / 归档目录（后端算好的绝对路径，权威）
+        workspace.value = ev?.workspace || ''
+        recordDir.value = ev?.record_dir || ''
         // 后端新建了会话 → 记下来，下一轮就能接上
         if (ev?.session_id && ev.session_id !== sessionId.value) {
           sessionId.value = ev.session_id
@@ -249,9 +354,18 @@ export const useChatStore = defineStore('chat', () => {
         messages.value[replyIdx].streaming = false
       },
       onError: (msg) => {
+        error = msg || '未知错误'
         const m = messages.value[replyIdx]
         m.streaming = false
-        if (!m.content) m.content = `⚠️ ${msg}`
+        if (!m.content) {
+          m.content = `⚠️ ${msg}`
+          // 错误要**立刻**整段显示出来。
+          // 逐字动画只由 delta 启动（onDelta → ensureReveal），
+          // 一次 delta 都没有时动画根本没跑，shown 停在 0 → 气泡是空的，
+          // 用户只看到一条空消息 + 一个闪烁的光标。
+          m.shown = m.content.length
+          m.revealed = m.content.length
+        }
       },
     })
 
@@ -259,26 +373,56 @@ export const useChatStore = defineStore('chat', () => {
     sending.value = false
     controller = null
     persist()
+    return error
   }
 
   function stop() {
     controller?.abort()
   }
 
-  /** 新建会话：清空界面 + 丢掉服务端那份上下文 */
-  async function newSession() {
-    const old = sessionId.value
+  /** 新建会话：清空界面 + 丢掉当前会话的上下文
+   *
+   * 注意：**不删服务端那份对话状态** —— 历史会话要能从「历史记录」里点回来继续聊。
+   * 会话记录本身（智能体 / 类型 / 工作空间）由 `stores/agentSession.js` 负责。
+   */
+  function clearConversation() {
     stopReveal()
     messages.value = []
     sessionId.value = ''
     modelName.value = ''
+    workspace.value = ''
+    recordDir.value = ''
     seq = 0
     persist()
-    if (old) {
-      try {
-        await chatApi.deleteSession(old)
-      } catch (e) { /* 删不掉也不影响新会话 */ }
+  }
+
+  /** 绑定一个会话记录（恢复历史会话 / 新建会话后用）
+   *
+   * 记录里的 `acpSessionId` 就是对话上下文用的 session_id；
+   * 记录里的 `agentId` 就是这个会话绑定的智能体。
+   */
+  function bindSession(record) {
+    sessionId.value = record?.acpSessionId || ''
+    if (record && record.agentId !== undefined) {
+      agentId.value = record.agentId || ''
     }
+  }
+
+  /** 用后端返回的消息列表覆盖当前对话（恢复历史会话用） */
+  function setMessages(list) {
+    const rows = Array.isArray(list) ? list : []
+    messages.value = rows.map((m) => {
+      const content = m.content || ''
+      return {
+        id: ++seq,
+        role: m.role === 'user' ? 'user' : 'agent',
+        content,
+        shown: content.length,
+        revealed: content.length,
+        time: '',
+      }
+    })
+    persist()
   }
 
   function dispose() {
@@ -292,18 +436,28 @@ export const useChatStore = defineStore('chat', () => {
     sending,
     modelName,
     panelOpen,
+    workspace,
+    recordDir,
     models,
     modelId,
     loadingModels,
+    agents,
+    agentId,
+    loadingAgents,
     togglePanel,
     restore,
     persist,
     send,
     stop,
-    newSession,
+    clearConversation,
+    bindSession,
+    setMessages,
     dispose,
     loadModels,
     setModel,
     currentModel,
+    loadAgents,
+    setAgent,
+    currentAgent,
   }
 })

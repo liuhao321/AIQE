@@ -12,30 +12,27 @@
         </div>
       </div>
 
-      <div class="header-breadcrumb mono">
-        <span v-for="(seg, idx) in breadcrumb" :key="idx" :class="idx === breadcrumb.length - 1 ? 'current' : ''">
-          {{ seg }}
-          <span v-if="idx < breadcrumb.length - 1" class="sep">/</span>
-        </span>
-      </div>
-
       <div class="header-right">
-        <div class="header-text-btn" :class="{ active: route.path === '/model' }" @click="goModelCenter">
-          <el-icon><Cpu /></el-icon>
-          <span>模型中心</span>
+        <!-- 核心功能导航：胶囊背景组（当前页白底高亮） -->
+        <div class="header-nav-pill">
+          <div class="nav-pill-item" :class="{ active: route.path === '/model' }" @click="goModelCenter">
+            <el-icon><Cpu /></el-icon>
+            <span>模型中心</span>
+          </div>
+          <div class="nav-pill-item" :class="{ active: route.path === '/skill' }" @click="goSkillCenter">
+            <el-icon><Collection /></el-icon>
+            <span>Skill 中心</span>
+          </div>
+          <div class="nav-pill-item" :class="{ active: route.path === '/mcp' }" @click="goMcpCenter">
+            <el-icon><Connection /></el-icon>
+            <span>MCP 中心</span>
+          </div>
+          <div class="nav-pill-item" :class="{ active: route.path === '/agent' }" @click="goAgentCenter">
+            <el-icon><Avatar /></el-icon>
+            <span>智能体中心</span>
+          </div>
         </div>
-        <div class="header-text-btn" :class="{ active: route.path === '/skill' }" @click="goSkillCenter">
-          <el-icon><Collection /></el-icon>
-          <span>Skill 中心</span>
-        </div>
-        <div class="header-text-btn" :class="{ active: route.path === '/mcp' }" @click="goMcpCenter">
-          <el-icon><Connection /></el-icon>
-          <span>MCP 中心</span>
-        </div>
-        <div class="header-text-btn" :class="{ active: route.path === '/agent' }" @click="goAgentCenter">
-          <el-icon><Avatar /></el-icon>
-          <span>智能体中心</span>
-        </div>
+        <div class="header-divider"></div>
         <el-tooltip :content="chatStore.panelOpen ? '收起 AI 对话' : '展开 AI 对话'" placement="bottom">
           <div class="header-icon-btn" :class="{ active: chatStore.panelOpen }" @click="chatStore.togglePanel()">
             <el-icon><ChatDotRound /></el-icon>
@@ -177,9 +174,16 @@
           </div>
         </div>
         <div class="app-tab-content">
+          <!-- 面包屑：跟随页面内容区（每个页面最上面），滚动时吸附在顶部 -->
+          <div class="page-breadcrumb mono">
+            <span v-for="(seg, idx) in breadcrumb" :key="idx" :class="idx === breadcrumb.length - 1 ? 'current' : ''">
+              {{ seg }}
+              <span v-if="idx < breadcrumb.length - 1" class="sep">/</span>
+            </span>
+          </div>
           <router-view v-slot="{ Component, route }">
             <keep-alive :include="tabsStore.cachedNames">
-              <component :is="Component" :key="route.fullPath" />
+              <component :is="Component" :key="route.fullPath" class="tab-page-view" />
             </keep-alive>
           </router-view>
         </div>
@@ -217,7 +221,7 @@ const routerInstance = useRouter()
 const route = useRoute()
 
 const menus = collectAllMenus()
-const sidebarCollapsed = ref(false)
+const sidebarCollapsed = ref(true) // 左侧菜单默认折叠
 // 默认展开的父级菜单（如 "AI 自动化"）
 const defaultOpeneds = menus.filter(m => m.children && m.children.length && m.id === 'ai-automation').map(m => m.id)
 
@@ -405,10 +409,7 @@ function onTabCmd(cmd) {
   font-size: 16px; font-weight: 700;
   box-shadow: 0 0 16px var(--glow-primary), inset 0 0 8px rgba(255,255,255,0.2);
 }
-.header-breadcrumb { flex: 1; color: var(--color-text-3); font-size: 13px; padding: 0 16px; }
-.header-breadcrumb .sep { margin: 0 6px; color: var(--color-text-4); }
-.header-breadcrumb .current { color: var(--color-text); }
-.header-right { display: flex; align-items: center; gap: 4px; }
+.header-right { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .header-icon-btn {
   width: 36px; height: 36px; border-radius: var(--radius);
   display: flex; align-items: center; justify-content: center;
@@ -419,15 +420,34 @@ function onTabCmd(cmd) {
 .header-icon-btn:hover { background: var(--bg-hover); color: var(--color-primary); }
 /* AI 对话面板展开时高亮 */
 .header-icon-btn.active { color: var(--color-primary); background: rgba(0, 212, 255, 0.12); }
-/* 模型中心：图标 + 文字入口 */
-.header-text-btn {
-  display: flex; align-items: center; gap: 6px;
-  height: 36px; padding: 0 12px; border-radius: var(--radius);
-  color: var(--color-text-2); cursor: pointer; transition: var(--transition);
-  font-size: 13px; white-space: nowrap;
+/* 核心功能导航：胶囊背景组（参考稿方案一：整体浅底胶囊 + 当前页高亮浮起） */
+.header-nav-pill {
+  display: flex; align-items: center; gap: 4px;
+  padding: 4px; border-radius: 8px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--color-border);
 }
-.header-text-btn:hover { background: var(--bg-hover); color: var(--color-primary); }
-.header-text-btn.active { color: var(--color-primary); background: rgba(0, 212, 255, 0.12); }
+.nav-pill-item {
+  display: flex; align-items: center; gap: 6px;
+  height: 28px; padding: 0 12px; border-radius: 6px;
+  font-size: 13px; color: var(--color-text-2);
+  cursor: pointer; transition: var(--transition);
+  white-space: nowrap;
+}
+.nav-pill-item:hover { color: var(--color-text); background: var(--bg-hover); }
+.nav-pill-item.active {
+  background: var(--bg-surface);
+  color: var(--color-primary);
+  font-weight: 500;
+  box-shadow: var(--shadow-sm);
+}
+/* 导航组与辅助工具区分隔线 */
+.header-divider {
+  width: 1px; height: 20px;
+  background: var(--color-border);
+  margin: 0 8px;
+  flex-shrink: 0;
+}
 .header-icon-btn .badge {
   position: absolute; top: 8px; right: 8px;
   width: 6px; height: 6px; border-radius: 50%;
@@ -650,5 +670,30 @@ function onTabCmd(cmd) {
 }
 .app-tab-actions .action-btn:hover { background: var(--bg-hover); color: var(--color-primary); }
 
-.app-tab-content { flex: 1; position: relative; min-height: 0; overflow: auto; }
+.app-tab-content {
+  flex: 1; position: relative; min-height: 0; overflow: auto;
+  display: flex; flex-direction: column;
+}
+
+/* 页面级面包屑：位于每个页面内容最上面，滚动时吸附在 tab 内容区顶部 */
+.page-breadcrumb {
+  position: sticky; top: 0; z-index: 5;
+  flex: none;
+  padding: 10px 20px;
+  font-size: 13px;
+  color: var(--color-text-3);
+  background: var(--bg-base);
+  border-bottom: 1px solid var(--color-border);
+}
+.page-breadcrumb .sep { margin: 0 6px; color: var(--color-text-4); }
+.page-breadcrumb .current { color: var(--color-text); }
+
+/* 路由页面：占满面包屑以外的受约束空间；全高页面（对话/表格）内部自行滚动，
+   普通页面内容超出时由 .app-tab-content 滚动 */
+.tab-page-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
 </style>

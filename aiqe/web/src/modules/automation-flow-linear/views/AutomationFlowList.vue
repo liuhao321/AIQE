@@ -13,19 +13,21 @@
          列表模式
          ============================================================ -->
     <template v-else-if="viewMode === 'list'">
-      <WorkspaceHeader title="AI-自动化流程编排">
-        <template #desc>
-          <div class="left-tip">
-            <el-icon><InfoFilled /></el-icon>
-            <span v-if="currentProject">
-              当前项目 <b>{{ currentProject.name }}</b> · 共 {{ flows.length }} 个编排
-            </span>
-            <span v-else>共 {{ flows.length }} 个编排</span>
-          </div>
-        </template>
-      </WorkspaceHeader>
-
-      <div class="toolbar-row toolbar-row--end">
+      <!-- 操作栏：标题 + 数量 + 「!」悬停提示（左） / 按钮组（右），底部细分割线 -->
+      <div class="page-action-bar">
+        <div class="page-title-area">
+          <h1 class="page-title">
+            AI-自动化流程编排
+            <span class="count">共 {{ flows.length }} 个编排</span>
+            <el-tooltip placement="bottom" effect="dark" popper-class="action-hint-popper">
+              <template #content>
+                <span v-if="currentProject">当前项目 {{ currentProject.name }}</span>
+                <span v-else>共 {{ flows.length }} 个编排</span>
+              </template>
+              <el-icon class="hint-icon"><InfoFilled /></el-icon>
+            </el-tooltip>
+          </h1>
+        </div>
         <div class="right-actions">
           <el-button :icon="Refresh" :loading="loading" @click="refreshList" :disabled="!currentProjectId">刷新</el-button>
           <el-button type="primary" :icon="Plus" @click="openCreateDialog" :disabled="!currentProjectId">新增编排</el-button>
@@ -40,7 +42,7 @@
           border
           height="100%"
         >
-          <el-table-column prop="name" label="编排名称" min-width="220">
+          <el-table-column prop="name" label="编排名称" min-width="220" show-overflow-tooltip>
             <template #default="{ row }">
               <div class="name-cell">
                 <el-icon class="name-icon"><Connection /></el-icon>
@@ -63,7 +65,7 @@
           <el-table-column label="更新时间" width="180">
             <template #default="{ row }">{{ formatTime(row.updatedAt) }}</template>
           </el-table-column>
-          <el-table-column label="操作" width="320" fixed="right">
+          <el-table-column label="操作" width="360" fixed="right">
             <template #default="{ row }">
               <div class="row-actions">
                 <el-button size="small" :icon="View" @click="onView(row)">查看</el-button>
@@ -519,7 +521,6 @@ import {
   Top, Bottom, ArrowDown,
 } from '@element-plus/icons-vue'
 import { useCurrentProjectStore } from '../../../stores/currentProject.js'
-import WorkspaceHeader from '../../../components/WorkspaceHeader.vue'
 import { automationFlowApi } from '../../../api/automation-flow.js'
 import { funcTypeApi, functionApi } from '../../../api/function.js'
 import { testcaseApi } from '../../../api/testcase.js'
@@ -1135,7 +1136,9 @@ function onNodeAddConfirm() {
 
 .af-page {
   display: flex; flex-direction: column;
-  height: calc(100vh - 56px - 40px);
+  /* 高度由布局层 .tab-page-view（flex）分配，不再用 100vh 魔法数（避免进入页面就出滚动条） */
+  flex: 1;
+  min-height: 0;
   padding: 12px 16px 16px;
   box-sizing: border-box;
 }
@@ -1146,26 +1149,47 @@ function onNodeAddConfirm() {
   word-break: break-all;
 }
 
-.toolbar-row {
-  display: flex; align-items: center; justify-content: space-between;
-  margin: 16px 0 12px; gap: 12px; flex-wrap: wrap;
+/* 操作栏：标题 + 提示（左） / 按钮组（右），细分割线（与项目中心同款） */
+.page-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
 }
-/* 说明已移到页头（WorkspaceHeader），工具栏只剩按钮 → 右对齐 */
-.toolbar-row--end { justify-content: flex-end; }
-.left-tip {
-  color: var(--color-text-3);
+.page-title-area {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.page-title .count {
   font-size: 13px;
-  display: flex; align-items: center; gap: 6px;
+  font-weight: 400;
+  color: var(--color-text-3);
 }
-.left-tip b { color: var(--color-text); font-weight: 600; }
-.left-tip code {
-  font-family: var(--font-mono);
-  color: var(--color-primary);
-  background: rgba(0, 212, 255, 0.08);
-  padding: 1px 4px;
-  border-radius: 3px;
+/* 标题旁的「!」提示图标：悬停显示 tooltip */
+.page-title .hint-icon {
+  font-size: 16px;
+  color: var(--color-text-3);
+  cursor: help;
+  transition: var(--transition);
 }
-.right-actions { display: flex; align-items: center; gap: 8px; }
+.page-title .hint-icon:hover { color: var(--color-primary); }
+.right-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 
 .table-card {
   flex: 1; min-height: 0;
@@ -1179,9 +1203,17 @@ function onNodeAddConfirm() {
 }
 .empty-tip { padding: 60px 0; text-align: center; }
 
-.name-cell { display: flex; align-items: center; gap: 8px; }
-.name-icon { color: var(--color-primary); }
-.name-text { font-weight: 500; color: var(--color-text); }
+/* 名称单行显示：超长省略号（show-overflow-tooltip 悬停看全名） */
+.name-cell { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.name-icon { color: var(--color-primary); flex-shrink: 0; }
+.name-text {
+  font-weight: 500;
+  color: var(--color-text);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .desc-text {
   color: var(--color-text-2);
   font-size: 13px;

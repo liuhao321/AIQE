@@ -1,11 +1,30 @@
 <template>
   <div class="page-container">
-    <!-- 顶部说明 + 存储路径 -->
-    <WorkspaceHeader title="MCP 中心" :path="mcpDirLabel">
-      <template #desc>
-        管理当前项目工作空间 <code class="mono">.aiqe/mcp</code> 下的 MCP 服务配置 —— 每个 MCP 是一个 JSON 配置文件。
-      </template>
-    </WorkspaceHeader>
+    <!-- 操作栏：标题 + 数量 + 「!」悬停提示（左） / 按钮组（右），底部细分割线 -->
+    <div class="page-action-bar">
+      <div class="page-title-area">
+        <h1 class="page-title">
+          MCP 中心
+          <span v-if="projectId" class="count">共 {{ stats.total }} 个 MCP</span>
+          <el-tooltip placement="bottom" effect="dark" popper-class="action-hint-popper">
+            <template #content>
+              <span v-if="projectId">
+                当前项目 {{ projectStore.currentProject?.name }}，管理工作空间
+                <code>.aiqe/mcp</code> 下的 MCP 服务配置（每个 MCP 是一个 JSON 配置文件），
+                文件落盘到 <code>{{ mcpDirLabel }}</code>
+                <template v-if="distText"><br />类型分布：{{ distText }}</template>
+              </span>
+              <span v-else>请先到「项目列表」选择一个当前项目</span>
+            </template>
+            <el-icon class="hint-icon"><InfoFilled /></el-icon>
+          </el-tooltip>
+        </h1>
+      </div>
+      <div class="right-actions">
+        <el-button :icon="Refresh" :loading="loading" @click="load" :disabled="!projectId">刷新</el-button>
+        <el-button type="primary" :icon="Plus" @click="openCreate" :disabled="!projectId">新增 MCP</el-button>
+      </div>
+    </div>
 
     <!-- 未选项目：引导 -->
     <div v-if="!projectId" class="glass-card">
@@ -14,21 +33,8 @@
       </el-empty>
     </div>
 
-    <template v-else>
-      <!-- 列表 -->
-      <div class="glass-card mcp-card">
-        <div class="toolbar">
-          <div class="toolbar-left">
-            <el-button :icon="Refresh" :loading="loading" @click="load">刷新</el-button>
-            <el-tag class="count-chip">共 <b>{{ stats.total }}</b> 个 MCP</el-tag>
-            <span v-if="distText" class="dist-text">{{ distText }}</span>
-          </div>
-          <div class="toolbar-right">
-            <el-button type="primary" :icon="Plus" @click="openCreate">新增 MCP</el-button>
-          </div>
-        </div>
-
-        <el-table :data="rows" v-loading="loading" class="mcp-table">
+    <div v-else class="glass-card mcp-card">
+      <el-table :data="rows" v-loading="loading" class="mcp-table">
           <el-table-column prop="name" label="MCP 名称" min-width="180" show-overflow-tooltip>
             <template #default="{ row }">
               <span class="cell-strong mono">{{ row.name }}</span>
@@ -64,9 +70,8 @@
           <template #empty>
             <el-empty description="当前项目还没有 MCP，点击右上角「新增 MCP」创建" />
           </template>
-        </el-table>
-      </div>
-    </template>
+      </el-table>
+    </div>
 
     <!-- 新增 / 编辑 / 查看 MCP（共用一个弹窗） -->
     <McpFormDialog
@@ -84,10 +89,9 @@
 import { ref, computed, watch, onMounted, onActivated } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Refresh, Plus, View, EditPen, Delete, Cpu, Link, QuestionFilled } from '@element-plus/icons-vue'
+import { Refresh, Plus, View, EditPen, Delete, Cpu, Link, QuestionFilled, InfoFilled } from '@element-plus/icons-vue'
 import { mcpApi } from '../../../api/mcp.js'
 import { useCurrentProjectStore } from '../../../stores/currentProject.js'
-import WorkspaceHeader from '../../../components/WorkspaceHeader.vue'
 import McpFormDialog from '../components/McpFormDialog.vue'
 
 const router = useRouter()
@@ -259,37 +263,50 @@ onActivated(() => {
 </script>
 
 <style scoped>
+/* ===== 操作栏（与环境页一致） ===== */
+.page-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+.page-title-area {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.page-title .count {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-text-3);
+}
+/* 标题旁的「!」提示图标：悬停显示 tooltip */
+.page-title .hint-icon {
+  font-size: 16px;
+  color: var(--color-text-3);
+  cursor: help;
+  transition: var(--transition);
+}
+.page-title .hint-icon:hover { color: var(--color-primary); }
+.right-actions { display: flex; gap: 8px; margin-left: auto; }
+
 /* ===== 列表卡 ===== */
 .mcp-card { padding: 0; }
-.mcp-card .toolbar {
-  padding: 14px 20px;
-  border-bottom: none;
-}
-
-/* 数量徽章 */
-.count-chip {
-  --el-tag-text-color: #6ee7b7;
-  --el-tag-bg-color: rgba(16, 185, 129, 0.10);
-  --el-tag-border-color: rgba(16, 185, 129, 0.30);
-  height: 26px;
-  padding: 0 12px;
-  border-radius: 999px;
-  font-family: inherit;
-  font-size: 12.5px;
-  letter-spacing: 0;
-}
-.count-chip b {
-  font-weight: 700;
-  font-size: 13.5px;
-  margin: 0 2px;
-}
-
-/* 类型分布（徽章右侧的小字） */
-.dist-text {
-  font-size: 12px;
-  color: var(--color-text-3);
-  white-space: nowrap;
-}
 
 /* ===== 表格 ===== */
 .cell-strong { font-weight: 600; color: var(--color-text); }
@@ -347,11 +364,6 @@ onActivated(() => {
 }
 
 /* ===== 浅色主题 ===== */
-html[data-theme="light"] .count-chip {
-  --el-tag-text-color: #16a34a;
-  --el-tag-bg-color: #f0fdf4;
-  --el-tag-border-color: #dcfce7;
-}
 html[data-theme="light"] .type-command {
   --el-tag-text-color: #0284c7;
   --el-tag-bg-color: #e0f2fe;

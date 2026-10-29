@@ -94,12 +94,20 @@ def test_api_key_never_returned_in_plaintext(client, auth_header):
     list_body = client.get(BASE, headers=auth_header).json()
     detail_body = client.get(f"{BASE}/{list_body['data'][0]['id']}", headers=auth_header).json()
 
+    # 列表和详情都不许出现明文 Key
     for body in (list_body, detail_body):
-        raw = str(body)
-        assert "sk-secret-key-123456" not in raw
-        assert "apiKey" not in body["data"]  # 只有 apiKeyMasked
-        assert body["data"]["apiKeyMasked"] == "sk-***456"
-        assert body["data"]["hasApiKey"] is True
+        assert "sk-secret-key-123456" not in str(body)
+
+    # 列表里的每一条都只给脱敏值
+    for item in list_body["data"]:
+        assert "apiKey" not in item
+        assert item["apiKeyMasked"] == "sk-***456"
+        assert item["hasApiKey"] is True
+
+    # 详情同理
+    assert "apiKey" not in detail_body["data"]
+    assert detail_body["data"]["apiKeyMasked"] == "sk-***456"
+    assert detail_body["data"]["hasApiKey"] is True
 
 
 def test_update_with_empty_key_keeps_original(client, auth_header):
