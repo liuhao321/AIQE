@@ -8,6 +8,9 @@
 - 模型选择：带上 model_id 时用「模型中心」里那条配置；没带就用默认模型
 - 智能体选择：带上 agent_id 时，按「智能体中心」的配置装配
   （绑定模型 / Skill / MCP / 系统提示词），没带就走默认对话
+- 知识库注入：带上 knowledge_paths 时，把选中的知识库文件夹**路径**
+  追加到用户消息后面，让智能体自己去读那些文件
+  （不向量化 / 不建索引 / 不分块），详见 knowledge_context/SPEC.md
 - 斜杠命令：消息开头写 `/技能名`（如 `/生成用例 帮我覆盖登录接口`），
   本轮对话临时装载对应技能（不依赖智能体绑定）
 - 对话归档：选了智能体时，把对话全文落盘到该智能体自己的目录
@@ -39,12 +42,14 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.core.exceptions import BizException
 from app.db.session import SessionLocal
+from app.modules.agent_memory import service as agent_memory
 from app.modules.agent_runtime import service as agent_runtime
 from app.modules.agent_runtime import skills as skill_builder
 from app.modules.chat import record_store
 from app.modules.chat import session_store
 from app.modules.chat.model_factory import build_model
 from app.modules.chat.workspace import build_toolkit, workspace_instructions
+from app.modules.knowledge_context import service as knowledge_context
 from app.modules.record_center import tools as record_tool
 
 logger = logging.getLogger("app.chat")
@@ -212,6 +217,13 @@ class PreparedRun:
     没选 → 空串（默认对话不归档）。
     """
 
+    memory_dir: str = ""
+    """智能体的长期记忆目录（绝对路径）
+
+    选了智能体 → `<智能体工作目录>/Memory`（跨会话共用，见 agent_memory/SPEC.md）；
+    没选 → 空串（默认对话没有长期记忆）。
+    """
+
     project_name: str = ""
     """项目名（写进归档文件的头部）"""
 
@@ -232,6 +244,7 @@ async def prepare_run(
     model_id: str = "",
     agent_id: str = "",
     message: str = "",
+    knowledge_paths: list[str] | None = None,
 ) -> PreparedRun:
     """准备一次对话：模型 + Agent + 会话状态（+ 智能体运行时）
 
@@ -239,9 +252,10 @@ async def prepare_run(
       绑定模型优先，其次绑定的 Skill / MCP，最后用智能体自己的系统提示词
     - 没传 `agent_id` → 默认对话（请求里的 `model_id` / 模型中心默认模型 + 平台默认提示词）
     - `message` 开头写 `/技能名` → 本轮对话临时装载对应技能
+    - 传了 `knowledge_paths` → 把选中的知识库文件夹拼到用户消息后面
 
     Returns:
-        PreparedRun（`message` 字段是去掉命令前缀后的实际用户消息）
+        PreparedRun（`message` 字段是实际发给模型的用户消息）
     """
     state = session_store.load_state(db, session_id, user_id)
     if state is None:
@@ -293,11 +307,37 @@ async def prepare_run(
     if slash_loaded:
         logger.info("[chat] /命令装载技能: %s", "、".join(slash_loaded))
 
+    # ---- 知识库注入：把选中的知识库文件夹拼到用户消息后面 ----
+    # 注入的是**路径**，内容由智能体自己去 Read（不向量化 / 不建索引 / 不分块）。
+    # 没勾选知识库时这里是空操作 —— 行为与原来完全一致。
+    kb_folders = knowledge_context.resolve_folders(
+        workspace_path, list(knowledge_paths or []),
+    )
+    if kb_folders:
+        logger.info(
+            "[chat] 注入知识库: %s",
+            "、".join(f["name"] for f in kb_folders),
+        )
+        injection = knowledge_context.build_injection(kb_folders)
+        chat_message = f"{chat_message}\n\n{injection}".strip() if chat_message else injection
+
     # ---- 智能体（可选）----
     runtime = None
     if agent_id:
         agent_cfg = agent_runtime.resolve_agent(db, agent_id, project_id)
         runtime = await agent_runtime.build_runtime(db, agent_cfg, workspace_path)
+
+    # ---- 跨会话长期记忆：<智能体工作目录>/Memory/ ----
+    # `runtime.agent_dir` 是建智能体时定死的稳定路径（写在 agent_configs 里），
+    # 所以同一个智能体换会话、进程重启，都指向同一个 Memory 目录 ——
+    # 这就是「跨会话能记住」的全部机制：本地 Markdown 文件，没有向量库。
+    # 没选智能体 → 没有智能体工作目录 → 不装配记忆（默认对话行为不变）。
+    memory = agent_memory.bind(
+        runtime.agent_dir if runtime is not None else "",
+        state,
+    )
+    if memory.memory_dir:
+        logger.info("[chat] 装配长期记忆: dir=%s", memory.memory_dir)
 
     # ---- 模型：智能体绑定的优先；没绑才用请求里的 model_id / 默认模型 ----
     if runtime is not None and runtime.model_config is not None:
@@ -340,6 +380,10 @@ async def prepare_run(
             skills_or_loaders=list(merged.values()),
             mcps=runtime.mcp_clients if runtime is not None else None,
             extra_tools=record_tools,
+            # 记忆目录显式放行 —— Read / Write / Edit 三个文件工具
+            # 用的是同一个 backend，智能体靠它们在自己的 Memory 目录里
+            # 建和改 .md 文件（详见 agent_memory/SPEC.md）
+            extra_roots=[memory.memory_dir] if memory.memory_dir else None,
         )
         system_prompt += workspace_instructions(
             project_name, tool_root, enable_bash, record_tools,
@@ -386,12 +430,21 @@ async def prepare_run(
     # —— 表现为：智能体满篇英文。
     system_prompt += _language_requirement()
 
+    # ---- 长期记忆使用约定：追加在系统提示词末尾 ----
+    # 约定内容（frontmatter 字段 / 三段式正文 / MEMORY.md 索引行格式）
+    # 见 agent_memory/service.py；中间件自己也会往提示词里注入
+    # 一段 AgentScope 官方的 "Auto Memory" 说明。
+    system_prompt += memory.instructions
+
     agent = Agent(
         name=settings.AI_AGENT_NAME,
         system_prompt=system_prompt,
         model=model,
         toolkit=toolkit,
         state=state,
+        # 长期记忆中间件：把 MEMORY.md 索引注入提示词，
+        # 并在每轮对话里异步挑出相关的记忆文件
+        middlewares=[memory.middleware] if memory.middleware else None,
     )
     return PreparedRun(
         agent=agent,
@@ -400,6 +453,7 @@ async def prepare_run(
         runtime=runtime,
         workspace_root=tool_root,
         record_dir=record_dir,
+        memory_dir=memory.memory_dir,
         project_name=project_name,
         message=chat_message,
         loaded_skills=slash_loaded,
@@ -480,6 +534,7 @@ async def chat(
     project_id: str = "",
     model_id: str = "",
     agent_id: str = "",
+    knowledge_paths: list[str] | None = None,
     db: Session,
 ) -> dict:
     """跑一轮对话，返回 {"reply", "model", "session_id", "agent", "workspace", "record_dir"}"""
@@ -493,6 +548,7 @@ async def chat(
         model_id=model_id,
         agent_id=agent_id,
         message=message,
+        knowledge_paths=knowledge_paths,
     )
 
     try:
@@ -551,6 +607,7 @@ async def chat_stream(
     project_id: str = "",
     model_id: str = "",
     agent_id: str = "",
+    knowledge_paths: list[str] | None = None,
 ):
     """SSE 生成器：把 Agent 的回复逐段吐出去
 
@@ -581,6 +638,7 @@ async def chat_stream(
                     model_id=model_id,
                     agent_id=agent_id,
                     message=message,
+                    knowledge_paths=knowledge_paths,
                 )
             except BizException as e:
                 yield _sse({"type": "error", "message": e.message})

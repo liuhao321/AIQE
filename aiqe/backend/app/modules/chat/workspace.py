@@ -90,28 +90,38 @@ class ProjectBackend(LocalBackend):
 
     继承 AgentScope 的 `LocalBackend`（本地文件 / 进程 I/O），
     只在入口处加一层路径校验。
+
+    `extra_roots` 是**额外放行**的目录（如智能体的长期记忆目录
+    `<智能体工作目录>/Memory`）。它们通常是项目工作空间的一部分，
+    显式列出来是为了保证「智能体一定能读写自己的记忆目录」这条不变量
+    —— 不依赖「记忆目录恰好在工作空间内」这个隐含前提。
     """
 
-    def __init__(self, root: str) -> None:
+    def __init__(self, root: str, extra_roots: list[str] | None = None) -> None:
         self.root = str(Path(root).resolve())
+        self.extra_roots = [
+            str(Path(r).resolve()) for r in (extra_roots or []) if r
+        ]
 
     # ---------- 路径校验 ----------
 
     def resolve_path(self, path: str) -> str:
-        """把路径解析成绝对路径，并确保它落在项目目录内"""
+        """把路径解析成绝对路径，并确保它落在允许的目录内"""
         if not path:
             raise WorkspaceAccessError("路径不能为空")
         p = Path(path)
         if not p.is_absolute():
             p = Path(self.root) / p
         p = Path(os.path.normpath(str(p)))
-        try:
-            p.relative_to(self.root)
-        except ValueError:
-            raise WorkspaceAccessError(
-                f"路径超出项目工作空间范围，已拒绝：{path}",
-            ) from None
-        return str(p)
+        for base in (self.root, *self.extra_roots):
+            try:
+                p.relative_to(base)
+            except ValueError:
+                continue
+            return str(p)
+        raise WorkspaceAccessError(
+            f"路径超出项目工作空间范围，已拒绝：{path}",
+        )
 
     def _guard_command(self, command: list[str]) -> None:
         """检查命令行里有没有越界路径"""
@@ -274,6 +284,7 @@ def build_toolkit(
     skills_or_loaders: list | None = None,
     mcps: list | None = None,
     extra_tools: list | None = None,
+    extra_roots: list[str] | None = None,
 ) -> Toolkit:
     """构造绑定到项目工作空间的工具集
 
@@ -286,9 +297,13 @@ def build_toolkit(
         mcps: 额外的 MCP 客户端（智能体绑定的那些）。
             **有状态的（STDIO）必须已经 connect 好了** —— Toolkit 会检查。
         extra_tools: 额外的工具（如录制工具）。挂进来的工具自己管权限边界。
+        extra_roots: backend 额外放行的目录（如智能体的长期记忆目录）。
+            Read / Write / Edit 三个文件工具用同一个 backend，
+            所以这个目录**显式**在可读可写范围内 —— 智能体靠它们
+            在自己的 Memory 目录里建和改 .md 文件。
     """
     root = str(Path(workspace_path).resolve())
-    backend = ProjectBackend(root)
+    backend = ProjectBackend(root, extra_roots)
     tools = [
         Read(backend=backend),
         Write(backend=backend),

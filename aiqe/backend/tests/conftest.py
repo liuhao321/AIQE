@@ -1,4 +1,4 @@
-"""pytest fixtures：client + 测试前后**备份并还原** users/projects/models/agent_configs 数据
+"""pytest fixtures：client + 测试前后**备份并还原** users/projects/models/prompts/agent_configs 数据
 
 重要（用户偏好）：不要因为跑 pytest 而清空用户已有的项目/用户数据。
 本实现策略 = 测试隔离 + 数据零损失：
@@ -29,6 +29,7 @@ MANAGED_TABLES = (
     "projects",
     "chat_sessions",
     "models",
+    "prompts",
     "agent_configs",
     "agent_sessions",
 )
@@ -123,6 +124,7 @@ def isolate_and_restore_data():
     projects_backup = _backup_table("projects") if "projects" in existing else []
     sessions_backup = _backup_table("chat_sessions") if "chat_sessions" in existing else []
     models_backup = _backup_table("models") if "models" in existing else []
+    prompts_backup = _backup_table("prompts") if "prompts" in existing else []
     agents_backup = _backup_table("agent_configs") if "agent_configs" in existing else []
     agent_sessions_backup = (
         _backup_table("agent_sessions") if "agent_sessions" in existing else []
@@ -138,6 +140,7 @@ def isolate_and_restore_data():
     _restore_table("projects", projects_backup)
     _restore_table("chat_sessions", sessions_backup)
     _restore_table("models", models_backup)
+    _restore_table("prompts", prompts_backup)
     _restore_table("agent_configs", agents_backup)
     _restore_table("agent_sessions", agent_sessions_backup)
 

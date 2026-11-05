@@ -8,7 +8,7 @@
   <aside class="chat-panel" :class="{ 'is-collapsed': !chat.panelOpen }">
     <!-- 展开态：完整的对话主体 -->
     <div v-if="chat.panelOpen" class="chat-panel-inner">
-      <ChatBody :rows="2" show-collapse />
+      <ChatBody :rows="3" show-collapse />
     </div>
 
     <!-- 收起态：右侧留一条竖标签 -->

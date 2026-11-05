@@ -147,6 +147,17 @@
       </div>
 
       <div class="chat-input-actions">
+        <!-- 知识库选择：勾选项目知识库里的文件夹，发消息时告诉智能体去读那些文件 -->
+        <KnowledgePicker />
+
+        <!-- 提示词快捷选择：从「提示词中心」挑一条插进输入框 -->
+        <PromptQuickPicker
+          v-model="input"
+          :disabled="chat.sending"
+          @open="slashDismissed = true"
+          @picked="focusInput"
+        />
+
         <!-- 模型选择：用「模型中心」里配置的模型（智能体自己绑了模型时以智能体为准） -->
         <el-tooltip
           content="该智能体已绑定模型，以绑定的为准"
@@ -208,6 +219,8 @@ import { skillApi } from '../../../api/skill.js'
 import AgentCapabilityChips from '../../agent-session/components/AgentCapabilityChips.vue'
 import AgentPicker from '../../agent-session/components/AgentPicker.vue'
 import SessionHistoryDrawer from '../../agent-session/components/SessionHistoryDrawer.vue'
+import KnowledgePicker from '../../knowledge-context/components/KnowledgePicker.vue'
+import PromptQuickPicker from '../../prompt-center/components/PromptQuickPicker.vue'
 import MarkdownBlock from './MarkdownBlock.vue'
 
 const props = defineProps({
@@ -390,6 +403,20 @@ function scrollToBottom(force = false) {
 }
 
 /* ---------------- 交互 ---------------- */
+
+/**
+ * 插完提示词后把焦点还给输入框，光标停在最后
+ * （用户接着在提示词后面补充自己的话）
+ */
+function focusInput() {
+  nextTick(() => {
+    const el = inputRef.value?.textarea
+    if (!el) return
+    el.focus()
+    const pos = el.value.length
+    el.setSelectionRange(pos, pos)
+  })
+}
 
 async function onSend() {
   const text = input.value.trim()
@@ -859,10 +886,14 @@ onUnmounted(() => {
 .chat-input-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap; /* 放不下就换行，不挤压重叠 */
+  gap: 6px 10px;
   margin-top: 8px;
   min-width: 0;
 }
+
+/* 按钮/选择器都不收缩：窄面板下宁可换行也不让文字挤在一起 */
+.chat-input-actions > * { flex: none; }
 
 .chat-status {
   flex: 1;
@@ -878,6 +909,7 @@ onUnmounted(() => {
 .chat-buttons {
   display: flex;
   gap: 8px;
+  margin-left: auto; /* 状态文字不占位（面板形态隐藏）或换行时，发送按钮仍靠右 */
 }
 
 /* ============ 面板形态：与顶栏 / 标签栏视觉对齐 ============ */
@@ -902,6 +934,8 @@ onUnmounted(() => {
 .chat-body-root.in-panel .chat-header-left .el-tag { display: none; }
 /* 面板窄：输入栏放不下快捷键提示，隐藏状态文字 */
 .chat-body-root.in-panel .chat-status { display: none; }
+/* 面板窄：知识库未选提示隐藏，给模型下拉和发送按钮让位（已选标签仍显示） */
+.chat-body-root.in-panel :deep(.kb-hint) { display: none; }
 
 /* 面板窄：智能体选择条贴边、通栏，去掉圆角 */
 .chat-body-root.in-panel .chat-agent-bar {

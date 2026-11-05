@@ -162,12 +162,6 @@
                       @click="setForceMode('force-md')"
                     >强制 MD 打开</el-button>
                     <el-button
-                      size="small"
-                      :type="forceMode === 'force-source' ? 'primary' : ''"
-                      :disabled="forceMode === 'force-source'"
-                      @click="setForceMode('force-source')"
-                    >强制源码</el-button>
-                    <el-button
                       v-if="forceMode !== 'auto'"
                       size="small"
                       @click="setForceMode('auto')"
@@ -502,7 +496,8 @@ async function loadTree() {
   try {
     const r = await workspaceApi.tree(project.value.id, { path: '', depth: 10 })
     treeData.value = buildTreeForElTree(r.nodes || [])
-    defaultExpanded.value = treeData.value.map(n => n.key)
+    // 默认全部折叠，需要时用工具栏「展开」按钮或搜索自动展开
+    defaultExpanded.value = []
     await nextTick()
     if (keyword.value && treeRef.value) treeRef.value.filter(keyword.value)
   } finally {
@@ -578,7 +573,7 @@ async function loadFile(data) {
 }
 
 // === 渲染分发 ===
-const forceMode = ref('auto')  // 'auto' | 'force-md' | 'force-source'
+const forceMode = ref('auto')  // 'auto' | 'force-md'
 
 const IMAGE_EXTS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg'])
 const MD_EXTS = new Set(['md', 'markdown'])
@@ -593,19 +588,10 @@ const effectiveRender = computed(() => {
   if (!selected.value || selected.value.type !== 'file') return 'none'
   const ext = (selected.value.extension || '').toLowerCase()
 
-  // 强制源码 → 走 markdown 编辑器（用户可手动编辑）
-  if (forceMode.value === 'force-source') {
-    if (MD_EXTS.has(ext)) return 'markdown'
-    if (HTML_EXTS.has(ext)) return 'markdown'
-    if (CODE_EXTS.has(ext)) return 'markdown'
-    if (IMAGE_EXTS.has(ext)) return 'image'
-    return 'markdown'
-  }
-
-  // 强制 MD → 也走 markdown 编辑器
+  // 强制 MD → 走 markdown 编辑器
   if (forceMode.value === 'force-md') return 'markdown'
 
-  // convert 类型检测：命中专属视图（用户未强制源码时）
+  // convert 类型检测：命中专属视图
   if (convertType.value && ['apidoc','apitest','uitest','mindmap'].includes(convertType.value)) {
     return convertType.value
   }

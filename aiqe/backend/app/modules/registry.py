@@ -20,11 +20,13 @@ from app.modules.automation_report.router import router as automation_report_rou
 from app.modules.testcase.router import router as testcase_router
 from app.modules.manual_testcase_sync.router import router as manual_testcase_sync_router
 from app.modules.model_center.router import router as model_center_router
+from app.modules.prompt_center.router import router as prompt_center_router
 from app.modules.skill_center.router import router as skill_center_router
 from app.modules.mcp_center.router import router as mcp_center_router
 from app.modules.agent_center.router import router as agent_center_router
 from app.modules.agent_sessions.router import router as agent_sessions_router
 from app.modules.record_center.router import router as record_center_router
+from app.modules.knowledge.router import router as knowledge_router
 
 # 在这里注册所有模块
 MODULES = [
@@ -44,11 +46,13 @@ MODULES = [
     {"name": "manual_testcase_sync", "router": manual_testcase_sync_router},
     {"name": "dashboard_stats", "router": dashboard_stats_router},
     {"name": "model_center", "router": model_center_router},
+    {"name": "prompt_center", "router": prompt_center_router},
     {"name": "skill_center", "router": skill_center_router},
     {"name": "mcp_center", "router": mcp_center_router},
     {"name": "agent_center", "router": agent_center_router},
     {"name": "agent_sessions", "router": agent_sessions_router},
     {"name": "record_center", "router": record_center_router},
+    {"name": "knowledge", "router": knowledge_router},
 ]
 
 

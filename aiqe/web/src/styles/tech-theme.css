@@ -328,15 +328,27 @@ html[data-theme="light"] .app-card-title {
    全局：输入框占位符 / role="alert" 提示文字
    ============================================================ */
 
-/* 浅色主题：placeholder 用浅灰（不用纯黑，太刺眼） */
+/* 浅色主题：placeholder 用轻盈的浅灰（参考稿推荐值 #9ca3af）。
+   必须同时覆盖 -webkit-text-fill-color：index.css 的全局浅色黑字规则会把
+   fill-color 设为黑色并被 ::placeholder 继承，仅改 color 会被它压住 */
 html[data-theme="light"] ::placeholder {
-  color: #9aa4b2 !important;
+  color: #9ca3af !important;
+  -webkit-text-fill-color: #9ca3af !important;
   opacity: 1; /* 盖过 Firefox 默认的降透明度 */
 }
 
-/* 所有 role="alert" 提示（表单校验错误等）统一红色字体 */
+/* 下拉框占位符是 span（不走 ::placeholder），单独同步为同一浅灰 */
+html[data-theme="light"] .el-select__placeholder {
+  color: #9ca3af !important;
+  -webkit-text-fill-color: #9ca3af !important;
+}
+
+/* 所有 role="alert" 提示（表单校验错误等）统一红色字体。
+   必须同时写 -webkit-text-fill-color：index.css 的浅色全局黑字规则会把
+   fill-color 设在父元素上并被本元素继承，仅改 color 会被它压住 */
 [role="alert"] {
   color: var(--color-danger) !important;
+  -webkit-text-fill-color: var(--color-danger) !important;
 }
 
 /* 操作栏「!」提示的 tooltip（popper 挂 body，需全局样式） */
@@ -347,4 +359,35 @@ html[data-theme="light"] ::placeholder {
   border-radius: 4px;
   padding: 1px 5px;
   font-size: 12px;
+}
+
+/* 标签页溢出下拉「>>」（popper 挂 body，需全局样式） */
+.tab-overflow-popper { max-width: 340px; }
+.tab-overflow-popper .el-dropdown-menu {
+  max-height: 60vh; overflow-y: auto;
+  padding: 4px;
+}
+.tab-overflow-popper .el-dropdown-menu__item { border-radius: 6px; }
+.tab-overflow-popper .el-dropdown-menu__item.active .tab-overflow-item .t-title {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.tab-overflow-item {
+  display: flex; align-items: center; gap: 8px;
+  min-width: 180px; max-width: 300px;
+}
+.tab-overflow-item .t-title {
+  flex: 1;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 13px; color: var(--color-text-2);
+}
+.tab-overflow-item .t-close {
+  width: 16px; height: 16px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; color: var(--color-text-3);
+  flex-shrink: 0;
+}
+.tab-overflow-item .t-close:hover {
+  background: rgba(244, 63, 94, 0.2);
+  color: var(--color-danger);
 }

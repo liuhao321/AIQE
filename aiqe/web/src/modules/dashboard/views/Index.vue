@@ -594,16 +594,19 @@ onBeforeUnmount(() => {
 
 .welcome-banner {
   position: relative;
+  display: flex; align-items: center; /* 垂直居中：上下等距，高度随内容撑开 */
   background: linear-gradient(135deg, rgba(0, 212, 255, 0.12), rgba(168, 85, 247, 0.08));
   border: 1px solid var(--color-border-glow);
   border-radius: var(--radius);
-  padding: 20px 24px;
+  padding: 26px 28px;
   margin-bottom: 16px;
   overflow: hidden;
 }
 .welcome-banner .greet-line {
-  margin-top: 6px;
+  display: block; /* 覆盖 .welcome-banner p 的 flex 布局，避免换行文字被裁切 */
+  margin: 0;
   font-size: 13px;
+  line-height: 1.8;
   color: var(--color-text-2);
 }
 .welcome-banner .greet-line strong {

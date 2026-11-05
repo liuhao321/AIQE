@@ -66,6 +66,16 @@ CREATE TABLE IF NOT EXISTS models (
   KEY idx_models_default (is_default)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- 提示词表：提示词中心（平台常用的系统提示词）
+CREATE TABLE IF NOT EXISTS prompts (
+  id          VARCHAR(32)   PRIMARY KEY,
+  name        VARCHAR(100)  NOT NULL,
+  content     LONGTEXT      NOT NULL,
+  created_at  BIGINT        NOT NULL,
+  updated_at  BIGINT        NOT NULL,
+  UNIQUE KEY uk_prompts_name (name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- 智能体配置表：智能体中心
 -- 配置本身存 DB；每个智能体在项目工作空间下还有一个独立目录
 --   <project.workspace_path>/.aiqe/agents/agent_<时间戳>/

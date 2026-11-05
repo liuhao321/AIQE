@@ -110,10 +110,18 @@
       <!-- ============ 代码体 ============ -->
       <el-tab-pane label="代码体" name="code">
         <div class="code-toolbar">
-          <el-button-group>
-            <el-button size="small" :type="codeMode === 'edit' ? 'primary' : ''" @click="codeMode = 'edit'" plain>编辑</el-button>
-            <el-button size="small" :type="codeMode === 'preview' ? 'primary' : ''" @click="codeMode = 'preview'" plain>预览</el-button>
-          </el-button-group>
+          <div class="segmented">
+            <button
+              type="button"
+              :class="{ active: codeMode === 'edit' }"
+              @click="codeMode = 'edit'"
+            >编辑</button>
+            <button
+              type="button"
+              :class="{ active: codeMode === 'preview' }"
+              @click="codeMode = 'preview'"
+            >预览</button>
+          </div>
           <el-button size="small" :icon="MagicStick" @click="fillExampleCode" plain>示例代码</el-button>
           <span class="hint">点击填入示例函数（可在此基础上修改）</span>
           <div class="grow" />
@@ -122,9 +130,8 @@
             <el-option label="JavaScript" value="javascript" />
           </el-select>
         </div>
-        <!-- 编辑模式：透明 textarea 叠在高亮 pre 上，实现实时语法高亮 -->
+        <!-- 编辑模式：所见即所得的普通文本域，输入什么直接显示什么 -->
         <div v-if="codeMode === 'edit'" class="code-area">
-          <pre ref="highlightEl" class="code-pre code-highlight" aria-hidden="true"><code class="hljs" :class="langClass" v-html="highlightedHtml"></code></pre>
           <textarea
             ref="editorEl"
             v-model="form.codeBody"
@@ -133,7 +140,6 @@
             spellcheck="false"
             autocomplete="off"
             placeholder="# 在此写入 execute 函数体&#10;return {}"
-            @scroll="syncScroll"
           />
         </div>
         <!-- 预览模式：与编辑层共用同一份高亮 HTML，保证样式一致 -->
@@ -375,7 +381,6 @@ const runUnitTestOnSave = ref(true)
 const codeMode = ref('edit')  // 'edit' | 'preview'
 const baseFormRef = ref()
 const editorEl = ref()
-const highlightEl = ref()
 
 const form = reactive({
   code: '',
@@ -410,15 +415,6 @@ const highlightedHtml = computed(() => {
     return (form.codeBody || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
   }
 })
-
-/** textarea 滚动时同步高亮层 */
-function syncScroll(e) {
-  const ta = e.target
-  if (highlightEl.value) {
-    highlightEl.value.scrollTop = ta.scrollTop
-    highlightEl.value.scrollLeft = ta.scrollLeft
-  }
-}
 
 const testParams = reactive({})
 const testEnvKey = ref('')  // 用户选中的测试环境
@@ -814,6 +810,35 @@ async function onSave() {
 }
 .code-toolbar .grow { flex: 1; }
 
+/* 编辑 / 预览 切换：与 MCP 新增弹窗「录入方式」同款分段控件 */
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--color-border);
+}
+.segmented button {
+  padding: 5px 16px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  color: var(--color-text-3);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.segmented button:hover { color: var(--color-text); }
+.segmented button.active {
+  background: var(--bg-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-sm);
+}
+html[data-theme="light"] .segmented { background: #f1f5f9; border-color: rgba(15, 30, 60, 0.08); }
+html[data-theme="light"] .segmented button.active { background: #ffffff; }
+
 /* ===== 代码面板（主题化：暗色 = atom-one-dark 配色，浅色 = GitHub light 配色） ===== */
 .code-area {
   --code-bg: #282c34;
@@ -831,7 +856,7 @@ html[data-theme="light"] .code-area {
   --code-bg: #f6f8fa;
   --code-text: #1f2328;
   --code-caret: #1f2328;
-  --code-placeholder: #8b949e;
+  --code-placeholder: #9ca3af;
   border-color: #d0d7de;
 }
 
@@ -863,7 +888,7 @@ html[data-theme="light"] .code-area {
   font-size: 13px;
 }
 
-/* 编辑模式：textarea 透明文字叠在高亮层上 */
+/* 编辑模式：所见即所得普通文本域（不做双层叠放，避免选中/输入重影） */
 .code-area .code-textarea {
   position: absolute;
   inset: 0;
@@ -875,8 +900,8 @@ html[data-theme="light"] .code-area {
   outline: none;
   resize: none;
   background: transparent;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+  color: var(--code-text);
+  -webkit-text-fill-color: var(--code-text);
   caret-color: var(--code-caret);
   font-family: var(--font-mono);
   font-size: 13px;
@@ -886,11 +911,6 @@ html[data-theme="light"] .code-area {
   overflow: auto;
   tab-size: 4;
   box-sizing: border-box;
-}
-/* 浅色主题全局会把文字强制染黑，这里必须更高优先级压回去 */
-html[data-theme="light"] .code-area .code-textarea {
-  color: transparent !important;
-  -webkit-text-fill-color: transparent !important;
 }
 .code-area .code-textarea::placeholder {
   color: var(--code-placeholder);

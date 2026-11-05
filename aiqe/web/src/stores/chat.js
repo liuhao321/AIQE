@@ -7,6 +7,7 @@
 //   4) 模型选择：models（模型中心的可用模型）/ modelId（当前选中的模型配置 id）
 //   5) 智能体选择：agents（当前项目下的智能体）/ agentId（当前选中的智能体 id）
 //   6) 路径：workspace（工作目录 = 项目工作空间）/ recordDir（对话归档目录）
+//   7) 知识库选择：knowledgePaths（选中的知识库文件夹，按项目分别记）
 //
 // 「会话记录」（智能体 / 会话类型 / 工作空间目录 / 状态）由 `stores/agentSession.js`
 // 管理，本 store 只负责把 `sessionId`（= 会话记录的 acpSessionId）与对话内容对上。
@@ -25,6 +26,7 @@ import { useCurrentProjectStore } from './currentProject.js'
 const PANEL_KEY = 'aiqe:chat-panel-open'
 const MODEL_KEY = 'aiqe:chat-model-id'
 const AGENT_KEY = 'aiqe:chat-agent-id'
+const KB_PATHS_PREFIX = 'aiqe:chat-kb-paths:'
 const HISTORY_PREFIX = 'aiqe:chat-history:'
 
 // 上游模型不逐字返回时，用这个速度做「逐字显示」的效果（字符/秒）
@@ -54,6 +56,10 @@ export const useChatStore = defineStore('chat', () => {
   const agents = ref([])              // 当前项目下的智能体
   const agentId = ref('')             // 当前选中的智能体 id（'' = 默认对话）
   const loadingAgents = ref(false)
+
+  // ---- 知识库选择 ----
+  // 选中的知识库文件夹（相对「AI-知识库」根的路径；'' = 整个知识库）
+  const knowledgePaths = ref([])
 
   let seq = 0
   let revealTimer = null
@@ -241,6 +247,47 @@ export const useChatStore = defineStore('chat', () => {
     return agents.value.find((a) => a.id === agentId.value) || null
   }
 
+  /* ---------------- 知识库选择 ---------------- */
+
+  /**
+   * 选中的知识库文件夹**按项目分别记**
+   *
+   * 知识库是项目级的（A 项目里的文件夹路径在 B 项目里不存在），
+   * 所以切项目时不能把上一个项目的选择带过去。
+   */
+  function kbKey(projectId) {
+    return projectId ? `${KB_PATHS_PREFIX}${projectId}` : ''
+  }
+
+  /** 读回某个项目记住的知识库选择 */
+  function loadKnowledgePaths(projectId = projectStore.currentProjectId || '') {
+    const key = kbKey(projectId)
+    if (!key) {
+      knowledgePaths.value = []
+      return []
+    }
+    try {
+      const raw = localStorage.getItem(key)
+      const list = raw ? JSON.parse(raw) : []
+      knowledgePaths.value = Array.isArray(list) ? list : []
+    } catch {
+      knowledgePaths.value = []
+    }
+    return knowledgePaths.value
+  }
+
+  /** 设置当前项目的知识库选择（并记住） */
+  function setKnowledgePaths(paths) {
+    const list = Array.isArray(paths) ? paths.filter(p => typeof p === 'string') : []
+    knowledgePaths.value = list
+    const key = kbKey(projectStore.currentProjectId || '')
+    if (!key) return
+    try {
+      if (list.length) localStorage.setItem(key, JSON.stringify(list))
+      else localStorage.removeItem(key)
+    } catch (e) { /* ignore */ }
+  }
+
   /** 把当前会话写回 localStorage（刷新后能接上） */
   function persist() {
     try {
@@ -335,6 +382,7 @@ export const useChatStore = defineStore('chat', () => {
       projectId: projectStore.currentProjectId || '',
       modelId: modelId.value || '',
       agentId: agentId.value || '',
+      knowledgePaths: knowledgePaths.value,
       signal: controller.signal,
       onStart: (ev) => {
         modelName.value = ev?.model || ''
@@ -444,6 +492,7 @@ export const useChatStore = defineStore('chat', () => {
     agents,
     agentId,
     loadingAgents,
+    knowledgePaths,
     togglePanel,
     restore,
     persist,
@@ -459,5 +508,7 @@ export const useChatStore = defineStore('chat', () => {
     loadAgents,
     setAgent,
     currentAgent,
+    loadKnowledgePaths,
+    setKnowledgePaths,
   }
 })

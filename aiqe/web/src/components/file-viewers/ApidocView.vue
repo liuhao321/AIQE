@@ -1,5 +1,5 @@
 <template>
-  <div class="apidoc-view" :class="{ 'is-light': isLight }">
+  <div class="apidoc-view" :class="{ 'is-light': isLight, 'is-edit': editMode }">
     <!-- 顶部工具栏 -->
     <div class="ad-toolbar">
       <span class="toolbar-info">
@@ -671,6 +671,80 @@ defineExpose({ save: onSave, isDirty: computed(() => false) })
 /* el-table 自适应 */
 :deep(.el-table) { font-size: 12.5px; }
 :deep(.el-table .cell) { word-break: break-word; }
+
+/* ============================================================
+ * 编辑模式表格样式（参考设计稿）：
+ * 圆角外框容器 + 仅横向行分隔线 + 浅灰表头
+ * ============================================================ */
+.is-edit :deep(.el-table) {
+  border: 1px solid var(--color-border) !important;
+  border-radius: 6px;
+  overflow: hidden;
+  --el-table-border-color: var(--color-border);
+}
+/* 去掉 Element Plus 自带的伪元素边线（右侧/底部竖线） */
+.is-edit :deep(.el-table::before),
+.is-edit :deep(.el-table::after),
+.is-edit :deep(.el-table .el-table__inner-wrapper::before),
+.is-edit :deep(.el-table .el-table__inner-wrapper::after) { display: none; }
+/* 只留横向行分隔线，去掉单元格竖线 */
+.is-edit :deep(.el-table .el-table__cell) { border-right: none; }
+/* 表头：浅灰底 + 次级文字色 + 常规字重（全局 element-overrides 用了 !important，这里同权重+更高优先级覆盖） */
+.is-edit :deep(.el-table th.el-table__cell) {
+  background: rgba(148, 163, 184, 0.08) !important;
+  color: var(--color-text-3) !important;
+  font-weight: 500 !important;
+}
+.apidoc-view.is-light.is-edit :deep(.el-table th.el-table__cell) { background: #fafafa !important; }
+/* 行背景透明 + 悬停浅灰 */
+.is-edit :deep(.el-table tr),
+.is-edit :deep(.el-table td.el-table__cell) { background: transparent; }
+.is-edit :deep(.el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell) {
+  background: rgba(148, 163, 184, 0.07) !important;
+}
+.apidoc-view.is-light.is-edit :deep(.el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell) {
+  background: #fafafa !important;
+}
+
+/* 内联输入框：默认无边框透明（Notion 风格），悬停显浅边框，聚焦显主色边框 */
+.is-edit :deep(.el-table .el-input__wrapper),
+.is-edit :deep(.el-table .el-select__wrapper) {
+  background: transparent;
+  box-shadow: none !important;
+  transition: box-shadow 0.2s, background-color 0.2s;
+}
+.is-edit :deep(.el-table .el-input__wrapper:hover),
+.is-edit :deep(.el-table .el-select__wrapper:hover) {
+  box-shadow: 0 0 0 1px var(--color-border) inset !important;
+  background: var(--bg-surface);
+}
+.is-edit :deep(.el-table .el-input__wrapper.is-focus),
+.is-edit :deep(.el-table .el-select__wrapper.is-focused) {
+  box-shadow: 0 0 0 1px var(--color-primary) inset !important;
+  background: var(--bg-surface);
+}
+
+/* 删除按钮：平时灰色，悬停变红（参考设计稿 .btn-delete） */
+.is-edit :deep(.el-table .el-button.is-link.el-button--danger) {
+  color: var(--color-text-3);
+}
+.is-edit :deep(.el-table .el-button.is-link.el-button--danger:hover) {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.08);
+  border-radius: 4px;
+}
+
+/* 添加行按钮：纯文字 + 加号，无背景色、无光晕阴影 */
+.is-edit :deep(.el-button.is-link.el-button--primary) {
+  padding: 8px 12px;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.is-edit :deep(.el-button.is-link.el-button--primary:hover) {
+  background: transparent !important;
+  box-shadow: none !important;
+  opacity: 0.8;
+}
 
 /* el-dialog 全屏弹窗 */
 :deep(.postman-dialog) { max-width: 92vw; }

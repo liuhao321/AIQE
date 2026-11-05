@@ -39,10 +39,12 @@
           <span v-else class="muted">（空）</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="160" fixed="right">
+      <el-table-column label="操作" width="170" fixed="right">
         <template #default="{ row }">
-          <el-button size="small" type="primary" plain :icon="Edit" @click="openEdit(row)">编辑</el-button>
-          <el-button size="small" link type="danger" :icon="Delete" @click="onDelete(row)">删除</el-button>
+          <div class="row-actions">
+            <el-button size="small" :icon="Edit" @click="openEdit(row)">编辑</el-button>
+            <el-button size="small" type="danger" :icon="Delete" @click="onDelete(row)">删除</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -283,4 +285,12 @@ async function onBulkSubmit() {
 .form-hint { font-size: 12px; color: var(--color-text-3); margin-top: 2px; }
 .bulk-hint { font-size: 13px; color: var(--color-text-2); margin-bottom: 8px; line-height: 1.6; }
 .bulk-hint code { background: var(--bg-elev-2); padding: 1px 6px; border-radius: 3px; color: var(--color-primary); font-size: 12px; }
+
+/* 操作列：与动态函数管理页表格操作列一致（左对齐小号按钮组） */
+.row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
 </style>

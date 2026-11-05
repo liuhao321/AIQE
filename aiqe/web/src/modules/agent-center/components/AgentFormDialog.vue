@@ -37,7 +37,7 @@
             />
             <div class="form-tip">
               <template v-if="isEdit">改名只改配置里的名称，工作空间目录不变</template>
-              <template v-else>提交后会在 <code class="mono">.aiqe/agents/</code> 下自动创建工作空间目录</template>
+              <!-- <template v-else>提交后会在 <code class="mono">.aiqe/agents/</code> 下自动创建工作空间目录</template> -->
             </div>
           </el-form-item>
 
@@ -48,7 +48,7 @@
               :rows="3"
               placeholder="给这个智能体的系统提示词（选填）"
             />
-            <div class="form-tip">写入配置的 <code class="mono">system_prompt</code> 字段（可多行）</div>
+            <!-- <div class="form-tip">写入配置的 <code class="mono">system_prompt</code> 字段（可多行）</div> -->
           </el-form-item>
         </section>
 

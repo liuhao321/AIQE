@@ -16,9 +16,6 @@
     >
       MCP · {{ m }}
     </el-tag>
-    <span v-if="!mcps.length" class="cap-empty">
-      该智能体没有绑定 MCP
-    </span>
   </div>
 </template>
 

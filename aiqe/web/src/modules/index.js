@@ -8,6 +8,7 @@ import dashboardModule from './dashboard/routes.js'
 import systemModule from './system/routes.js'
 import personalModule from './personal/routes.js'
 import projectModule from './project/routes.js'
+import knowledgeModule from './knowledge/routes.js'
 import environmentModule from './environment/routes.js'
 import functionModule from './function/routes.js'
 import automationFlowLinearModule from './automation-flow-linear/routes.js'
@@ -16,6 +17,7 @@ import automationReportModule from './automation-report/routes.js'
 import manualTestcaseSyncModule from './manual-testcase-sync/routes.js'
 import chatModule from './chat/routes.js'
 import modelCenterModule from './model-center/routes.js'
+import promptCenterModule from './prompt-center/routes.js'
 import skillCenterModule from './skill-center/routes.js'
 import mcpCenterModule from './mcp-center/routes.js'
 import agentCenterModule from './agent-center/routes.js'
@@ -25,6 +27,7 @@ import agentSessionModule from './agent-session/routes.js'
 const modules = [
   dashboardModule,
   projectModule,
+  knowledgeModule,
   environmentModule,
   functionModule,
   automationFlowLinearModule,
@@ -33,6 +36,7 @@ const modules = [
   manualTestcaseSyncModule,   // 无菜单入口：仅在 ApitestView/UitestView 里使用 SyncToAutomationButton
   chatModule,
   modelCenterModule,   // 无菜单入口：仅在顶栏 header 里跳转
+  promptCenterModule,   // 无菜单入口：仅在顶栏 header 里跳转
   skillCenterModule,   // 无菜单入口：仅在顶栏 header 里跳转
   mcpCenterModule,   // 无菜单入口：仅在顶栏 header 里跳转
   agentCenterModule,   // 无菜单入口：仅在顶栏 header 里跳转
@@ -48,7 +52,7 @@ export function collectAllRoutes() {
 }
 
 /** 隐藏菜单入口的模块（仅不在侧栏显示，路由保留可直连访问） */
-const HIDDEN_MENU_MODULES = ['chat', 'model-center', 'skill-center', 'mcp-center', 'agent-center']
+const HIDDEN_MENU_MODULES = ['chat', 'knowledge', 'model-center', 'prompt-center', 'skill-center', 'mcp-center', 'agent-center']
 
 /** "AI 自动化" 父级菜单收纳的模块（按注册顺序收进其子级） */
 const AI_GROUP_MODULE_NAMES = ['environment', 'function', 'automation-flow-linear', 'automation-plan', 'automation-report']
@@ -80,4 +84,4 @@ export function collectAllMenus() {
   return menus
 }
 
-export { dashboardModule, systemModule, personalModule, projectModule, environmentModule, functionModule, automationFlowLinearModule, automationPlanModule, automationReportModule, manualTestcaseSyncModule, chatModule, modelCenterModule, skillCenterModule, mcpCenterModule, agentCenterModule, agentSessionModule }
+export { dashboardModule, systemModule, personalModule, projectModule, knowledgeModule, environmentModule, functionModule, automationFlowLinearModule, automationPlanModule, automationReportModule, manualTestcaseSyncModule, chatModule, modelCenterModule, promptCenterModule, skillCenterModule, mcpCenterModule, agentCenterModule, agentSessionModule }

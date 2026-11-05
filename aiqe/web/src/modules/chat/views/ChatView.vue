@@ -6,7 +6,7 @@
 -->
 <template>
   <div class="chat-page">
-    <ChatBody :rows="4" />
+    <ChatBody :rows="3" />
   </div>
 </template>
 

@@ -109,7 +109,7 @@ const saving = ref(false)
 const formRef = ref(null)
 const defaultRoot = ref('~/.huace_data/workspace')
 const workspaceHint = computed(() => `${defaultRoot.value}/<项目名称>`)
-const workspacePlaceholder = computed(() => `不填则使用默认目录 ${defaultRoot.value}/<项目名称>`)
+const workspacePlaceholder = computed(() => `默认目录 ${defaultRoot.value}/<项目名称>`)
 const form = reactive({ name: '', workspace_path: '', description: '' })
 const rules = {
   name: [

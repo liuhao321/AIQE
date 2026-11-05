@@ -9,7 +9,7 @@
           <el-tooltip placement="bottom" effect="dark" popper-class="action-hint-popper">
             <template #content>
               <span v-if="projectId">
-                当前项目 {{ projectStore.currentProject?.name }}，每个智能体一条数据库记录，
+                当前项目 {{ projectStore.currentProject?.name }}，
                 文件落盘到 <code>{{ agentsDirLabel }}</code>
               </span>
               <span v-else>请先到「项目列表」选择一个当前项目</span>

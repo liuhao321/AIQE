@@ -19,6 +19,14 @@
             <el-icon><Cpu /></el-icon>
             <span>模型中心</span>
           </div>
+          <div class="nav-pill-item" :class="{ active: route.path === '/prompt-center' }" @click="goPromptCenter">
+            <el-icon><Document /></el-icon>
+            <span>提示词中心</span>
+          </div>
+          <div class="nav-pill-item" :class="{ active: route.path === '/knowledge' }" @click="goKnowledge">
+            <el-icon><Reading /></el-icon>
+            <span>知识库</span>
+          </div>
           <div class="nav-pill-item" :class="{ active: route.path === '/skill' }" @click="goSkillCenter">
             <el-icon><Collection /></el-icon>
             <span>Skill 中心</span>
@@ -144,19 +152,43 @@
       <!-- 右侧 Tab + 路由出口 -->
       <section class="app-content">
         <div class="app-tabs">
-          <div
-            v-for="tab in tabsStore.tabs"
-            :key="tab.id"
-            class="app-tab"
-            :class="{ active: tab.id === tabsStore.activeId, home: !tab.closable }"
-            @click="onTabClick(tab)"
-            :title="tab.title"
-          >
-            <span class="title">{{ tab.title }}</span>
-            <el-icon v-if="tab.id === tabsStore.activeId" class="refresh" @click.stop="refreshTab(tab)"><Refresh /></el-icon>
-            <span v-if="tab.closable !== false" class="close" @click.stop="tabsStore.close(tab.id)">×</span>
+          <div v-if="canScrollLeft" class="app-tab-scroll" title="向左滚动" @click="scrollTabsLeft">
+            <el-icon><DArrowLeft /></el-icon>
+          </div>
+          <div class="app-tabs-strip" ref="tabsStripEl" @scroll="updateStripState">
+            <div
+              v-for="tab in tabsStore.tabs"
+              :key="tab.id"
+              class="app-tab"
+              :class="{ active: tab.id === tabsStore.activeId, home: !tab.closable }"
+              @click="onTabClick(tab)"
+              :title="tab.title"
+            >
+              <span class="title">{{ tab.title }}</span>
+              <span v-if="tab.closable !== false" class="close" @click.stop="tabsStore.close(tab.id)">×</span>
+            </div>
           </div>
           <div class="app-tab-actions">
+            <el-dropdown v-if="hasOverflow" trigger="click" popper-class="tab-overflow-popper" @command="onOverflowCmd">
+              <span class="action-btn" title="更多标签页">
+                <el-icon><DArrowRight /></el-icon>
+              </span>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item
+                    v-for="t in tabsStore.tabs"
+                    :key="t.id"
+                    :command="t.id"
+                    :class="{ active: t.id === tabsStore.activeId }"
+                  >
+                    <div class="tab-overflow-item">
+                      <span class="t-title">{{ t.title }}</span>
+                      <span v-if="t.closable !== false" class="t-close" @click.stop="tabsStore.close(t.id)">×</span>
+                    </div>
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
             <span class="action-btn" @click="refreshActive" title="刷新当前">
               <el-icon><Refresh /></el-icon>
             </span>
@@ -196,12 +228,12 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Menu, FullScreen, Bell, CaretBottom, User, SwitchButton,
-  Refresh, MoreFilled, Sunny, Moon, Folder, FolderOpened, Select, Plus, ChatDotRound, Cpu, Collection, Connection, Avatar
+  Refresh, MoreFilled, Sunny, Moon, Folder, FolderOpened, Select, Plus, ChatDotRound, Cpu, Document, Collection, Connection, Avatar, Reading, DArrowRight, DArrowLeft
 } from '@element-plus/icons-vue'
 import { useAuthStore } from '../stores/auth.js'
 import { useTabsStore } from '../stores/tabs.js'
@@ -304,6 +336,16 @@ function goModelCenter() {
   routerInstance.push('/model').catch(() => {})
 }
 
+// ===== 提示词中心（顶栏入口）=====
+function goPromptCenter() {
+  routerInstance.push('/prompt-center').catch(() => {})
+}
+
+// ===== 知识库（顶栏入口）=====
+function goKnowledge() {
+  routerInstance.push('/knowledge').catch(() => {})
+}
+
 // ===== Skill 中心（顶栏入口）=====
 function goSkillCenter() {
   routerInstance.push('/skill').catch(() => {})
@@ -320,12 +362,23 @@ function goAgentCenter() {
 }
 
 onMounted(() => {
+  // 0) 标签条溢出检测（>> 更多标签按钮），并监听容器宽度变化（侧栏折叠/对话面板开合）
+  updateStripState()
+  if (tabsStripEl.value) {
+    stripResizeObserver = new ResizeObserver(updateStripState)
+    stripResizeObserver.observe(tabsStripEl.value)
+  }
   // 1) 从 localStorage 恢复当前项目 id
   currentProjectStore.init()
   // 2) 拉项目列表（setProjects 会按 id 自动恢复 currentProject）
   loadProjects()
   // 3) 静默拉一次当前用户（不刷新跳登录）
   if (auth.token) auth.fetchMe().catch(() => {})
+})
+
+onBeforeUnmount(() => {
+  stripResizeObserver?.disconnect()
+  stripResizeObserver = null
 })
 
 function onUserCmd(cmd) {
@@ -353,12 +406,6 @@ function onTabClick(tab) {
   }
 }
 
-function refreshTab(tab) {
-  if (tab.id === tabsStore.activeId) {
-    routerInstance.replace({ path: '/__reload__', query: { to: tab.path } }).catch(() => {})
-  }
-}
-
 function refreshActive() {
   // 通过 key 强制重渲染：router.go(0) 简单粗暴但有效
   // Vue 提供的最佳方式：使用 provide/inject 让组件重置，这里用 key 切换
@@ -371,6 +418,46 @@ function onTabCmd(cmd) {
     tabsStore.closeAll()
     if (tabsStore.tabs[0]) routerInstance.push(tabsStore.tabs[0].path).catch(() => {})
   }
+}
+
+// ===== 标签页溢出：超宽时隐藏尾部标签，「>>」下拉查看；左侧「<<」滚动回看 =====
+const tabsStripEl = ref(null)
+const hasOverflow = ref(false)
+const canScrollLeft = ref(false)
+let stripResizeObserver = null
+
+function updateStripState() {
+  nextTick(() => {
+    const el = tabsStripEl.value
+    if (!el) return
+    hasOverflow.value = el.scrollWidth > el.clientWidth + 1
+    canScrollLeft.value = el.scrollLeft > 2
+  })
+}
+
+function scrollTabsLeft() {
+  tabsStripEl.value?.scrollBy({ left: -240, behavior: 'smooth' })
+}
+
+// 标签数量/标题变化时重新测量
+watch(
+  () => tabsStore.tabs.map(t => `${t.id}:${t.title}`).join('|'),
+  updateStripState
+)
+
+// 切换激活 tab 时自动滚动到可见区域
+watch(() => tabsStore.activeId, () => {
+  nextTick(() => {
+    tabsStripEl.value?.querySelector('.app-tab.active')
+      ?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' })
+  })
+})
+
+function onOverflowCmd(id) {
+  const tab = tabsStore.tabs.find(t => t.id === id)
+  if (!tab || tab.id === tabsStore.activeId) return
+  tabsStore.active(tab.id)
+  routerInstance.push({ path: tab.path, query: tab.query || {} }).catch(() => {})
 }
 </script>
 
@@ -528,78 +615,114 @@ function onTabCmd(cmd) {
   opacity: 0.5;
 }
 .app-sidebar.collapsed { width: 64px; }
-.app-menu { flex: 1; overflow-y: auto; border-right: none !important; padding: 8px 0; }
+.app-menu {
+  flex: 1; overflow-y: auto; border-right: none !important;
+  padding: 10px 0;
+  --el-menu-item-height: 40px;
+  --el-menu-sub-item-height: 32px;
+}
 .app-menu::-webkit-scrollbar { width: 4px; }
 .app-menu::-webkit-scrollbar-thumb { background: rgba(0, 212, 255, 0.2); border-radius: 2px; }
 
-/* 菜单激活态的左侧高亮条 */
-.app-menu :deep(.el-menu-item.is-active),
-.app-menu :deep(.el-sub-menu__title:hover) {
-  background: rgba(0, 212, 255, 0.08) !important;
-}
-.app-menu :deep(.el-menu-item.is-active) {
-  color: var(--color-primary) !important;
-  box-shadow: inset 3px 0 0 var(--color-primary);
+/* ===== 参考稿「优化版（层次感）」 =====
+   一级：500 字重 + hover 浅底；选中淡色底 + 品牌色 + 左侧圆角竖条
+   二级：缩进 + 小字号 + 次级灰；选中仅品牌色文字（无底框、无竖条）
+   顶层分组之间：细分隔线 */
+.app-menu :deep(.el-menu-item),
+.app-menu :deep(.el-sub-menu__title) {
+  margin: 2px 8px;
+  border-radius: 8px;
 }
 
-/* 一级菜单文字：白字 + 加粗（更显眼） */
-.app-menu :deep(.el-sub-menu > .el-sub-menu__title) {
-  color: #ffffff !important;
-  font-weight: 600;
+/* 一级：独立菜单项 */
+.app-menu > :deep(.el-menu-item) {
+  color: var(--color-text) !important;
+  font-size: 14px;
+  font-weight: 500;
 }
-.app-menu :deep(.el-sub-menu > .el-sub-menu__title:hover) {
-  color: #ffffff !important;
-  background: rgba(0, 212, 255, 0.06) !important;
+.app-menu > :deep(.el-menu-item:hover) {
+  color: var(--color-text) !important;
+  background: var(--bg-hover) !important;
 }
-.app-menu :deep(.el-sub-menu > .el-sub-menu__title > span) {
+.app-menu > :deep(.el-menu-item.is-active) {
+  color: var(--color-primary) !important;
+  background: rgba(0, 212, 255, 0.10) !important;
+}
+/* 选中项左侧 60% 高圆角竖条 */
+.app-menu > :deep(.el-menu-item.is-active)::after {
+  content: '';
+  position: absolute;
+  left: 0; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 60%;
+  border-radius: 0 4px 4px 0;
+  background: var(--color-primary);
+  box-shadow: 0 0 8px var(--glow-primary);
+}
+
+/* 一级：分组折叠标题 */
+.app-menu > :deep(.el-sub-menu > .el-sub-menu__title) {
+  color: var(--color-text) !important;
+  font-size: 14px;
+  font-weight: 500;
+}
+.app-menu > :deep(.el-sub-menu > .el-sub-menu__title:hover) {
+  background: var(--bg-hover) !important;
+}
+.app-menu > :deep(.el-sub-menu > .el-sub-menu__title > span) {
   color: inherit !important;
-  font-weight: 600;
+  font-weight: 500;
 }
-.app-menu :deep(.el-sub-menu > .el-sub-menu__title .el-icon) {
-  color: #cbd5e1;
-}
-.app-menu :deep(.el-sub-menu > .el-sub-menu__title:hover .el-icon),
-.app-menu :deep(.el-sub-menu.is-active > .el-sub-menu__title .el-icon) {
+.app-menu > :deep(.el-sub-menu.is-active > .el-sub-menu__title .el-icon:first-child) {
   color: var(--color-primary);
 }
-.app-menu :deep(.el-menu > .el-menu-item) {
-  color: #ffffff !important;
-  font-weight: 600;
-}
-.app-menu :deep(.el-menu > .el-menu-item:hover) {
-  color: #ffffff !important;
-  background: rgba(0, 212, 255, 0.06) !important;
-}
 
-/* 二级菜单：次级灰 */
-.app-menu :deep(.el-menu .el-menu-item) {
+/* 二级菜单：缩进 + 小字号 + 次级灰 */
+.app-menu :deep(.el-sub-menu .el-menu-item) {
   color: var(--color-text-3) !important;
+  font-size: 13px;
   font-weight: 400;
 }
-.app-menu :deep(.el-menu .el-menu-item:hover) {
-  color: #ffffff !important;
-  background: rgba(0, 212, 255, 0.05) !important;
+.app-menu :deep(.el-sub-menu .el-menu-item .el-icon) {
+  font-size: 14px;
+}
+.app-menu :deep(.el-sub-menu .el-menu-item:hover) {
+  color: var(--color-text) !important;
+  background: var(--bg-hover) !important;
+}
+.app-menu :deep(.el-sub-menu .el-menu-item.is-active) {
+  color: var(--color-primary) !important;
+  background: transparent !important;
+  font-weight: 500;
 }
 
-/* 折叠时：悬停选中项 → 暗色（不抢眼） */
-.app-sidebar.collapsed .app-menu :deep(.el-menu-item.is-active) {
-  color: #ffffff !important;
-  background: rgba(0, 212, 255, 0.18) !important;
+/* 顶层分组分隔线（折叠时隐藏） */
+.app-menu > :deep(.el-sub-menu),
+.app-menu > :deep(.el-sub-menu + li) {
+  position: relative;
+  margin-top: 6px;
 }
-.app-sidebar.collapsed .app-menu :deep(.el-menu-item.is-active:hover) {
-  color: #ffffff !important;
-  background: rgba(0, 212, 255, 0.10) !important;
-  box-shadow: none !important;
+.app-menu > :deep(.el-sub-menu)::before,
+.app-menu > :deep(.el-sub-menu + li)::before {
+  content: '';
+  position: absolute;
+  top: -4px; left: 14px; right: 14px;
+  height: 1px;
+  background: var(--color-border);
+  opacity: 0.7;
+}
+.app-sidebar.collapsed .app-menu > :deep(.el-sub-menu)::before,
+.app-sidebar.collapsed .app-menu > :deep(.el-sub-menu + li)::before {
+  display: none;
+}
+
+/* 折叠时：保持选中可辨识 */
+.app-sidebar.collapsed .app-menu :deep(.el-menu-item.is-active) {
+  color: var(--color-primary) !important;
+  background: rgba(0, 212, 255, 0.16) !important;
 }
 .app-sidebar.collapsed .app-menu :deep(.el-sub-menu.is-active > .el-sub-menu__title) {
-  color: #ffffff !important;
-  background: rgba(0, 212, 255, 0.18) !important;
-}
-.app-sidebar.collapsed .app-menu :deep(.el-sub-menu.is-active > .el-sub-menu__title:hover) {
-  background: rgba(0, 212, 255, 0.10) !important;
-}
-.app-sidebar.collapsed .app-menu :deep(.el-sub-menu.is-active > .el-sub-menu__title .el-icon) {
-  color: #ffffff !important;
+  color: var(--color-primary) !important;
+  background: rgba(0, 212, 255, 0.16) !important;
 }
 
 .sidebar-footer {
@@ -627,10 +750,27 @@ function onTabCmd(cmd) {
   border-bottom: 1px solid var(--color-border);
   display: flex; align-items: center;
   padding: 0 8px;
-  overflow-x: auto;
+  overflow: hidden;
 }
-.app-tabs::-webkit-scrollbar { height: 3px; }
-.app-tabs::-webkit-scrollbar-thumb { background: var(--color-primary); border-radius: 2px; }
+/* 标签条：超宽部分隐藏，由「>>」更多标签下拉承载 */
+.app-tabs-strip {
+  display: flex; align-items: center;
+  flex: 1; min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.app-tabs-strip::-webkit-scrollbar { display: none; }
+/* 左侧「<<」滚动按钮：标签条向右滚过后出现 */
+.app-tab-scroll {
+  width: 22px; height: 26px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  margin-right: 4px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-3); cursor: pointer;
+  font-size: 12px;
+  transition: var(--transition);
+}
+.app-tab-scroll:hover { background: var(--bg-hover); color: var(--color-primary); }
 .app-tab {
   display: inline-flex; align-items: center; gap: 6px;
   height: 28px; padding: 0 12px;
@@ -657,11 +797,9 @@ function onTabCmd(cmd) {
   margin-left: 2px;
 }
 .app-tab .close:hover { background: rgba(244, 63, 94, 0.2); color: var(--color-danger); }
-.app-tab .refresh { display: none; font-size: 12px; }
-.app-tab.active .refresh { display: inline-flex; color: var(--color-text-3); }
-.app-tab.active .refresh:hover { color: var(--color-primary); }
+
 .app-tab.home .close { display: none; }
-.app-tab-actions { display: flex; align-items: center; gap: 2px; padding-left: 8px; border-left: 1px solid var(--color-border); margin-left: 4px; }
+.app-tab-actions { display: flex; align-items: center; gap: 2px; padding-left: 8px; border-left: 1px solid var(--color-border); margin-left: 4px; flex-shrink: 0; }
 .app-tab-actions .action-btn {
   width: 26px; height: 26px; border-radius: var(--radius-sm);
   display: flex; align-items: center; justify-content: center;

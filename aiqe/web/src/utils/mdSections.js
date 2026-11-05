@@ -411,7 +411,8 @@ function tableToMarkdown(tbl) {
  *  标题不再要求 'TC_<id> - <title>' 格式，直接用标题作 case.title
  * ============================================================ */
 export function parseApitest(content) {
-  const { tokens } = tokenize(content)
+  // tokenize 已剥离 frontmatter，单独留存供序列化时原样回写
+  const { tokens, frontmatter } = tokenize(content)
   const sections = splitSections(tokens)
   const cases = []
   let idx = 0
@@ -425,7 +426,13 @@ export function parseApitest(content) {
       else if (key === '请求信息') info.request = firstTable(sub)
       else if (key === '请求头') info.headers = firstTable(sub)
       else if (key === 'url参数') info.urlParams = firstTable(sub)
-      else if (key === '请求体参数') info.body = firstTable(sub)
+      else if (key === '请求体参数') {
+        info.body = firstTable(sub)
+        // 支持 ```json 代码块形式的原始 JSON 请求体（嵌套结构表格表达不了）
+        for (const b of sub.blocks || []) {
+          if (b.type === 'code' && (b.text || '').trim()) { info.bodyRaw = b.text; break }
+        }
+      }
       else if (key === '预期结果') {
         for (const b of sub.blocks) {
           if (b.type === 'list') { info.expected = listToStructuredList(b); break }
@@ -443,6 +450,8 @@ export function parseApitest(content) {
     })
     idx++
   }
+  // frontmatter（--- convert: apitest / batch / interface_key ---）挂在数组上，序列化时原样回写
+  if (frontmatter) cases.frontmatter = frontmatter
   return cases
 }
 
@@ -452,6 +461,9 @@ export function parseApitest(content) {
  * ============================================================ */
 export function serializeApitest(cases) {
   const lines = []
+  // frontmatter（--- ... ---）原样回写到文件头
+  const fm = (cases && cases.frontmatter) || ''
+  if (fm) lines.push(fm.replace(/\r?\n$/, ''))
   for (const c of cases || []) {
     lines.push(`## ${c.title}`)
     if (c.info) {
@@ -474,7 +486,14 @@ export function serializeApitest(cases) {
       lines.push('')
       lines.push(tableToMarkdown(c.urlParams))
     }
-    if (c.body) {
+    if (c.bodyRaw && c.bodyRaw.trim()) {
+      // 原始 JSON 请求体：写 ```json 代码块
+      lines.push('### 请求体参数')
+      lines.push('')
+      lines.push('```json')
+      lines.push(c.bodyRaw.replace(/\r?\n$/, ''))
+      lines.push('```')
+    } else if (c.body) {
       lines.push('### 请求体参数')
       lines.push('')
       lines.push(tableToMarkdown(c.body))
@@ -497,7 +516,8 @@ export function serializeApitest(cases) {
  *  小节：用例信息 / 测试步骤 / 预期结果
  * ============================================================ */
 export function parseUitest(content) {
-  const { tokens } = tokenize(content)
+  // tokenize 已剥离 frontmatter，单独留存供序列化时原样回写
+  const { tokens, frontmatter } = tokenize(content)
   const sections = splitSections(tokens)
   const cases = []
   let idx = 0
@@ -525,6 +545,8 @@ export function parseUitest(content) {
     const no = info.info?.rows?.find(r => /用例编号/.test(r[0] || ''))?.[1] || ''
     cases.push({ title, no, ...info })
   }
+  // frontmatter 挂在数组上，序列化时原样回写
+  if (frontmatter) cases.frontmatter = frontmatter
   return cases
 }
 
@@ -533,6 +555,9 @@ export function parseUitest(content) {
  * ============================================================ */
 export function serializeUitest(cases) {
   const lines = []
+  // frontmatter（--- ... ---）原样回写到文件头
+  const fm = (cases && cases.frontmatter) || ''
+  if (fm) lines.push(fm.replace(/\r?\n$/, ''))
   for (const c of cases || []) {
     // 用例编号同步进用例信息表（无则插入首行）
     if (c.no != null && c.no !== '' && c.info) {

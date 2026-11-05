@@ -31,3 +31,11 @@ class ChatReq(BaseModel):
         max_length=64,
         description="智能体 id（来自智能体中心）；为空则走默认对话",
     )
+    knowledge_paths: list[str] = Field(
+        default_factory=list,
+        max_length=20,
+        description=(
+            "选中的知识库文件夹（相对「AI-知识库」根的路径，"
+            "空串 = 整个知识库）；为空则不注入知识库"
+        ),
+    )

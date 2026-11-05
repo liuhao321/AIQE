@@ -128,7 +128,10 @@ html[data-theme="light"] {
 /* 排除 .method-badge / .method-popper：接口调试弹窗的 HTTP 方法徽章需要保持
    方法专属彩色文字（GET 绿 / POST 橙等），不参与全局强制黑字 */
 /* 排除 [role="alert"]：表单校验等警示文字需要保持红色（tech-theme.css 统一规则） */
-html[data-theme="light"] *:not(.el-tag):not(.el-tag *):not(.el-button):not(.el-button *):not(code):not(code *):not(pre):not(pre *):not(.method-badge):not(.method-popper):not(.method-popper *):not([role="alert"]):not([role="alert"] *) {
+/* 排除 .el-select__placeholder：下拉框占位符需要保持浅灰（tech-theme.css 统一规则） */
+/* 排除 .code-textarea：代码编辑器的透明输入层文字必须保持 transparent，
+   否则被强制染黑后会叠在高亮层上出现「双影」（浅色主题代码体显示错乱） */
+html[data-theme="light"] *:not(.el-tag):not(.el-tag *):not(.el-button):not(.el-button *):not(code):not(code *):not(pre):not(pre *):not(.method-badge):not(.method-popper):not(.method-popper *):not([role="alert"]):not([role="alert"] *):not(.el-select__placeholder):not(.code-textarea) {
   color: #000000 !important;
   -webkit-text-fill-color: #000000 !important;
 }

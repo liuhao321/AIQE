@@ -2,7 +2,6 @@
   <el-dialog
     :model-value="modelValue"
     @update:model-value="(v) => emit('update:modelValue', v)"
-    title="在线调试"
     width="1180"
     top="5vh"
     align-center
@@ -10,31 +9,12 @@
     class="postman-dialog"
     :close-on-click-modal="false"
   >
-    <div class="postman" :class="{ 'is-light': isLight }">
-      <!-- 顶栏：Method + URL + Send -->
-      <div class="postman-bar">
-        <el-select v-model="local.method" size="default" class="method-select" :disabled="sending" popper-class="method-popper">
-          <template #label>
-            <span class="method-badge" :class="`is-${local.method.toLowerCase()}`">{{ local.method }}</span>
-          </template>
-          <el-option v-for="m in METHODS" :key="m" :label="m" :value="m">
-            <span class="method-badge" :class="`is-${m.toLowerCase()}`">{{ m }}</span>
-          </el-option>
-        </el-select>
-        <el-input
-          v-model="local.url"
-          placeholder="输入完整 URL"
-          size="default"
-          class="url-input"
-          :disabled="sending"
-        />
-        <el-button
-          type="primary"
-          size="default"
-          :icon="Promotion"
-          :loading="sending"
-          @click="onSend"
-        >{{ sending ? '发送中…' : '发送' }}</el-button>
+    <template #header>
+      <div class="dlg-header">
+        <div class="dlg-title">
+          <el-icon :size="18" class="dlg-title-icon"><Link /></el-icon>
+          <span>在线调试</span>
+        </div>
         <el-button
           size="default"
           :icon="Upload"
@@ -42,6 +22,36 @@
           title="把当前调试配置（方法 / URL / 参数 / 请求头 / 请求体）写回接口文档"
           @click="onSyncDoc"
         >同步到文档</el-button>
+      </div>
+    </template>
+    <div class="postman" :class="{ 'is-light': isLight }">
+      <!-- 顶栏：Method + URL + Send -->
+      <div class="postman-bar">
+        <div class="url-input-group">
+          <el-select v-model="local.method" size="default" class="method-select" :disabled="sending" popper-class="method-popper">
+            <template #label>
+              <span class="method-badge" :class="`is-${local.method.toLowerCase()}`">{{ local.method }}</span>
+            </template>
+            <el-option v-for="m in METHODS" :key="m" :label="m" :value="m">
+              <span class="method-badge" :class="`is-${m.toLowerCase()}`">{{ m }}</span>
+            </el-option>
+          </el-select>
+          <el-input
+            v-model="local.url"
+            placeholder="输入完整 URL"
+            size="default"
+            class="url-input"
+            :disabled="sending"
+          />
+        </div>
+        <el-button
+          type="primary"
+          size="default"
+          class="send-btn"
+          :icon="Promotion"
+          :loading="sending"
+          @click="onSend"
+        >{{ sending ? '发送中…' : '发送' }}</el-button>
       </div>
 
       <!-- 主体：左 params/headers/body  + 右 response -->
@@ -64,7 +74,9 @@
                   <el-input v-model="row.desc" placeholder="描述" size="small" />
                   <el-button link :icon="Delete" type="danger" @click="removeKv('params', i)" />
                 </div>
-                <el-button link type="primary" :icon="Plus" @click="addKv('params')">添加参数</el-button>
+                <button class="add-row-btn" type="button" :disabled="sending" @click="addKv('params')">
+                  <el-icon><Plus /></el-icon><span>添加参数</span>
+                </button>
 
                 <!-- Query string preview -->
                 <div v-if="queryPreview" class="qs-preview">
@@ -89,7 +101,9 @@
                   <el-input v-model="row.desc" placeholder="描述" size="small" />
                   <el-button link :icon="Delete" type="danger" @click="removeKv('headers', i)" />
                 </div>
-                <el-button link type="primary" :icon="Plus" @click="addKv('headers')">添加 Header</el-button>
+                <button class="add-row-btn" type="button" :disabled="sending" @click="addKv('headers')">
+                  <el-icon><Plus /></el-icon><span>添加 Header</span>
+                </button>
               </div>
             </el-tab-pane>
 
@@ -130,7 +144,9 @@
                   </el-select>
                   <el-button link :icon="Delete" type="danger" @click="local.formRows.splice(i, 1)" />
                 </div>
-                <el-button link type="primary" :icon="Plus" @click="addKv('formRows')">添加字段</el-button>
+                <button class="add-row-btn" type="button" :disabled="sending" @click="addKv('formRows')">
+                  <el-icon><Plus /></el-icon><span>添加字段</span>
+                </button>
               </div>
             </el-tab-pane>
 
@@ -162,26 +178,20 @@
 
         <!-- 右：响应 -->
         <div class="postman-right">
-          <div class="resp-head">
-            <span class="resp-title">Response</span>
-            <div class="resp-meta" v-if="response">
-              <el-tag :type="statusTagType" size="small">{{ response.status }} {{ response.statusText }}</el-tag>
-              <span class="resp-time">{{ response.time }} ms</span>
-              <span class="resp-size">{{ formatSize(response.size) }}</span>
-            </div>
-          </div>
           <el-tabs v-model="rightTab" class="resp-tabs">
             <el-tab-pane label="Body" name="body">
               <div v-if="response" class="resp-body">
-                <div class="resp-body-bar">
-                  <el-radio-group v-model="respView" size="small">
-                    <el-radio-button value="pretty">格式化</el-radio-button>
-                    <el-radio-button value="raw">原始</el-radio-button>
-                  </el-radio-group>
-                  <el-tag size="small" effect="plain" class="fmt-tag">{{ respFormat.toUpperCase() }}</el-tag>
+                <div class="resp-toolbar">
+                  <div class="resp-meta">
+                    <span class="status-badge" :class="statusBadgeClass">{{ response.status }} {{ response.statusText }}</span>
+                    <span class="meta-text mono">{{ response.time }} ms</span>
+                    <span class="meta-text mono">{{ formatSize(response.size) }}</span>
+                    <span class="meta-text mono fmt-tag">{{ respFormat.toUpperCase() }}</span>
+                  </div>
                   <div class="resp-actions">
-                    <el-button link :icon="CopyDocument" @click="copyResponse">复制</el-button>
-                    <el-button link :icon="Refresh" @click="onSend">重发</el-button>
+                    <button class="icon-btn" type="button" @click="toggleRespView">{{ respView === 'pretty' ? '原始' : '格式化' }}</button>
+                    <button class="icon-btn" type="button" @click="copyResponse">复制</button>
+                    <button class="icon-btn" type="button" @click="onSend">重发</button>
                   </div>
                 </div>
                 <pre v-if="respView === 'pretty'" class="resp-pre mono"><code class="hljs" v-html="respHighlighted"></code></pre>
@@ -213,7 +223,7 @@
 import { reactive, computed, watch, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import {
-  Promotion, Delete, Plus, CopyDocument, Refresh, Upload,
+  Promotion, Delete, Plus, Upload, Link,
 } from '@element-plus/icons-vue'
 import hljs from 'highlight.js/lib/core'
 import jsonLang from 'highlight.js/lib/languages/json'
@@ -516,13 +526,16 @@ function copyResponse() {
   )
 }
 
-function statusTagType() {
-  const s = response.value?.status || 0
-  if (s >= 200 && s < 300) return 'success'
-  if (s >= 400) return 'danger'
-  if (s === 0) return 'warning'
-  return 'info'
+function toggleRespView() {
+  respView.value = respView.value === 'pretty' ? 'raw' : 'pretty'
 }
+
+const statusBadgeClass = computed(() => {
+  const s = response.value?.status || 0
+  if (s >= 200 && s < 300) return 'is-ok'
+  if (s >= 400 || s === 0) return 'is-err'
+  return 'is-warn'
+})
 function formatSize(b) {
   if (!b) return '0 B'
   if (b < 1024) return `${b} B`
@@ -556,15 +569,54 @@ watch(() => props.modelValue, (v) => {
 </style>
 
 <style scoped>
-.postman { display: flex; flex-direction: column; height: 70vh; min-height: 540px; }
+/* ============ 弹窗头部 ============ */
+.dlg-header { display: flex; align-items: center; justify-content: space-between; padding-right: 40px; }
+.dlg-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: var(--color-text); }
+.dlg-title-icon { color: var(--color-primary); }
 
-.postman-bar {
-  display: flex; gap: 8px;
-  margin-bottom: 10px;
+/* ============ 布局 ============ */
+.postman { display: flex; flex-direction: column; height: 70vh; min-height: 540px; gap: 12px; }
+.postman-body {
+  flex: 1; min-height: 0;
+  display: flex; gap: 12px;
+  overflow: hidden;
 }
-.method-select { width: 132px; }
-.method-select :deep(.el-select__wrapper) { padding: 4px 12px; }
-/* 徽章彩色文字（wrapper 保持普通输入框样式，不做整块变色） */
+
+/* ============ URL 输入组（一体式边框） ============ */
+.postman-bar { display: flex; gap: 12px; }
+.url-input-group {
+  flex: 1; display: flex; align-items: stretch;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-surface);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.url-input-group:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
+/* 去掉 select / input 自带边框，融入外层容器 */
+.url-input-group :deep(.el-select__wrapper),
+.url-input-group :deep(.el-input__wrapper) {
+  box-shadow: none !important;
+  border-radius: 0;
+  background: transparent;
+  height: 40px;
+}
+.url-input-group :deep(.el-select__wrapper) {
+  min-height: 40px;
+  padding: 0 10px;
+  background: rgba(148, 163, 184, 0.08);
+  border-right: 1px solid var(--color-border);
+}
+.postman.is-light .url-input-group :deep(.el-select__wrapper) { background: #fafafa; }
+.method-select { width: 128px; flex-shrink: 0; }
+.url-input { flex: 1; }
+.url-input :deep(.el-input__inner) { font-family: var(--font-mono); font-size: 13px; }
+.send-btn { height: 40px; padding: 0 24px; border-radius: 8px; font-weight: 500; }
+
+/* method 徽章彩色文字（wrapper 保持普通输入框样式，不做整块变色） */
 .method-select :deep(.method-badge),
 .method-badge {
   display: inline-block;
@@ -579,38 +631,55 @@ watch(() => props.modelValue, (v) => {
 .method-badge.is-patch { color: #a855f7 !important; -webkit-text-fill-color: #a855f7 !important; }
 .method-badge.is-head,
 .method-badge.is-options { color: #94a3b8 !important; -webkit-text-fill-color: #94a3b8 !important; }
-.url-input { flex: 1; }
 
-.postman-body {
-  flex: 1; min-height: 0;
-  display: flex; gap: 12px;
-  overflow: hidden;
-}
-.postman-left {
+/* ============ 左右面板 ============ */
+.postman-left, .postman-right {
   flex: 1; min-width: 0;
   display: flex; flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   background: var(--bg-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 .postman-tabs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.postman-tabs :deep(.el-tabs__content) { flex: 1; min-height: 0; overflow: auto; padding: 8px 12px; }
+.postman-tabs :deep(.el-tabs__content) { flex: 1; min-height: 0; overflow: auto; padding: 10px 14px; }
 /* 第一个 tab 头离左边缘太近 — 给 tabs 头容器整体加左内边距：
    nav 内部坐标系不变，tab 文字与 active-bar 的相对位置永远同步（改 item 的
    margin/padding 都会干扰 Element Plus 对 bar 的 offsetLeft 计算） */
 .postman-tabs :deep(.el-tabs__header),
-.resp-tabs :deep(.el-tabs__header) { padding-left: 14px; }
+.resp-tabs :deep(.el-tabs__header) { padding-left: 14px; margin-bottom: 0; }
+.postman-tabs :deep(.el-tabs__item),
+.resp-tabs :deep(.el-tabs__item) { height: 42px; font-size: 13px; }
 .postman-tabs :deep(.el-tab-pane) { height: 100%; }
 
+/* KV 表 */
 .kv-table { display: flex; flex-direction: column; gap: 6px; }
 .kv-head, .kv-row {
   display: grid;
   grid-template-columns: 1.2fr 1.5fr 1fr 36px;
   gap: 6px; align-items: center;
 }
-.kv-head { font-size: 11px; color: var(--color-text-3); padding: 0 2px; }
+.kv-head { font-size: 12px; color: var(--color-text-3); padding: 0 2px 2px; }
 .col-act { display: flex; justify-content: center; }
+
+/* 虚线添加按钮 */
+.add-row-btn {
+  margin-top: 4px; width: 100%; padding: 9px;
+  background: transparent;
+  border: 1px dashed var(--color-border);
+  border-radius: 6px;
+  color: var(--color-primary);
+  font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.add-row-btn:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+}
+.add-row-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .qs-preview {
   margin-top: 12px;
@@ -627,34 +696,48 @@ watch(() => props.modelValue, (v) => {
 .body-presets { display: flex; gap: 4px; }
 .body-textarea :deep(textarea) { font-family: var(--font-mono); font-size: 12px; line-height: 1.5; }
 
-/* 右：响应 */
-.postman-right {
-  flex: 1; min-width: 0;
-  display: flex; flex-direction: column;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--bg-surface);
-}
-.resp-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--color-border);
-  background: rgba(0,0,0,0.04);
-}
-.postman.is-light .resp-head { background: rgba(0,0,0,0.03); }
-.resp-title { font-size: 13px; font-weight: 600; color: var(--color-text); }
-.resp-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--color-text-3); }
-.resp-time, .resp-size { font-family: var(--font-mono); }
-
+/* ============ 右：响应 ============ */
 .resp-tabs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.resp-tabs :deep(.el-tabs__content) { flex: 1; min-height: 0; overflow: auto; padding: 8px 12px; }
+.resp-tabs :deep(.el-tabs__content) { flex: 1; min-height: 0; overflow: auto; padding: 10px 14px; }
 
-.resp-body { display: flex; flex-direction: column; gap: 6px; height: 100%; }
-.resp-body-bar { display: flex; align-items: center; gap: 8px; }
-.fmt-tag { font-family: var(--font-mono); }
-.resp-body-bar .resp-actions { margin-left: auto; }
-.resp-actions { display: flex; gap: 4px; justify-content: flex-end; }
+.resp-body { display: flex; flex-direction: column; height: 100%; gap: 8px; }
+.resp-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--color-border);
+  background: rgba(148, 163, 184, 0.06);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+.postman.is-light .resp-toolbar { background: #fafafa; }
+.resp-meta { display: flex; align-items: center; gap: 12px; font-size: 12px; min-width: 0; flex-wrap: wrap; }
+.status-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+.status-badge.is-ok { color: #52c41a; background: rgba(82, 196, 26, 0.1); border: 1px solid rgba(82, 196, 26, 0.3); }
+.status-badge.is-err { color: #ef4444; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); }
+.status-badge.is-warn { color: #f59e0b; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); }
+.meta-text { color: var(--color-text-3); font-size: 12px; white-space: nowrap; }
+.fmt-tag { opacity: 0.8; }
+
+.icon-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 4px 10px;
+  border-radius: 4px;
+  color: var(--color-text-3);
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+.icon-btn:hover { background: var(--color-border); color: var(--color-text); }
+.resp-actions { display: flex; gap: 4px; justify-content: flex-end; flex-shrink: 0; }
+
 /* 格式化响应：等宽 + 主题高亮配色（token 由全局 hljs-overrides.css 提供） */
 .resp-pre {
   flex: 1; min-height: 0;
@@ -676,7 +759,8 @@ watch(() => props.modelValue, (v) => {
   border-radius: 0;
 }
 .postman.is-light .resp-pre { background: #f8fafc; }
-.resp-textarea :deep(textarea) { font-family: var(--font-mono); font-size: 12px; }
+.resp-textarea { flex: 1; min-height: 0; }
+.resp-textarea :deep(textarea) { font-family: var(--font-mono); font-size: 12px; height: 100%; }
 .resp-headers {
   margin: 0; padding: 12px;
   background: rgba(2, 6, 23, 0.6);
@@ -687,4 +771,18 @@ watch(() => props.modelValue, (v) => {
 }
 .postman.is-light .resp-headers { background: #f1f5f9; color: #000; }
 .mono { font-family: var(--font-mono); }
+
+/* ============ 自定义滚动条 ============ */
+.postman-tabs :deep(.el-tabs__content)::-webkit-scrollbar,
+.resp-tabs :deep(.el-tabs__content)::-webkit-scrollbar,
+.resp-pre::-webkit-scrollbar,
+.resp-headers::-webkit-scrollbar { width: 8px; height: 8px; }
+.postman-tabs :deep(.el-tabs__content)::-webkit-scrollbar-thumb,
+.resp-tabs :deep(.el-tabs__content)::-webkit-scrollbar-thumb,
+.resp-pre::-webkit-scrollbar-thumb,
+.resp-headers::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 4px; }
+.postman-tabs :deep(.el-tabs__content)::-webkit-scrollbar-thumb:hover,
+.resp-tabs :deep(.el-tabs__content)::-webkit-scrollbar-thumb:hover,
+.resp-pre::-webkit-scrollbar-thumb:hover,
+.resp-headers::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
 </style>

@@ -6,6 +6,8 @@
 两个接口都支持：
 - session_id：带上的话会接上该会话的上下文（真正的多轮）
 - project_id：带上后给 Agent 挂上受限于该项目工作空间的工具
+- knowledge_paths：带上选中的知识库文件夹后，路径会追加到用户消息里，
+  让 Agent 自己去读那些文件（不向量化 / 不建索引 / 不分块）
 """
 from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
@@ -31,7 +33,7 @@ async def chat(
 
     请求：
       {"message": "用户说的话", "session_id": "可选", "project_id": "可选",
-       "model_id": "可选", "agent_id": "可选"}
+       "model_id": "可选", "agent_id": "可选", "knowledge_paths": "可选"}
 
     返回：
       {
@@ -48,6 +50,7 @@ async def chat(
         project_id=req.project_id,
         model_id=req.model_id,
         agent_id=req.agent_id,
+        knowledge_paths=req.knowledge_paths,
         db=db,
     )
     return ok(result, message="回复成功")
@@ -75,6 +78,7 @@ async def chat_stream(
             project_id=req.project_id,
             model_id=req.model_id,
             agent_id=req.agent_id,
+            knowledge_paths=req.knowledge_paths,
         ),
         media_type="text/event-stream",
         headers={

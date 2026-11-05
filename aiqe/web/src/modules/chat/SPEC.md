@@ -65,6 +65,7 @@
 | 发送中 | 输入框禁用、状态栏「思考中…」、Agent 位置三点动画、按钮变「停止」 |
 | 停止 | 点「停止」中断当前请求（AbortController），已收到的内容保留 |
 | 新会话 | 清空上下文（见 §2） |
+| 提示词快捷选择 | 输入区「提示词」按钮 → 选一条提示词插到输入框最前面（详见 `prompt-center/SPEC.md` §3） |
 | 滚动 | 新消息/流式增量自动滚到底；用户手动上翻时不强行拽回 |
 | 时间 | 每条消息带 `HH:MM:SS` 时间戳 |
 
@@ -158,6 +159,29 @@
 
 后端 `start` 事件里会回传实际使用的智能体名（`agent`），没选智能体时是空串。
 
+## 6.1.1 知识库选择（对话页顶部）
+
+对话页顶部（智能体选择旁边）有一个「知识库」按钮，
+点开是一棵**只含文件夹**的知识库树，可以勾选一个或多个。
+组件在 `src/modules/knowledge-context/components/KnowledgePicker.vue`。
+
+| 位置 | 行为 |
+|------|------|
+| 按钮 | 打开弹层，里面是带复选框的文件夹树（数据来自 `GET /api/knowledge/tree`） |
+| 勾选 | `check-strictly`（父子互不影响）；根节点「AI-知识库」也可选（= 整个知识库） |
+| 已选清单 | 按钮下方的一排标签，**只读展示**（改选去弹层里做） |
+| 记住选择 | `localStorage` 的 `aiqe:chat-kb-paths:<项目id>`（**按项目分别记**） |
+| 切项目 | 换一棵知识库树，换一份选择（知识库是项目级的） |
+
+**发消息时**：把选中的文件夹（相对「AI-知识库」根的路径）放进请求体的
+`knowledge_paths` 一起发给后端。后端把**路径**追加到用户消息后面，
+智能体自己去读那些文件 —— **不做向量化 / 不建索引 / 不分块**。
+
+没勾选时发 `knowledge_paths: []` → 后端不注入，对话行为与原来完全一致。
+
+细节见 `src/modules/knowledge-context/SPEC.md`，
+后端契约见 `aiqe/backend/app/modules/chat/SPEC.md` §3.3。
+
 ## 6.2 智能体绑定的能力（输入框区域）
 
 输入框正上方只读展示当前智能体绑的 **Skill 名称列表** 和 **MCP 名称列表**
@@ -196,10 +220,11 @@ src/modules/chat/
 src/api/chat.js               # chatApi.send() / chatApi.stream() / chatApi.deleteSession()
 src/api/model.js              # modelApi.list() / modelApi.providers()（模型中心）
 src/api/agent.js              # agentApi.list()（智能体中心）
-src/stores/chat.js            # 对话状态 + 面板开关 + 会话持久化 + 模型选择 + 智能体选择 + 路径
+src/stores/chat.js            # 对话状态 + 面板开关 + 会话持久化 + 模型选择 + 智能体选择 + 路径 + 知识库选择
 
 src/modules/agent-session/    # 智能体选择 + 会话管理（组件挂在对话页里用）
 src/stores/agentSession.js    # 会话记录 + 历史列表
+src/modules/knowledge-context/ # 知识库选择（组件挂在对话页里用）
 ```
 
 ## 9. 注册

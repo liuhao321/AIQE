@@ -9,9 +9,8 @@
           <el-tooltip placement="bottom" effect="dark" popper-class="action-hint-popper">
             <template #content>
               <span v-if="projectId">
-                当前项目 {{ projectStore.currentProject?.name }}，管理工作空间
-                <code>.aiqe/mcp</code> 下的 MCP 服务配置（每个 MCP 是一个 JSON 配置文件），
-                文件落盘到 <code>{{ mcpDirLabel }}</code>
+                当前项目 {{ projectStore.currentProject?.name }}，
+                文件落盘到： <code>{{ mcpDirLabel }}</code>
                 <template v-if="distText"><br />类型分布：{{ distText }}</template>
               </span>
               <span v-else>请先到「项目列表」选择一个当前项目</span>

@@ -18,7 +18,8 @@
   "session_id": "可选：不传则新建会话，响应里返回新的 session_id",
   "project_id": "可选：带上则 Agent 可以读写该项目的工作空间",
   "model_id": "可选：模型中心的模型配置 id（见 §4）",
-  "agent_id": "可选：智能体 id（见 §5）"
+  "agent_id": "可选：智能体 id（见 §5）",
+  "knowledge_paths": "可选：选中的知识库文件夹（见 §3.3）"
 }
 ```
 
@@ -299,6 +300,75 @@ AgentScope 自己的 `Agent._close_unfinished_tool_calls` 也是这个套路。
 ValueError 了），但「消息结构坏了」跟名字无关 —— 任何一条尾条 assistant 消息里的
 悬空工具调用都要收。
 
+### 3.3 知识库注入（对话页勾选了知识库文件夹）
+
+请求带 `knowledge_paths`（相对「AI-知识库」根的路径列表）时，
+后端把这些文件夹的**路径**追加到用户消息后面，一并发给智能体。
+
+```
+UserMsg("金卡会员的借阅期限是多久？\n\n
+         任务执行需要参考以下知识库内容：
+             1. D:/Code/.../APP项目-拉拉货/AI-知识库/需求文档
+             2. D:/Code/.../APP项目-拉拉货/AI-知识库/接口文档
+         请优先读取并依据上述知识库中的相关内容完成任务；引用结论时注明来源文件。")
+```
+
+| 规则 | 说明 |
+|------|------|
+| 注入的是**路径**，不是内容 | 智能体自己去 Read 那些文件 —— **不向量化 / 不建索引 / 不分块** |
+| 追加在**用户消息**后面 | 不是系统提示词（产品要求「附加到用户输入上一并发送」） |
+| 追加时机 | `prepare_run()` 里，`/技能` 命令解析**之后**（命令前缀要先摘掉） |
+| 没传 / 传空数组 | **不注入**，行为与原来完全一致 |
+| 路径非法 | 跳过该条（记 warning），不影响对话 —— 文件夹可能刚被删掉 |
+| 依赖 | `knowledge_context` 模块（见该模块的 SPEC.md）；知识库根目录定义在 `knowledge` 模块 |
+
+解析、路径安全、注入文本的具体规则都在
+`app/modules/knowledge_context/SPEC.md`，本模块只负责调用。
+
+日志：
+
+```
+[chat] 注入知识库: 需求文档
+```
+
+### 3.4 跨会话长期记忆（选了智能体时）
+
+选了智能体 → 给它挂上 AgentScope 的 `AgenticMemoryMiddleware`，
+记忆文件落在**该智能体自己的工作空间**里：
+
+```
+<项目工作空间>/.aiqe/agents/agent_<时间戳>/Memory/
+├── MEMORY.md     # 索引（每次对话都进系统提示词）
+└── user_x.md     # 一条记忆一个文件（YAML frontmatter + 正文）
+```
+
+| 规则 | 说明 |
+|------|------|
+| 目录**稳定** | `agent_<时间戳>` 是建智能体时写进 `agent_configs.workspace_path` 的，不会每次会话重新生成 |
+| 隔离 | 不同智能体 → 不同目录 → 记忆互不串 |
+| 工具 | Read / Write / Edit（文件工具的 backend 显式放行 Memory 目录） |
+| 权限 | 记忆目录进 `permission_context.working_directories` → 目录内的写自动放行 |
+| 提示词 | 系统提示词**末尾**追加「长期记忆使用约定」（字段 / 三段式正文 / 索引行格式） |
+| 没选智能体 | 不装配 —— 默认对话行为完全不变 |
+| 依赖 | `agent_memory` 模块（见该模块的 SPEC.md）；本模块只负责调用 |
+
+装配入口是一行：
+
+```python
+memory = agent_memory.bind(runtime.agent_dir if runtime is not None else "", state)
+```
+
+然后：
+- `memory.middleware` → 挂到 `Agent(middlewares=[...])`
+- `memory.memory_dir` → `build_toolkit(extra_roots=[...])` + 白名单
+- `memory.instructions` → 追加到系统提示词末尾
+
+日志：
+
+```
+[chat] 装配长期记忆: dir=C:/.../agent_20261030120000/Memory
+```
+
 ## 4. 模型选择（对接「模型中心」）
 
 模型中心（`app/modules/model_center/`）存着可用的模型配置。
@@ -521,7 +591,9 @@ app/modules/chat/
 
 - chat → model_center（取模型配置，见 §4）
 - chat → agent_runtime（装配智能体，见 §4.1）
+- chat → agent_memory（跨会话长期记忆，见 §3.4）
 - chat → record_center（挂录制工具，见 `record_center/SPEC.md`）
+- chat → knowledge_context（知识库注入，见 §3.3）
 
 > `record_store` 只依赖 stdlib + `agentscope`（路径全由调用方传入），
 > 所以它放在 chat 模块里也不会引入循环依赖；
@@ -531,7 +603,9 @@ app/modules/chat/
 
 `tests/test_chat.py`（14 个）+ `tests/test_chat_session.py`（14 个）+ `tests/test_chat_model.py`
 + `tests/test_chat_agent.py`（智能体选择）+ `tests/test_chat_records.py`（对话归档）
-+ `tests/test_chat_permission.py`（工具权限与悬空调用收尾），
++ `tests/test_chat_permission.py`（工具权限与悬空调用收尾）
++ `tests/test_agent_memory.py`（跨会话长期记忆，见 `agent_memory/SPEC.md`）
++ `tests/test_chat_kb.py`（知识库注入，见 `knowledge_context/SPEC.md` §6），
 用假的 `ChatModel`（不联网、不消耗模型额度）覆盖：
 
 - 正常对话 / 未登录 / 入参非法 / 上游报错 / 没配 Key / provider 配错
