@@ -18,3 +18,11 @@ def test_empty_bootstrap_is_idempotent(monkeypatch):
         users = db.execute(text('SELECT username,password_hash FROM users')).all()
         assert len(users) == 1 and users[0].username == 'admin'
         assert verify_password(password, users[0].password_hash)
+
+
+def test_no_queue_thread_without_redis(monkeypatch):
+    from app.modules.collect_task import queue
+    monkeypatch.setattr(queue.settings, "REDIS_URL", "")
+    monkeypatch.setattr(queue, "_consumer", None)
+    queue.start_consumer()
+    assert queue._consumer is None

@@ -56,8 +56,10 @@ def _consumer_loop() -> None:
         try:
             task_id = infra.pop_queue(_queue_name(), timeout=1)
         except Exception:  # noqa: BLE001
+            _stop_flag.wait(1)
             continue
         if not task_id:
+            _stop_flag.wait(0.2)
             continue
         try:
             runner.run_task(task_id)
@@ -68,6 +70,8 @@ def _consumer_loop() -> None:
 def start_consumer() -> None:
     """启动进程内消费者（幂等）"""
     global _consumer
+    if not settings.REDIS_URL:
+        return
     if _consumer is not None and _consumer.is_alive():
         return
     _stop_flag.clear()
