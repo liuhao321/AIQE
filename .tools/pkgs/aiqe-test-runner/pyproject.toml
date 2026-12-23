@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aiqe-test-runner"
+version = "0.6.6"
+description = "命令行驱动的 AI 测试执行器（AgentScope）：v6.6 汇总改线性分段（每 flow 一段 + 每 task 一行 + skipped 占位 + 折叠 agent debug）+ v6.5 markdown 表格 + v6.4 Bash cwd + v6.3 多 flow + v6.1 flow 强约束 + allure 子步骤"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "aiqe" }]
+dependencies = [
+    "agentscope>=2.0.8",
+    "python-dotenv>=1.0",
+    "PyYAML>=6.0",
+    "pydantic>=2.0",
+    "pytest>=7.0",
+    "allure-pytest>=2.13",
+    "jinja2>=3.0",
+]
+
+[project.scripts]
+aiqe-test-runner = "aiqe_test_runner.cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]

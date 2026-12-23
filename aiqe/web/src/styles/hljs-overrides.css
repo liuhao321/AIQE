@@ -1,0 +1,113 @@
+/* ============================================================
+ * highlight.js 主题覆盖
+ * - 深色主题：使用组件内 import 的 atom-one-dark，无需覆盖
+ * - 浅色主题：GitHub Light 风格配色（与 NodeEditPanel/FunctionEditDialog
+ *   的浅色令牌色保持一致），在浅底上清晰可读
+ *
+ * 两个关键点：
+ * 1. 每条令牌规则必须同时写 color + -webkit-text-fill-color：
+ *    部分容器（如 CodeEditor/NodeEditPanel 的 code 元素）设置了
+ *    -webkit-text-fill-color，该属性会被继承并压过纯 color 规则。
+ * 2. 祖先用 :is(pre, code, .hljs)，不强制要求 .hljs 类：
+ *    markdown 预览里 marked 渲染的代码块是 <code class="language-xxx">，
+ *    没有 .hljs 类时旧写法（.hljs .hljs-xxx）完全匹配不到。
+ * ============================================================ */
+
+/* ---------- 基础文字 ---------- */
+html[data-theme="light"] pre,
+html[data-theme="light"] pre code,
+html[data-theme="light"] .hljs,
+html[data-theme="light"] .hljs .hljs-subst {
+  color: #24292f;
+  -webkit-text-fill-color: #24292f;
+}
+
+/* ---------- 注释 / 元信息：灰色斜体 ---------- */
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-comment,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-quote,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-meta {
+  color: #6e7781 !important;
+  -webkit-text-fill-color: #6e7781 !important;
+  font-style: italic;
+}
+
+/* ---------- 关键字：红色 ---------- */
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-keyword,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-doctag,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-template-tag {
+  color: #cf222e !important;
+  -webkit-text-fill-color: #cf222e !important;
+}
+
+/* ---------- 字符串 / 正则：藏青 ---------- */
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-string,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-regexp {
+  color: #0a3069 !important;
+  -webkit-text-fill-color: #0a3069 !important;
+}
+
+/* ---------- 属性名 / 数字 / 字面量 / 运算符 / 变量：蓝色 ---------- */
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-attr,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-attribute,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-property,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-number,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-literal,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-operator,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-variable,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-template-variable,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-link,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-selector-attr,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-selector-class,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-selector-id,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-selector-pseudo {
+  color: #0550ae !important;
+  -webkit-text-fill-color: #0550ae !important;
+}
+
+/* ---------- 函数名 / 类名 / 章节：紫色 ---------- */
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-title,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-title.function_,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-title.class_,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-section {
+  color: #8250df !important;
+  -webkit-text-fill-color: #8250df !important;
+}
+
+/* ---------- 内置对象 / 参数 / 符号 / 列表符：橙棕 ---------- */
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-built_in,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-builtin-name,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-params,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-bullet,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-symbol {
+  color: #953800 !important;
+  -webkit-text-fill-color: #953800 !important;
+}
+
+/* ---------- 标签（HTML/XML/CSS 标签选择器）：绿色 ---------- */
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-tag,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-name,
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-selector-tag {
+  color: #116329 !important;
+  -webkit-text-fill-color: #116329 !important;
+}
+
+/* ---------- 修饰 / diff ---------- */
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-emphasis {
+  font-style: italic;
+}
+
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-strong {
+  font-weight: 700;
+}
+
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-addition {
+  color: #116329 !important;
+  -webkit-text-fill-color: #116329 !important;
+  background: rgba(17, 99, 41, 0.08);
+}
+
+html[data-theme="light"] :is(pre, code, .hljs) .hljs-deletion {
+  color: #cf222e !important;
+  -webkit-text-fill-color: #cf222e !important;
+  background: rgba(207, 34, 46, 0.08);
+}

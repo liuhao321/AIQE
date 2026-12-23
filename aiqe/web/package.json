@@ -1,0 +1,25 @@
+{
+  "name": "aiqe-platform",
+  "version": "1.0.0",
+  "description": "AIQE 测试管理平台 - Vue 3 + Vite + Element Plus",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.1",
+    "element-plus": "^2.6.2",
+    "highlight.js": "^11.12.0",
+    "marked": "^18.1.0",
+    "pinia": "^2.1.7",
+    "simple-mind-map": "^0.14.0-fix.2",
+    "vue": "^3.4.21",
+    "vue-router": "^4.3.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.4",
+    "vite": "^5.2.0"
+  }
+}

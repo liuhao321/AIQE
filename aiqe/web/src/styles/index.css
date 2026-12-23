@@ -1,0 +1,191 @@
+/* ============================================================
+ * AIQE 全局基础样式
+ * ============================================================ */
+
+:root {
+  /* 用例列表、需求列表共用目录 / 简况 / 详情列宽 */
+  --library-columns: minmax(200px, 21%) minmax(190px, 21%) minmax(0, 1fr);
+  /* 背景层 */
+  --bg-base:       #020617;
+  --bg-deep:       #0a0e27;
+  --bg-surface:    rgba(15, 23, 42, 0.55);
+  --bg-surface-2:  rgba(15, 23, 42, 0.85);
+  --bg-hover:      rgba(30, 41, 59, 0.6);
+
+  /* 主题色 */
+  --color-primary:    #00d4ff;
+  --color-primary-2:  #0ea5e9;
+  --color-primary-3:  #0284c7;
+  --color-secondary:  #a855f7;
+  --color-accent:     #10b981;
+  --color-warning:    #fbbf24;
+  --color-danger:     #f43f5e;
+
+  /* 光晕 */
+  --glow-primary:   rgba(0, 212, 255, 0.45);
+  --glow-secondary: rgba(168, 85, 247, 0.45);
+  --glow-success:   rgba(16, 185, 129, 0.45);
+  --glow-danger:    rgba(244, 63, 94, 0.45);
+
+  /* 文字 */
+  --color-text:    #f1f5f9;
+  --color-text-2:  #cbd5e1;
+  --color-text-3:  #94a3b8;
+  --color-text-4:  #64748b;
+
+  /* 边框 */
+  --color-border:        rgba(148, 163, 184, 0.12);
+  --color-border-glow:   rgba(0, 212, 255, 0.4);
+  --color-border-purple: rgba(168, 85, 247, 0.35);
+
+  /* 字体 */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+               'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Cascadia Mono', 'Consolas',
+               'Microsoft YaHei Mono', monospace;
+
+  /* 圆角/阴影 */
+  --radius-sm: 4px;
+  --radius:    8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow:    0 8px 32px rgba(0,0,0,0.4);
+  --shadow-lg: 0 16px 48px rgba(0,0,0,0.5);
+  --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body, #app { height: 100%; }
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--color-text);
+  background: var(--bg-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, textarea, select { font-family: inherit; font-size: inherit; outline: none; color: inherit; }
+img { display: block; max-width: 100%; }
+ul, ol { list-style: none; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; }
+
+/* 全局背景层：网格 + 渐变光斑 */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -2;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(0, 212, 255, 0.12), transparent 50%),
+    radial-gradient(ellipse 60% 50% at 80% 100%, rgba(168, 85, 247, 0.10), transparent 50%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(16, 185, 129, 0.05), transparent 60%),
+    var(--bg-base);
+  pointer-events: none;
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: -1;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse 80% 80% at center, black 30%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at center, black 30%, transparent 90%);
+}
+
+/* ===== 浅色主题覆盖 ===== */
+html[data-theme="light"] {
+  --bg-base:       #f0f4fa;
+  --bg-deep:       #dbe4f0;
+  --bg-surface:    rgba(255, 255, 255, 0.7);
+  --bg-surface-2:  rgba(255, 255, 255, 0.92);
+  --bg-hover:      rgba(0, 212, 255, 0.06);
+
+  --color-text:    #000000;
+  --color-text-2:  #000000;
+  --color-text-3:  #000000;
+  --color-text-4:  #000000;
+
+  --color-border:        rgba(15, 30, 60, 0.10);
+  --color-border-glow:   rgba(0, 145, 200, 0.4);
+  --color-border-purple: rgba(140, 70, 220, 0.35);
+
+  --shadow-sm: 0 2px 8px rgba(15, 30, 60, 0.06);
+  --shadow:    0 8px 24px rgba(15, 30, 60, 0.10);
+  --shadow-lg: 0 16px 48px rgba(15, 30, 60, 0.16);
+
+  /* 强制所有文字（包括继承的）为黑色 */
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+/* 排除 el-button：按钮文字颜色由 EP 主题变量、专用覆盖规则和组件自定义样式
+   （如 .del-btn 红色）决定。若被此规则强制成黑色，实心按钮白字、
+   link/text/plain 彩色按钮、组件自定义色按钮（蓝/黄/绿/红）都会失效变黑 */
+/* 排除 code/pre：代码块的文字颜色与语法高亮由 hljs-overrides.css 和各代码组件
+   控制。若被此规则强制成黑色（且它特异性更高会压过高亮规则），浅色主题下
+   yaml/python/json 的所有语法 token 都会变成纯黑，代码失去高亮效果 */
+/* 排除 .method-badge / .method-popper：接口调试弹窗的 HTTP 方法徽章需要保持
+   方法专属彩色文字（GET 绿 / POST 橙等），不参与全局强制黑字 */
+/* 排除 [role="alert"]：表单校验等警示文字需要保持红色（tech-theme.css 统一规则） */
+/* 排除 .el-select__placeholder：下拉框占位符需要保持浅灰（tech-theme.css 统一规则） */
+/* 排除 .code-textarea：代码编辑器的透明输入层文字必须保持 transparent，
+   否则被强制染黑后会叠在高亮层上出现「双影」（浅色主题代码体显示错乱） */
+html[data-theme="light"] *:not(.el-tag):not(.el-tag *):not(.el-button):not(.el-button *):not(code):not(code *):not(pre):not(pre *):not(.method-badge):not(.method-popper):not(.method-popper *):not([role="alert"]):not([role="alert"] *):not(.el-select__placeholder.is-transparent):not(.el-select__placeholder.is-transparent *):not(.code-textarea) {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+/* 浅色主题下修复 tooltip：上面的全局强制黑字规则会把 Element Plus 深色 tooltip
+   （深底白字）的文字改成黑色，导致深底黑字看不清。这里改为白底深字。 */
+html[data-theme="light"] body .el-popper.is-dark {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 30, 60, 0.12);
+  color: #1a2233 !important;
+  -webkit-text-fill-color: #1a2233 !important;
+  box-shadow: 0 4px 16px rgba(15, 30, 60, 0.12);
+}
+html[data-theme="light"] body .el-popper.is-dark .el-popper__arrow::before {
+  background: #ffffff !important;
+  border: 1px solid rgba(15, 30, 60, 0.12) !important;
+}
+html[data-theme="light"] body {
+  color: var(--color-text);
+  background: #f0f4fa;
+}
+html[data-theme="light"] body::before {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 0%, rgba(0, 145, 200, 0.10), transparent 50%),
+    radial-gradient(ellipse 60% 50% at 80% 100%, rgba(140, 70, 220, 0.08), transparent 50%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(16, 185, 129, 0.04), transparent 60%),
+    var(--bg-base);
+}
+html[data-theme="light"] body::after {
+  background-image:
+    linear-gradient(rgba(15, 30, 60, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 30, 60, 0.05) 1px, transparent 1px);
+}
+html[data-theme="light"] body::after {
+  background-image:
+    linear-gradient(rgba(15, 30, 60, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 30, 60, 0.04) 1px, transparent 1px);
+}
+html[data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(15, 30, 60, 0.18); }
+html[data-theme="light"] ::-webkit-scrollbar-thumb:hover { background: rgba(0, 145, 200, 0.5); }
+
+/* 自定义滚动条 */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.2); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 212, 255, 0.4); }
+
+/* 通用动效 */
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 8px var(--glow-primary); }
+  50%      { box-shadow: 0 0 16px var(--glow-primary), 0 0 32px var(--glow-primary); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}

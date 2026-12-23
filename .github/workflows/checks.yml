@@ -1,0 +1,25 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/check_public.py
+      - run: python -m compileall -q aiqe/backend .tools/pkgs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+        working-directory: aiqe/web
+      - run: node --test tests/navigation.test.mjs
+        working-directory: aiqe/web
+      - run: npm run build
+        working-directory: aiqe/web
