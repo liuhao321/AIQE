@@ -312,11 +312,10 @@ function selectEnvironment(key) {
   currentProjectStore.selectEnvironment(key)
   if (route.query.env && ['/environment','/database'].includes(route.path)) routerInstance.replace({path:route.path})
 }
-const visibleMenus = computed(() => currentProjectId.value ? menus.map(m=>
-  m.id==='database' && !currentProjectStore.canWrite ? {...m,children:m.children.filter(x=>x.id!=='studio-favorite')}:m) :
-  menus.filter(m => ['dashboard', 'projects', 'profile', 'system'].includes(m.id))
-    .map(m=>m.id==='system'?{...m,children:m.children.filter(x=>x.id!=='studio-node')}:m)
-    .map(m => m.id === 'projects' ? { ...m, children: m.children.filter(c => c.id === 'project-center') } : m))
+const visibleMenus = computed(() => menus.map(m => {
+  if (m.id === 'database' && !currentProjectStore.canWrite) return { ...m, children: (m.children || []).filter(x => x.id !== 'studio-favorite') }
+  return m
+}))
 const visibleTabs = computed(() => currentProjectId.value ? tabsStore.tabs :
   tabsStore.tabs.filter(t => ['dashboard','project-center','profile','system-user','system-settings'].includes(t.id)))
 
@@ -846,3 +845,4 @@ function onOverflowCmd(id) {
   flex-direction: column;
 }
 </style>
+
