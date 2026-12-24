@@ -474,7 +474,7 @@ async function saveDesignCases() {
       const r = await api.save('', {
         title: c.title, priority: c.priority || 'P1', precondition: c.precondition || '',
         steps: c.steps, expected: c.expected, requirement: designLinkReq.value ? designReq.value.id : '',
-        nodeId: designNodeId.value || '', module: '', revision: '',
+        nodeId: designNodeId.value || '', module: designNodeId.value ? '' : '未分类', revision: '',
       })
       if (!r.ok) throw new Error(r.message || '保存失败')
     }

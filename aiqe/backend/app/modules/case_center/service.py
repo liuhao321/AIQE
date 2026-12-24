@@ -270,8 +270,9 @@ def _resolve_node(ws, node_id, module):
             raise BizException("所选用例目录不存在，请刷新后重选")
         leaf = re.sub(r"[^\w一-龥 ()-]", "", chain[-1]["name"])[:64].strip()
         return node_id, leaf or "未分类"
-    # AI 设计和导入流程允许不指定目录，统一落到未分类，保证生成结果可保存。
-    return "", text_module or "未分类"
+    if not text_module:
+        raise BizException("请填写模块或选择用例目录")
+    return "", text_module
 
 
 def save(ws, kind, body: CaseIn, cid=None):
