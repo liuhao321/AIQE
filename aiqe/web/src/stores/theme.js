@@ -16,9 +16,9 @@ function applyToDom(mode) {
 }
 
 function readInitial() {
-  if (typeof localStorage === 'undefined') return 'dark'
+  if (typeof localStorage === 'undefined') return 'light'
   const saved = localStorage.getItem(STORAGE_KEY)
-  return VALID.includes(saved) ? saved : 'dark'
+  return VALID.includes(saved) ? saved : 'light'
 }
 
 export const useThemeStore = defineStore('theme', () => {
