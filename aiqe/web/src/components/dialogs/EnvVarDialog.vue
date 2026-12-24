@@ -1,14 +1,8 @@
 <template>
-  <el-dialog
-    :model-value="modelValue"
-    @update:model-value="$emit('update:modelValue', $event)"
-    :title="`环境变量配置 — ${env?.name || envKey}（${envKey}）`"
-    width="880px"
-    :close-on-click-modal="false"
-    top="6vh"
-  >
+  <div class="variables" ref="container">
     <div class="bar">
-      <el-input v-model="filterText" placeholder="搜索 Key / 说明 / 值" clearable style="width: 240px">
+      <h2>环境变量 <small>{{ list.length }} 项</small></h2>
+      <el-input v-model="filterText" placeholder="搜索变量名或说明" clearable style="width:min(100%,210px)">
         <template #prefix><el-icon><Search /></el-icon></template>
       </el-input>
       <div class="grow" />
@@ -23,44 +17,50 @@
       </el-button>
     </div>
 
-    <el-table :data="filtered" v-loading="loading" stripe border height="420">
-      <el-table-column prop="key" label="变量 Key" width="200">
-        <template #default="{ row }"><code class="k">{{ row.key }}</code></template>
+    <el-alert v-if="error" type="error" :title="error" :closable="false"/>
+    <el-table v-else :data="filtered" v-loading="loading" stripe max-height="510"
+      :empty-text="filterText ? '没有匹配的变量' : '此环境暂无变量，可新增或批量导入'">
+      <el-table-column prop="key" :label="compact ? '变量名 / 变量值' : '变量名'" :min-width="compact ? 115 : 156">
+        <template #default="{ row }">
+          <code class="k">{{ row.key }}</code>
+          <template v-if="compact">
+            <div class="val">{{ displayValue(row) }}</div>
+            <div class="muted">{{ row.description }}</div>
+          </template>
+        </template>
       </el-table-column>
-      <el-table-column prop="description" label="说明" min-width="240">
+      <el-table-column v-if="!compact" prop="description" label="说明" min-width="145" show-overflow-tooltip>
         <template #default="{ row }">
           <span v-if="row.description">{{ row.description }}</span>
           <span v-else class="muted">（无说明）</span>
         </template>
       </el-table-column>
-      <el-table-column prop="value" label="变量值" min-width="260">
+      <el-table-column v-if="!compact" prop="value" label="变量值" min-width="170">
         <template #default="{ row }">
-          <span v-if="row.value" class="val">{{ row.value }}</span>
+          <span v-if="row.value" class="val">{{ displayValue(row) }}</span>
           <span v-else class="muted">（空）</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="170" fixed="right">
+      <el-table-column label="操作" :width="compact ? 118 : 152" fixed="right">
         <template #default="{ row }">
           <div class="row-actions">
-            <el-button size="small" :icon="Edit" @click="openEdit(row)">编辑</el-button>
-            <el-button size="small" type="danger" :icon="Delete" @click="onDelete(row)">删除</el-button>
+            <el-button size="small" type="primary" link :icon="Edit" @click="openEdit(row)">编辑</el-button>
+            <el-button size="small" type="danger" link :icon="Delete" @click="onDelete(row)">删除</el-button>
           </div>
         </template>
       </el-table-column>
     </el-table>
 
-    <template #footer>
       <span class="footer-tip">
         <el-icon><InfoFilled /></el-icon>
-        新增 / 删除变量会同步到该项目下的所有环境，保证 Key 集合一致
+        变量名的新增和删除、说明的修改会同步到本项目的其他环境。变量值只在当前环境生效。
       </span>
-      <el-button @click="$emit('update:modelValue', false)">关闭</el-button>
-    </template>
+
 
     <el-dialog
       v-model="formOpen"
       :title="formMode === 'create' ? '新增变量' : '编辑变量'"
-      width="520px" append-to-body :close-on-click-modal="false"
+      width="min(520px,94vw)" append-to-body :close-on-click-modal="false"
     >
       <el-form ref="formRef" :model="form" :rules="rules" label-width="84px">
         <el-form-item label="Key" prop="key">
@@ -71,7 +71,8 @@
           <el-input v-model="form.description" placeholder="例如：接口域名" />
         </el-form-item>
         <el-form-item label="变量值" prop="value">
-          <el-input v-model="form.value" type="textarea" :rows="3" placeholder="例如 https://api.example.com" />
+          <el-input v-if="sensitiveKey(form.key,form.value)" v-model="form.value" type="password" show-password autocomplete="off"/>
+          <el-input v-else v-model="form.value" type="textarea" :rows="3" placeholder="例如 https://api.example.com" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -82,7 +83,7 @@
 
     <el-dialog
       v-model="bulkOpen"
-      title="批量新增变量" width="640px" append-to-body :close-on-click-modal="false"
+      title="批量新增变量" width="min(640px,94vw)" append-to-body :close-on-click-modal="false"
     >
       <div class="bulk-hint">
         每行一条。支持：<br>
@@ -95,24 +96,31 @@ DB_URL=postgres://x" />
         <el-button type="primary" :loading="bulkSaving" @click="onBulkSubmit">解析并新增</el-button>
       </template>
     </el-dialog>
-  </el-dialog>
+  </div>
 </template>
 
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { sensitiveKey } from './variablePrivacy.js'
+import { useCompactTable } from '../../composables/useCompactTable.js'
 import { envVarApi } from '../../api/environment.js'
 import { Search, Refresh, Plus, Files, InfoFilled, Edit, Delete } from '@element-plus/icons-vue'
 
 const props = defineProps({
-  modelValue: { type: Boolean, required: true },
   projectId: { type: String, required: true },
   env: { type: Object, default: null },
 })
-const emit = defineEmits(['update:modelValue', 'updated'])
+const emit = defineEmits(['updated'])
+const error = ref('')
 
 const envKey = computed(() => props.env?.key || '')
+const { container, compact } = useCompactTable(630)
 const list = ref([])
+function displayValue(row) {
+  if (!row.value) return '（空）'
+  return sensitiveKey(row.key, row.value) ? '••••••••' : row.value
+}
 const loading = ref(false)
 const filterText = ref('')
 
@@ -121,26 +129,28 @@ async function refresh() {
   loading.value = true
   try {
     const r = await envVarApi.list(props.projectId, envKey.value)
-    if (r.ok) list.value = r.data
-    else { list.value = []; ElMessage.error(r.message) }
+    if (!r.ok) throw new Error(r.message)
+    list.value = r.data
+    error.value = ''
+  } catch(e) {
+    list.value=[]
+    error.value=e.message || '变量加载失败'
   } finally { loading.value = false }
 }
 
 async function onReload() {
-  const r = await envVarApi.reload(props.projectId, envKey.value)
-  if (r.ok) { list.value = r.data; ElMessage.success('已重新加载') }
-  else ElMessage.error(r.message)
+  await refresh()
+  if (!error.value) emit('updated')
 }
 
-watch(() => [props.modelValue, props.projectId, envKey.value], ([mv]) => { if (mv) refresh() }, { immediate: true })
+watch(() => [props.projectId, envKey.value], refresh, { immediate: true })
 
 const filtered = computed(() => {
   if (!filterText.value) return list.value
   const q = filterText.value.toLowerCase()
   return list.value.filter(v =>
     v.key.toLowerCase().includes(q) ||
-    (v.description || '').toLowerCase().includes(q) ||
-    (v.value || '').toLowerCase().includes(q)
+    (v.description || '').toLowerCase().includes(q)
   )
 })
 
@@ -194,7 +204,8 @@ async function onSubmit() {
     } else {
       ElMessage.error(r.message)
     }
-  } finally { saving.value = false }
+  } catch(e) { ElMessage.error(e.message || '保存失败') }
+  finally { saving.value = false }
 }
 
 async function onDelete(row) {
@@ -258,7 +269,7 @@ function parseBulk(text) {
 
 async function onBulkSubmit() {
   const { items, errors } = parseBulk(bulkText.value)
-  if (!items.length && errors.length) { ElMessage.error(errors[0]); return }
+  if (!items.length) { ElMessage.error(errors[0] || '请填写至少一个变量'); return }
   if (errors.length) { ElMessage.warning(`解析遇到 ${errors.length} 个问题：${errors[0]}`); return }
   bulkSaving.value = true
   try {
@@ -271,17 +282,22 @@ async function onBulkSubmit() {
     } else {
       ElMessage.error(r.message)
     }
-  } finally { bulkSaving.value = false }
+  } catch(e) { ElMessage.error(e.message || '导入失败') }
+  finally { bulkSaving.value = false }
 }
 </script>
 
 <style scoped>
-.bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.variables { min-width:0; }
+h2 { font-size:16px; margin-right:6px; }
+small { color:var(--color-text-2);font-size:12px;font-weight:400; }
+.bar .el-button {margin-left:0}
+.bar { flex-wrap:wrap; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .bar .grow { flex: 1; }
 .k { font-family: 'JetBrains Mono', Consolas, monospace; color: var(--color-primary); background: var(--color-primary-soft); padding: 1px 6px; border-radius: 3px; font-size: 12px; }
 .muted { color: var(--color-text-3); font-size: 12px; }
 .val { font-family: 'JetBrains Mono', Consolas, monospace; word-break: break-all; }
-.footer-tip { display: inline-flex; align-items: center; gap: 4px; color: var(--color-text-3); font-size: 12px; margin-right: 12px; }
+.footer-tip { margin-top:12px; display: inline-flex; align-items: center; gap: 4px; color: var(--color-text-3); font-size: 12px; margin-right: 12px; }
 .form-hint { font-size: 12px; color: var(--color-text-3); margin-top: 2px; }
 .bulk-hint { font-size: 13px; color: var(--color-text-2); margin-bottom: 8px; line-height: 1.6; }
 .bulk-hint code { background: var(--bg-elev-2); padding: 1px 6px; border-radius: 3px; color: var(--color-primary); font-size: 12px; }
@@ -289,8 +305,11 @@ async function onBulkSubmit() {
 /* 操作列：与动态函数管理页表格操作列一致（左对齐小号按钮组） */
 .row-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
   gap: 8px;
 }
+.row-actions .el-button { margin:0; }
+.k,.muted { overflow-wrap:anywhere; }
 </style>

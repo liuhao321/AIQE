@@ -16,14 +16,14 @@
       </div>
       <div class="chat-header-right">
         <el-tooltip content="历史会话" placement="bottom">
-          <el-button size="small" plain :icon="Clock" @click="onOpenHistory" />
+          <el-button size="small" plain :icon="Clock" :disabled="sessionStore.restoring || preparing" @click="onOpenHistory" />
         </el-tooltip>
         <el-tooltip content="新会话（清空上下文）" placement="bottom">
           <el-button
             size="small"
             plain
             :icon="Delete"
-            :disabled="!chat.messages.length && !sessionStore.current"
+            :disabled="chat.sending || preparing || sessionStore.restoring || (!chat.messages.length && !sessionStore.current)"
             @click="onNewSession"
           >
             新会话
@@ -61,12 +61,16 @@
     <!-- ==================== 中间：消息列表 ==================== -->
     <div class="chat-body" ref="listRef">
       <div v-if="!chat.messages.length" class="chat-empty">
-        <el-empty description="发一句话，开始和 AI 对话" :image-size="90" />
-        <p class="chat-empty-tip">例如：帮我写一个登录接口的测试用例</p>
-        <p class="chat-empty-tip">输入 "/" 可以调用项目里的技能，如 /技能名 你的需求</p>
-        <p v-if="workspaceName" class="chat-empty-tip">
-          已绑定工作空间：{{ workspaceName }}
-        </p>
+        <strong>{{ workspaceName || '尚未选择项目' }}</strong>
+        <template v-if="workspaceName">
+          <p class="chat-empty-tip">选择一项任务，补充信息后发送</p>
+          <button v-for="item in starters" :key="item.title" class="starter" type="button"
+            @click="insertStarter(item.text)">
+            <el-icon><component :is="item.icon" /></el-icon>{{ item.title }}
+          </button>
+          <p class="chat-empty-tip">输入 / 可选择项目技能</p>
+        </template>
+        <el-button v-else @click="router.push('/project-center')">打开项目列表</el-button>
       </div>
 
       <div
@@ -81,6 +85,30 @@
         </div>
 
         <div class="msg-main">
+          <!-- 工具执行轨迹：AI 现在在跑什么（长任务期间不再像卡死） -->
+          <div v-if="m.role === 'agent' && (m.resources?.length || m.skills?.length || m.tools?.length || m.thinking)" class="tool-trail">
+            <div v-if="m.resources?.length" class="tool-row">{{m.resources.join('　')}}</div>
+            <div v-if="m.skills?.length" class="tool-row">已加载 Skill · {{ m.skills.join('、') }}</div>
+            <div
+              v-for="t in m.tools"
+              :key="t.id"
+              class="tool-row"
+              :class="'tool-' + t.state"
+            >
+              <el-icon class="tool-icon">
+                <Loading v-if="t.state === 'running'" class="is-loading" />
+                <WarningFilled v-else-if="t.state !== 'success'" />
+                <Check v-else />
+              </el-icon>
+              <span class="tool-name">{{ toolLabel(t.name) }}</span>
+              <span class="tool-state">{{ toolStateText(t.state) }}</span>
+              <el-button v-if="t.state==='success' && t.destination" link type="primary" size="small"
+                @click="openResult(t.destination)">查看</el-button>
+            </div>
+            <div v-if="m.thinking && m.streaming" class="tool-row tool-thinking">
+              <span class="tool-state">思考中…</span>
+            </div>
+          </div>
           <div class="msg-bubble" :class="m.role === 'user' ? 'bubble-user' : 'bubble-agent'">
             <!-- 用户消息：纯文本，保留换行 -->
             <div v-if="m.role === 'user'" class="msg-text">{{ m.content }}</div>
@@ -102,6 +130,8 @@
               <MarkdownBlock v-else :content="m.content" />
             </template>
           </div>
+          <el-button v-if="m.role === 'agent' && !m.streaming && proposal(m.content)" type="primary" plain size="small"
+            :loading="savingDrafts" @click="submitProposal(m.content)">送至用例管理评审</el-button>
           <div class="msg-meta">
             {{ m.role === 'user' ? '我' : 'AI 助手' }}<template v-if="m.time"> · {{ m.time }}</template>
           </div>
@@ -111,8 +141,11 @@
 
     <!-- ==================== 底部：输入 ==================== -->
     <footer class="chat-input-bar">
-      <!-- 当前智能体绑定的能力（Skill / MCP，只读展示） -->
-      <AgentCapabilityChips />
+      <!-- 能力 / 采集任务：折叠成一行小胶囊，点开是浮层，不占聊天区 -->
+      <div class="chat-input-meta">
+        <AgentCapabilityChips />
+        <CollectTaskPanel :key="chat.scope" />
+      </div>
 
       <div class="chat-input-wrap">
         <!-- /技能命令：输入 / 弹出技能选择面板，选中后以 /技能名 发送 -->
@@ -146,9 +179,36 @@
         />
       </div>
 
+      <!-- 本轮启用的任务提示词（会作为系统提示词注入） -->
+      <div v-if="injectedPrompts.length" class="prompt-chips">
+        <span v-for="p in injectedPrompts" :key="p.id" class="prompt-chip">
+          {{ p.name }}
+          <button type="button" class="prompt-chip-close" title="移除" @click="removePrompt(p.id)">×</button>
+        </span>
+        <span class="prompt-chip-tip">已作为系统提示词注入本轮对话</span>
+      </div>
+
       <div class="chat-input-actions">
+        <!-- 技能快捷选择：挑一个技能插成 /技能名，录制的驱动入口就靠它 -->
+        <SkillPicker
+          v-model="input"
+          :disabled="chat.sending"
+          @open="slashDismissed = true"
+          @picked="focusInput"
+        />
+
         <!-- 知识库选择：勾选项目知识库里的文件夹，发消息时告诉智能体去读那些文件 -->
         <KnowledgePicker />
+
+        <!-- 任务提示词：选中后作为**系统提示词**注入本轮对话（与 Skill 协同） -->
+        <PromptQuickPicker
+          v-model="input"
+          mode="select"
+          label="任务提示词"
+          :disabled="chat.sending"
+          @open="slashDismissed = true"
+          @select="addPrompt"
+        />
 
         <!-- 提示词快捷选择：从「提示词中心」挑一条插进输入框 -->
         <PromptQuickPicker
@@ -192,7 +252,7 @@
             v-else
             type="primary"
             :icon="Promotion"
-            :disabled="!input.trim()"
+            :disabled="!input.trim() || preparing || sessionStore.restoring || !chat.scope"
             @click="onSend"
           >
             发送
@@ -207,21 +267,51 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, toRef } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useRouter } from 'vue-router'
-import { ArrowDown, ChatDotRound, Clock, Cpu, DArrowRight, Delete, FolderOpened, Promotion, User } from '@element-plus/icons-vue'
+import { ArrowDown, ChatDotRound, Check, Clock, Cpu, DArrowRight, Delete, FolderOpened, Loading, Promotion, User, WarningFilled } from '@element-plus/icons-vue'
 
 import { useAgentSessionStore } from '../../../stores/agentSession.js'
 import { useChatStore } from '../../../stores/chat.js'
 import { useCurrentProjectStore } from '../../../stores/currentProject.js'
 import { skillApi } from '../../../api/skill.js'
 import AgentCapabilityChips from '../../agent-session/components/AgentCapabilityChips.vue'
+import CollectTaskPanel from './CollectTaskPanel.vue'
 import AgentPicker from '../../agent-session/components/AgentPicker.vue'
 import SessionHistoryDrawer from '../../agent-session/components/SessionHistoryDrawer.vue'
 import KnowledgePicker from '../../knowledge-context/components/KnowledgePicker.vue'
 import PromptQuickPicker from '../../prompt-center/components/PromptQuickPicker.vue'
+import SkillPicker from '../../skill-picker/components/SkillPicker.vue'
 import MarkdownBlock from './MarkdownBlock.vue'
+import { casesFor } from '../../../api/caseCenter.js'
+
+const savingDrafts = ref(false)
+function proposal(text) {
+  if (!text?.includes('"cases"')) return
+  const chunks = [...text.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map(m => m[1])
+  for (const chunk of [...chunks, text]) {
+    try {
+      const obj = JSON.parse(chunk)
+      if (obj?.requirement && obj.version && Array.isArray(obj.cases) && obj.cases.length) return obj
+    } catch { /* 仅识别完整的用例建议 */ }
+  }
+}
+async function submitProposal(text) {
+  const pid = projectStore.currentProjectId
+  const data = proposal(text)
+  if (!pid || !data || savingDrafts.value) return
+  savingDrafts.value = true
+  try {
+    const r = await casesFor(pid, 'manual').propose(data)
+    if (projectStore.currentProjectId !== pid) return
+    if (!r.ok) throw new Error(r.message)
+    ElMessage.success('新增 ' + r.data.added + ' 条待评审用例，已跳过重复项')
+    if (props.showCollapse && chat.panelOpen) chat.togglePanel()
+    openResult({view:'review',requirement:data.requirement})
+  } catch (e) { ElMessage.error(e.message || '草稿保存失败') }
+  finally { savingDrafts.value = false }
+}
 
 const props = defineProps({
   /** 面板形态下多一个收起按钮 */
@@ -234,7 +324,8 @@ const chat = useChatStore()
 const sessionStore = useAgentSessionStore()
 const projectStore = useCurrentProjectStore()
 const router = useRouter()
-const input = ref('')
+const input = toRef(chat, 'draft')
+const preparing = ref(false)
 const listRef = ref(null)
 const inputRef = ref(null)
 const historyVisible = ref(false)
@@ -286,7 +377,8 @@ async function loadProjectSkills() {
     return
   }
   try {
-    projectSkills.value = (await skillApi.list(projectId)) || []
+    const list = await skillApi.list(projectId)
+    if (projectStore.currentProjectId === projectId) projectSkills.value = list || []
   } catch {
     projectSkills.value = []
   }
@@ -343,6 +435,17 @@ function onKeydown(e) {
     e.preventDefault()
     onSend()
   }
+}
+
+const starters = [
+  { title: '查看需求覆盖情况', icon: 'DocumentChecked', text: '请用 AIQERequirements 检查当前项目的需求覆盖情况，区分未覆盖、待评审和已有正式用例的需求，并列出优先补测的场景。只分析，先不要写入。' },
+  { title: '梳理需求和测试点', icon: 'EditPen', text: '请分析以下需求，指出需要确认的业务规则，按正常、异常和边界场景列出测试点。\n需求：' },
+  { title: '设计接口测试用例', icon: 'Connection', text: '请根据以下接口说明，按优先级列出测试用例，包含请求参数、前置条件、预期响应和断言。\n接口说明：' },
+  { title: '分析最近一次失败', icon: 'DataAnalysis', text: '请只读检查当前工作空间最近一次含失败或中断用例的自动化报告，列出失败步骤、日志证据和排查建议。找不到报告请说明，勿执行测试。' },
+]
+function insertStarter(text) {
+  if (!input.value.includes(text)) input.value = input.value ? input.value + '\n' + text : text
+  focusInput()
 }
 
 const workspaceName = computed(() => projectStore.currentProject?.name || '')
@@ -418,22 +521,48 @@ function focusInput() {
   })
 }
 
-async function onSend() {
-  const text = input.value.trim()
-  if (!text || chat.sending) return
-  input.value = ''
-  // 先定会话上下文（没有会话就先建一条），再发起对话
-  try {
-    await sessionStore.ensureSession()
-  } catch (e) {
-    ElMessage.error(e?.message || '创建会话失败')
-    return
-  }
-  const err = await chat.send(text)
-  if (err) await promptModelUnavailable(err)
-  scrollToBottom(true)
+// ---------- 本轮启用的任务提示词（注入系统提示词） ----------
+const injectedPrompts = toRef(chat, 'injectedPrompts')
+
+/** 启用一条提示词 */
+function addPrompt(p) {
+  if (!p || !p.id) return
+  if (injectedPrompts.value.some(x => x.id === p.id)) return
+  injectedPrompts.value = [...injectedPrompts.value, p]
+  chat.setPromptIds(injectedPrompts.value.map(x => x.id))
 }
 
+/** 移除一条提示词 */
+function removePrompt(id) {
+  injectedPrompts.value = injectedPrompts.value.filter(x => x.id !== id)
+  chat.setPromptIds(injectedPrompts.value.map(x => x.id))
+}
+
+async function onSend() {
+  const text = input.value.trim()
+  if (!text || chat.sending || preparing.value || sessionStore.restoring || !chat.scope) return
+  const scope = chat.scope
+  preparing.value = true
+  try {
+    await sessionStore.ensureSession()
+    if (scope !== chat.scope) return
+    if (input.value.trim() === text) input.value = ''
+    const err = await chat.send(text)
+    if (scope !== chat.scope) return
+    if (err) {
+      if (!input.value) input.value = text
+      await promptModelUnavailable(err)
+    }
+    scrollToBottom(true)
+  } catch (e) {
+    if (scope === chat.scope) {
+      if (!input.value) input.value = text
+      ElMessage.error(e?.message || '发送失败，请重试')
+    }
+  } finally {
+    if (scope === chat.scope) preparing.value = false
+  }
+}
 /**
  * 模型不可用（网关上没给这个模型配渠道）→ 直接弹窗告诉用户怎么办
  *
@@ -479,29 +608,57 @@ watch(
   () => scrollToBottom(),
 )
 
-// 切了项目 → 智能体是按项目隔离的，要重新拉；会话也是按项目隔离的
-watch(
-  () => projectStore.currentProjectId,
-  async () => {
-    await chat.loadAgents(true)
-    await sessionStore.loadSessions()
-  },
-)
+watch(() => chat.scope, () => {
+  preparing.value = false
+  historyVisible.value = false
+  projectSkills.value = []
+  if (slashVisible.value) loadProjectSkills()
+})
+watch(() => chat.focusRequest, focusInput)
+watch(() => sessionStore.restoring, busy => {
+  if (!busy) scrollToBottom(true)
+})
 
-onMounted(async () => {
-  chat.restore()
-  // 拉模型中心的可用模型（force=true：模型中心可能刚改过）
+onMounted(() => {
   chat.loadModels(true)
-  // 拉当前项目下的智能体
-  await chat.loadAgents(true)
-  // 恢复上次的会话记录（会话里的智能体优先于本地上次的选择）
-  await sessionStore.restore()
+  if (chat.focusRequest && input.value) focusInput()
   scrollToBottom(true)
 })
+const operationLabels = {
+  AIQERequirements: '查询需求与覆盖情况', AIQESaveRequirement: '保存需求草稿',
+  AIQECases: '查询用例', AIQEProposeCases: '提交用例评审',
+  AIQESaveAutomation: '保存自动化用例', AIQECreatePlan: '生成测试计划',
+  AIQEPreviewSQL: '构造 SQL 预览', AIQEStudio: '查看测试资产', AIQECreateScenario: '生成场景', AIQERuns:'查看执行记录'
+}
+function openResult(ref) {
+  const cases = {manual:'/cases',web:'/automation/web',app:'/automation/app',api:'/automation/api'}
+  const paths = {requirements:'/requirements',review:'/cases/review',cases:cases[ref.kind],
+    plan:'/workspace/automation-plan', database:'/database', scenarios:'/studio/scenarios', runs:'/studio/runs', points:'/requirement-review', resources:'/studio/resources'}
+  const path = paths[ref.view]
+  if (typeof path !== 'string' || !projectStore.currentProjectId) return
+  const query = {fromChat:String(Date.now())}
+  if (ref.requirement) query.requirement = ref.requirement
+  if (ref.planId) query.planId = ref.planId
+  if (ref.studioId) query.id = ref.studioId
+  router.push({path,query})
+}
+function toolLabel(name) {
+  if (!name) return '工具'
+  const n = String(name)
+  if (operationLabels[n]) return operationLabels[n]
+  if (n.startsWith('mcp__')) return 'MCP · ' + n.slice(5).split('__').join(' / ')
+  return n
+}
 
-onUnmounted(() => {
-  chat.persist()
-})
+/** 工具执行状态文案 */
+function toolStateText(state) {
+  if (state === 'running') return '执行中…'
+  if (state === 'error') return '失败'
+  if (state === 'unknown') return '结果未确认'
+  return '完成'
+}
+
+
 </script>
 
 <style scoped>
@@ -607,8 +764,15 @@ onUnmounted(() => {
   scroll-behavior: smooth;
 }
 
+.starter {
+  display: flex; align-items: center; gap: 10px; width: min(100%, 300px);
+  padding: 12px 14px; margin: 3px 0; background: var(--bg-surface-2);
+  border-radius: var(--radius); border: 1px solid var(--color-border);
+}
+.starter:hover { background: var(--bg-hover); border-color: var(--color-border-glow); }
+.starter .el-icon { color: var(--color-primary); }
 .chat-empty {
-  height: 100%;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -617,6 +781,7 @@ onUnmounted(() => {
 }
 
 .chat-empty-tip {
+  margin: 6px 0;
   font-size: 12px;
   color: var(--color-text-3);
 }
@@ -732,6 +897,13 @@ onUnmounted(() => {
 }
 
 /* ============ 底部：输入 ============ */
+/* 能力 / 采集任务：两个胶囊并排一行 */
+.chat-input-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
 .chat-input-bar {
   flex: none;
   padding: 10px 12px;
@@ -1019,5 +1191,79 @@ html[data-theme='light'] .bubble-user {
 
 html[data-theme='light'] .msg-avatar {
   background: rgba(15, 30, 60, 0.06);
+}
+
+/* ---------- 本轮启用的任务提示词 ---------- */
+.prompt-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.prompt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+  border: 1px solid var(--el-color-primary-light-7);
+}
+.prompt-chip-close {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0;
+}
+.prompt-chip-close:hover {
+  color: var(--el-color-danger);
+}
+.prompt-chip-tip {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+/* 工具执行轨迹：AI 正在跑什么 —— 长任务期间界面不再是死的 */
+.tool-trail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+.tool-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--el-text-color-primary);
+}
+.tool-icon {
+  font-size: 12px;
+}
+.tool-running .tool-icon {
+  color: var(--el-color-primary);
+}
+.tool-success .tool-icon {
+  color: var(--el-color-success);
+}
+.tool-error .tool-icon {
+  color: var(--el-color-danger);
+}
+.tool-name {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.tool-state {
+  flex:none;
+  font-size: 11px;
+  color: var(--el-text-color-primary);
+  opacity: 0.75;
 }
 </style>

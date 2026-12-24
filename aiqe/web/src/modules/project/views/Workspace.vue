@@ -44,11 +44,11 @@
                 plain
                 :icon="Plus"
                 size="small"
-                :loading="initing"
-                @click="onInit"
+                v-if="currentStore.canManage"
+                @click="showSetup=true"
                 title="在工作空间下创建预置目录"
               >
-                {{ initing ? '初始化中…' : '初始化预置目录' }}
+                初始化目录
               </el-button>
             </el-button-group>
           </div>
@@ -297,12 +297,6 @@
           <el-icon><Folder /></el-icon>下载到本地 (zip)
         </li>
         <li class="ctx-divider"></li>
-        <li class="ctx-item" :class="{ disabled: isPresetPath(ctxMenu.target?.fullPath) }" @click="ctxRename">
-          <el-icon><Edit /></el-icon>重命名
-        </li>
-        <li class="ctx-item" :class="{ disabled: isPresetPath(ctxMenu.target?.fullPath) }" @click="ctxMove">
-          <el-icon><Promotion /></el-icon>移动到...
-        </li>
         <li class="ctx-item" @click="ctxRefreshSubtree"><el-icon><Refresh /></el-icon>刷新</li>
         <li class="ctx-divider"></li>
         <li class="ctx-item danger" :class="{ disabled: isPresetPath(ctxMenu.target?.fullPath) }" @click="ctxDelete">
@@ -370,8 +364,8 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, watch, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, reactive, computed, watch, nextTick } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   FolderOpened, Folder, CopyDocument, Files, Refresh, Plus, WarningFilled,
@@ -384,6 +378,7 @@ import {
 } from '../../../api/workspace.js'
 
 import WorkspaceHeader from '../../../components/WorkspaceHeader.vue'
+
 import MarkdownEditor from '../../../components/file-viewers/MarkdownEditor.vue'
 import CodeEditor from '../../../components/file-viewers/CodeEditor.vue'
 import ImageViewer from '../../../components/file-viewers/ImageViewer.vue'
@@ -401,12 +396,14 @@ import MoveDialog from '../../../components/dialogs/MoveDialog.vue'
 import UploadDialog from '../../../components/dialogs/UploadDialog.vue'
 
 const PRESETS = new Set([
+  'AI-需求管理', 'AI-测试点分析', 'AI-知识库', 'AI-自动化测试记录',
   'AI-信息采集', 'AI-动态函数管理', 'AI-接口管理', 'AI-测试用例',
   'AI-环境变量', 'AI-自动化测试报告', 'AI-自动化测试用例',
   'AI-自动化测试编排', 'AI-自动化测试计划',
 ])
 
 const router = useRouter()
+const route = useRoute()
 const currentStore = useCurrentProjectStore()
 const project = computed(() => currentStore.currentProject)
 
@@ -418,7 +415,8 @@ const keyword = ref('')
 const treeCollapsed = ref(false)   // 文件树向左折叠
 const defaultExpanded = ref([])
 const loading = ref(false)
-const initing = ref(false)
+
+
 
 // 拖拽上传状态
 const dragActive = ref(false)        // 是否正在拖文件
@@ -487,7 +485,10 @@ function buildTreeForElTree(nodes, parentPath = '') {
   })
 }
 
+let treeRequest = 0
+let fileRequest = 0
 async function loadTree() {
+  const request = ++treeRequest
   if (!project.value) {
     treeData.value = []
     return
@@ -495,13 +496,15 @@ async function loadTree() {
   loading.value = true
   try {
     const r = await workspaceApi.tree(project.value.id, { path: '', depth: 10 })
+    if (request !== treeRequest) return
     treeData.value = buildTreeForElTree(r.nodes || [])
+
     // 默认全部折叠，需要时用工具栏「展开」按钮或搜索自动展开
     defaultExpanded.value = []
     await nextTick()
     if (keyword.value && treeRef.value) treeRef.value.filter(keyword.value)
   } finally {
-    loading.value = false
+    if (request === treeRequest) loading.value = false
   }
 }
 
@@ -544,6 +547,8 @@ function nodePath(node) {
 }
 
 async function onNodeClick(data) {
+  fileRequest++
+  loadingFile.value = false
   selected.value = data
   forceMode.value = 'auto'
   fileError.value = ''
@@ -555,10 +560,12 @@ async function onNodeClick(data) {
 }
 
 async function loadFile(data) {
+  const request = ++fileRequest
   loadingFile.value = true
   try {
     const filePath = data.fullPath || nodePath(data)
     const r = await workspaceApi.readFile(project.value.id, filePath)
+    if (request !== fileRequest) return
     if (!r.ok) {
       fileError.value = r.message || '读取文件失败'
       fileMeta.value = { name: '', path: '', size: 0, modifiedAt: 0, extension: '', isText: true, content: '', encoding: '' }
@@ -568,7 +575,7 @@ async function loadFile(data) {
     editorKey.value++
     specialEditorKey.value++
   } finally {
-    loadingFile.value = false
+    if (request === fileRequest) loadingFile.value = false
   }
 }
 
@@ -668,31 +675,10 @@ function totalNodeCountIn(n) {
 
 function goProjectCenter() { router.push({ name: 'ProjectCenterList' }) }
 
-async function onInit() {
-  if (!project.value) return
-  try {
-    await ElMessageBox.confirm(
-      `将在「${project.value.workspacePath}」下创建预置目录，已存在的目录会跳过。`,
-      '初始化工作空间',
-      { confirmButtonText: '初始化', cancelButtonText: '取消' }
-    )
-  } catch { return }
-  initing.value = true
-  try {
-    const r = await workspaceApi.init(project.value.id)
-    if (!r.ok) { ElMessage.error(r.message || '初始化失败'); return }
-    ElMessage.success(
-      r.created.length ? `已新建 ${r.created.length} 个目录（共 ${r.total} 项）` : `所有 ${r.total} 个目录均已存在`
-    )
-    await loadTree()
-  } finally {
-    initing.value = false
-  }
-}
 
 // === 保存文件 ===
 async function onSaveFile({ path, content }) {
-  const r = await workspaceApi.saveFile(project.value.id, { path, content })
+  const r = await workspaceApi.saveFile(project.value.id, { path, content, digest:fileMeta.value.digest })
   if (!r.ok) {
     ElMessage.error(r.message || '保存失败')
     throw new Error(r.message || 'save failed')
@@ -703,6 +689,7 @@ async function onSaveFile({ path, content }) {
     ...fileMeta.value,
     size: r.item.size,
     modifiedAt: r.item.modifiedAt,
+    digest: r.item.digest,
     content,
     encoding: 'utf-8',
     isText: true,
@@ -948,25 +935,28 @@ watch(
     const oldId = oldProj?.id
     const newId = newProj?.id
     if (oldId === newId) return
+    treeRequest++
+    fileRequest++
+    loading.value = loadingFile.value = false
+    treeData.value = []
+    closeContextMenu()
     selected.value = null
     fileMeta.value = { name: '', path: '', size: 0, modifiedAt: 0, extension: '', isText: true, content: '', encoding: '' }
     fileError.value = ''
     keyword.value = ''
-    if (newProj) await refreshAll()
-    else { treeData.value = [] }
+    if (!newProj) return
+    await refreshAll()
+    if (project.value?.id !== newId) return
+    const folder = treeData.value.find(n => n.key === route.query.folder && PRESETS.has(n.key))
+    if (folder) {
+      treeRef.value?.setCurrentKey(folder.key)
+      treeRef.value?.getNode(folder.key)?.expand()
+      await onNodeClick(folder)
+    }
   },
   { immediate: true }  // 项目对象已存在时也立即拉树（处理初始 mount 时机问题）
 )
 
-function onProjectChanged() {
-  selected.value = null
-  fileMeta.value = { name: '', path: '', size: 0, modifiedAt: 0, extension: '', isText: true, content: '', encoding: '' }
-  fileError.value = ''
-  keyword.value = ''
-  refreshAll()
-}
-window.addEventListener('aiqe:project-switched', onProjectChanged)
-window.addEventListener('aiqe:current-project-changed', onProjectChanged)
 </script>
 
 <style scoped>
@@ -1009,6 +999,7 @@ window.addEventListener('aiqe:current-project-changed', onProjectChanged)
 .tree-meta { font-size: 12px; color: var(--color-text-3); font-weight: 400; display: flex; align-items: center; gap: 4px; }
 .tree-meta .warn-icon { color: var(--color-warning, #e6a23c); }
 .tree-tools {
+  flex-wrap:wrap;
   margin-left: auto;
   display: flex; align-items: center; gap: 8px;
 }
@@ -1199,3 +1190,4 @@ html[data-theme="light"] .text-preview {
   background: var(--color-border);
 }
 </style>
+
