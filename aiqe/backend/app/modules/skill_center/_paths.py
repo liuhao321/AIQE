@@ -20,6 +20,10 @@ SKILLS_DIR_NAME = "skills"
 # 每个 Skill 目录下的说明文件名
 SKILL_FILE_NAME = "SKILL.md"
 
+# 随平台发布的技能属于运行时资源，安装到项目工作空间供 Agent 使用，
+# 但不应混入项目自己的 Skill 资产列表。项目 Skill 中心只维护用户新增或上传的技能。
+BUILTIN_SKILLS_ROOT = Path(__file__).resolve().parents[1] / "studio" / "skills"
+
 # Skill 名称（= 目录名）最大长度
 NAME_MAX_LEN = 100
 
@@ -58,6 +62,21 @@ def list_skill_dirs(workspace_path: str) -> list[Path]:
         return []
     items.sort(key=lambda p: p.name.lower())
     return items
+
+
+def is_builtin_copy(workspace_path: str, name: str) -> bool:
+    """判断项目中的技能是否仍是平台模板原样安装的副本。
+
+    用户可以编辑与内置技能同名的项目技能，编辑后它应重新出现在项目列表中。
+    """
+    source = BUILTIN_SKILLS_ROOT / name / SKILL_FILE_NAME
+    target = skill_file(workspace_path, name)
+    if not source.is_file() or not target.is_file():
+        return False
+    try:
+        return source.read_bytes() == target.read_bytes()
+    except OSError:
+        return False
 
 
 def is_valid_name(name: str) -> bool:

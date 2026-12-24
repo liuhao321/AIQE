@@ -187,8 +187,12 @@ def _describe(dir_path: Path) -> dict:
 # ============================================================
 
 def list_skills(workspace_path: str) -> list[dict]:
-    """列出当前项目 .aiqe/skills 下的所有 Skill"""
-    return [_describe(d) for d in paths.list_skill_dirs(workspace_path)]
+    """列出当前项目维护的 Skill，平台内置技能由运行时自动提供。"""
+    return [
+        _describe(d)
+        for d in paths.list_skill_dirs(workspace_path)
+        if not paths.is_builtin_copy(workspace_path, d.name)
+    ]
 
 
 def get_skill(workspace_path: str, name: str) -> dict:
