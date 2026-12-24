@@ -61,9 +61,9 @@ export function collectAllRoutes() {
 
 /** 复用模块的路由声明，分组只负责导航。 */
 export function collectAllMenus() {
-  const entry = (module, title, i = 0) => ({ ...module.menu[i], title })
-  const asset = key => studio.menu.find(m => m.id === 'studio-' + key)
-  const group = (id, title, icon, children) => ({ id, title, icon, children })
+  const entry = (module, title, i = 0) => { const item = module?.menu?.[i]; return item ? { ...item, title } : null }
+  const asset = key => studio?.menu?.find(m => m.id === 'studio-' + key) || null
+  const group = (id, title, icon, children) => ({ id, title, icon, children: (children || []).filter(Boolean) })
   return [
     ...dashboardModule.menu,
     group('projects', '项目管理', 'FolderChecked', [
@@ -75,7 +75,7 @@ export function collectAllMenus() {
       entry(projectModule, '项目文件', 1),
       ...knowledgeModule.menu,
     ]),
-    group('req-library', '需求管理', 'Tickets', requirementModule.menu),
+    group('req-library', '需求管理', 'Tickets', requirementModule.menu || []),
     group('case-library', '用例管理', 'DocumentChecked', [
       entry(caseCenter, '用例列表'),
       caseCenter.review,
@@ -99,9 +99,10 @@ export function collectAllMenus() {
       entry(functionModule, '动态函数'),
       asset('mock-service'),
     ]),
-    { ...systemModule.menu[0], children: [systemModule.menu[0].children[0], asset('node'), ...systemModule.menu[0].children.slice(1)] },
-    ...personalModule.menu,
+    systemModule.menu?.[0] ? { ...systemModule.menu[0], children: [ ...(systemModule.menu[0].children || []), asset('node') ].filter(Boolean) } : null,
+    ...(personalModule.menu || []),
   ]
 }
 
 export { dashboardModule, systemModule, personalModule, projectModule, knowledgeModule, environmentModule, functionModule, automationFlowLinearModule, automationPlanModule, automationReportModule, manualTestcaseSyncModule, chatModule, modelCenterModule, promptCenterModule, skillCenterModule, mcpCenterModule, agentCenterModule, agentSessionModule }
+
