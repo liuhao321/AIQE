@@ -15,7 +15,7 @@ def current(db,user,project_id):
     rows=[r for r in visible(db,user) if r['id']==project_id]
     if not rows: raise NotFound('项目不存在或无权限')
     return rows[0]
-def authorize(db,user,project_id,manage=False):
+def authorize(db,user,project_id,manage=False,write=False):
     row=current(db,user,project_id)
     if manage and not (admin(user) or row.get('role') in ('owner','admin')): raise Forbidden('无项目管理权限')
     return row

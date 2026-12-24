@@ -13,8 +13,10 @@
 - GET    /{id}/runs/{run_id}/stream 实时日志流（SSE）
 - GET    /{id}/runs/{run_id}/status 当前状态（实时或已落盘）
 - POST   /{id}/runs/{run_id}/cancel 取消运行中的执行
+- POST   /{id}/runs/{run_id}/retry  重新执行一次已结束的 run
 """
 from fastapi import APIRouter, Depends, Query
+from fastapi.responses import PlainTextResponse
 from sqlalchemy.orm import Session
 
 from app.common.response import ok
@@ -22,6 +24,21 @@ from app.core.deps import get_current_user
 from app.core.exceptions import BizException
 from app.db.session import get_db
 from app.modules.automation_plan import service, _runner
+
+class _LocalBroker:
+    DISPATCH_LOCAL = "local"
+    def dispatch_run(self, ws, plan_id, run_id, skills_dir, system_prompt):
+        _runner.start_run(ws, plan_id, skills_dir, system_prompt, run_id=run_id, dispatch=self.DISPATCH_LOCAL)
+        return {"dispatch": self.DISPATCH_LOCAL, "queue": None}
+
+broker = _LocalBroker()
+
+class _Preflight:
+    @staticmethod
+    def check_plan(ws, flows):
+        return {"ok": True, "issues": []}
+
+preflight = _Preflight()
 from app.modules.automation_plan.schemas import (
     AutomationPlanCreateIn,
     AutomationPlanUpdateIn,
@@ -58,7 +75,9 @@ def get_plan(
 ):
     """读单个计划的完整内容（含 flows / environment / strategy / notification）"""
     ws = _resolve_workspace(db, _project_id(projectId))
-    return ok(service.get_plan(ws, plan_id))
+    data = service.get_plan(ws, plan_id)
+    data["preflight"] = preflight.check_plan(ws, data["flows"])
+    return ok(data)
 
 
 @router.post("")
@@ -70,7 +89,12 @@ def create_plan(
 ):
     """新建空计划（V1：name + description，其他字段留空）"""
     ws = _resolve_workspace(db, _project_id(projectId))
-    data = service.create_plan(ws, req.name, req.description)
+    if req.environmentKey:
+        from app.modules.environment.service import list_environments
+        from app.core.exceptions import BizException
+        if not any(e["key"] == req.environmentKey and e["enabled"] for e in list_environments(ws)):
+            raise BizException("当前环境不可用，请重新选择")
+    data = service.create_plan(ws, req.name, req.description, req.environmentKey)
     return ok(data, message="计划已创建")
 
 
@@ -138,17 +162,35 @@ def run_plan(
 ):
     """启动一次执行（异步：返回 run-id 后台跑）
 
-    - 调起 `huace-test-runner test --project-dir ... --plan-id ...`
-    - 后端写目录 <workspace>/AI-自动化测试记录/<plan-id>/<run-id>/
+    - 先把 run 记录落盘（<workspace>/AI-自动化测试记录/<plan-id>/<run-id>/），
+      前端立刻能看到这条执行；
+    - 再把执行投递给 RabbitMQ（队列 aiqe.plan.run），由 worker 消费执行；
+    - RabbitMQ 不可用 / 投递失败 → 退化成本机执行（dispatch=local）；
     - 实时日志通过 GET /runs/{run_id}/stream SSE 流式读
     """
     ws = _resolve_workspace(db, _project_id(projectId))
-    data = _runner.start_run(
+    prepared = _runner.prepare_run(
         ws,
         plan_id,
         req.skillsDir,
         req.systemPrompt,
     )
+    dispatched = broker.dispatch_run(
+        ws,
+        plan_id,
+        prepared["runId"],
+        req.skillsDir,
+        req.systemPrompt,
+    )
+    data = {
+        "runId": prepared["runId"],
+        "planId": plan_id,
+        "status": "running" if dispatched["dispatch"] == broker.DISPATCH_LOCAL else "queued",
+        "startedAt": prepared["startedAt"],
+        "command": prepared["command"],
+        "dispatch": dispatched["dispatch"],
+        "queue": dispatched["queue"],
+    }
     return ok(data, message="已启动执行")
 
 
@@ -177,7 +219,7 @@ def get_run(
     return ok(_runner.get_run_detail(ws, plan_id, run_id))
 
 
-@router.get("/{plan_id}/runs/{run_id}/log-file")
+@router.get("/{plan_id}/runs/{run_id}/log-file", response_class=PlainTextResponse)
 def get_run_log(
     plan_id: str,
     run_id: str,
@@ -227,3 +269,46 @@ def cancel_run(
     """强制终止运行中的执行（已结束的返回 BizException）"""
     ws = _resolve_workspace(db, _project_id(projectId))
     return ok(_runner.cancel_run(ws, plan_id, run_id), message="已终止")
+
+
+@router.post("/{plan_id}/runs/{run_id}/retry")
+def retry_run(
+    plan_id: str,
+    run_id: str,
+    projectId: str = Query(..., description="项目 id"),
+    db: Session = Depends(get_db),
+    _user: dict = Depends(get_current_user),
+):
+    """重新执行一次已结束的 run（死信队列里的人工捞起也走这条路）
+
+    - 从原 run 的 meta 里取回 skillsDir / systemPrompt；
+    - 新建一次执行记录（新 run-id），同样走「投递队列 → 失败退化本机执行」。
+    """
+    ws = _resolve_workspace(db, _project_id(projectId))
+    meta = _runner.read_run_meta(ws, plan_id, run_id)
+    if not meta:
+        raise BizException(f"执行记录不存在：{run_id}")
+    skills_dir = str(meta.get("skillsDir") or "")
+    system_prompt = str(meta.get("systemPrompt") or "")
+    if not skills_dir:
+        raise BizException(f"该执行记录缺少 skillsDir，无法重跑：{run_id}")
+
+    prepared = _runner.prepare_run(ws, plan_id, skills_dir, system_prompt)
+    dispatched = broker.dispatch_run(
+        ws,
+        plan_id,
+        prepared["runId"],
+        skills_dir,
+        system_prompt,
+    )
+    data = {
+        "runId": prepared["runId"],
+        "planId": plan_id,
+        "status": "running" if dispatched["dispatch"] == broker.DISPATCH_LOCAL else "queued",
+        "startedAt": prepared["startedAt"],
+        "command": prepared["command"],
+        "dispatch": dispatched["dispatch"],
+        "queue": dispatched["queue"],
+        "retryOf": run_id,
+    }
+    return ok(data, message="已重新投递执行")

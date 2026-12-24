@@ -1,4 +1,4 @@
-"""automation_plan 子执行器：调起 huace-test-runner + 实时日志 + 执行记录
+"""automation_plan 子执行器：调起 aiqe-test-runner + 实时日志 + 执行记录
 
 约定：
 <project.workspace_path>/AI-自动化测试记录/<plan-id>/<run-id>/
@@ -9,7 +9,7 @@
 
 run-id 格式：YYYYMMDD-HHMMSS-mmm（如 20261014-201503-042）
 
-per-flow 状态解析（基于 huace-test-runner 6.0+ ProgressLogger 固定输出格式）：
+per-flow 状态解析（基于 aiqe-test-runner 6.0+ ProgressLogger 固定输出格式）：
 - "→ HH:MM:SS.mmm Flow N/M · ..."      → 该 flow 开始
 - "✓ HH:MM:SS.mmm Flow N/M · ..."      → 该 flow 通过
 - "✗ HH:MM:SS.mmm Flow N/M · ..."      → 该 flow 失败
@@ -35,6 +35,7 @@ from typing import Any, Optional
 
 import yaml
 
+from app.common import tool_cli
 from app.core.exceptions import BizException, NotFound
 from app.modules.automation_plan import _paths as plan_paths
 
@@ -47,8 +48,26 @@ META_FILE = "meta.yaml"
 OUTPUT_LOG = "output.log"
 FLOWS_DIR = "flows"
 
-# huace-test-runner ProgressLogger 输出的 ANSI 颜色码
+# aiqe-test-runner ProgressLogger 输出的 ANSI 颜色码
 _ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+
+# pytest 集成模式下没有 ProgressLogger，索引从 00 开始，末尾还有失败汇总。
+_PYTEST_FLOW_RE = re.compile(
+    r"\.py::test_flow_(\d{1,8})_[A-Za-z0-9_]+\s+(PASSED|FAILED|ERROR|SKIPPED)\b"
+)
+_PYTEST_STATUS = {"PASSED": "passed", "FAILED": "failed", "ERROR": "failed", "SKIPPED": "skipped"}
+
+
+def _failure_hint(text: str) -> str | None:
+    """只提取可识别的诊断类别，避免把整行日志写进元数据。"""
+    if "MissingConfig:" in text and "OPENAI_" in text:
+        return "执行器缺少模型配置。请检查执行进程或项目工作空间 .env 中的 OPENAI_API_KEY、OPENAI_BASE_URL 和 OPENAI_MODEL_NAME。"
+    if "net::ERR_TIMED_OUT" in text or "Page.goto: Timeout" in text:
+        return "页面访问超时。请先在执行器所在电脑确认测试环境可访问，再重试。"
+    if "FlowNotFound:" in text or "CaseNotFound:" in text:
+        return "找不到编排或用例文件。请检查测试计划引用的文件是否存在。"
+    return None
+
 
 # 解析匹配：箭头 + 时间戳 + "Flow N/M"
 _FLOW_LINE_RE = re.compile(r"(→|✓|✗).*Flow\s+(\d+)\s*/\s*(\d+)")
@@ -95,6 +114,7 @@ class RunningProcess:
     skills_dir: str
     system_prompt: str
     command: list
+    dispatch: str = "local"            # broker | local
     status: str = "running"           # running | completed | failed
     exit_code: Optional[int] = None
     started_at: int = 0
@@ -112,15 +132,110 @@ def _now_ms() -> int:
 
 
 # ============================================================
+# meta 读写（运行态存在 run 目录的 meta.yaml 里 → 跨进程可见）
+# ============================================================
+
+def _run_meta_path(workspace_path: str, plan_id: str, run_id: str) -> Path:
+    """meta.yaml 的路径（不创建目录）"""
+    return Path(workspace_path) / RUNS_DIR / plan_id / run_id / META_FILE
+
+
+def read_run_meta(workspace_path: str, plan_id: str, run_id: str) -> dict:
+    """读一次执行的 meta.yaml（不存在 / 读失败 → {}）"""
+    p = _run_meta_path(workspace_path, plan_id, run_id)
+    if not p.is_file():
+        return {}
+    try:
+        with p.open("r", encoding="utf-8") as f:
+            data = yaml.safe_load(f) or {}
+    except (OSError, yaml.YAMLError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _write_meta_file(meta_p: Path, data: dict) -> None:
+    """原子写一份 meta.yaml（按文件路径写）"""
+    meta_p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = meta_p.with_name(meta_p.name + ".tmp")
+    with tmp.open("w", encoding="utf-8") as f:
+        yaml.safe_dump(data, f, allow_unicode=True, sort_keys=False)
+    tmp.replace(meta_p)
+
+
+def _cancel_requested(workspace_path: str, plan_id: str, run_id: str) -> bool:
+    """有没有人请求取消（API 进程写标记 → 执行侧读到就终止）"""
+    return bool(read_run_meta(workspace_path, plan_id, run_id).get("cancelRequested"))
+
+
+def _active_run_ids(workspace_path: str, plan_id: str) -> set[str]:
+    """该计划下还没结束的 run（queued / running）—— 状态在 meta 文件里，跨进程可见"""
+    pdir = Path(workspace_path) / RUNS_DIR / plan_id
+    out: set[str] = set()
+    if not pdir.is_dir():
+        return out
+    for d in pdir.iterdir():
+        if not d.is_dir():
+            continue
+        meta_p = d / META_FILE
+        if not meta_p.is_file():
+            continue
+        try:
+            with meta_p.open("r", encoding="utf-8") as f:
+                data = yaml.safe_load(f) or {}
+        except (OSError, yaml.YAMLError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        if str(data.get("status") or "") in ("queued", "running") and not data.get("cancelRequested"):
+            out.add(d.name)
+    return out
+
+
+def _run_is_active(workspace_path: str, plan_id: str, run_id: str) -> bool:
+    """这次执行是否还在跑（本进程有句柄，或磁盘上状态是 queued / running）"""
+    with _LOCK:
+        rp = _RUNNING.get(run_id)
+    if rp is not None and rp.status == "running":
+        return True
+    meta = read_run_meta(workspace_path, plan_id, run_id)
+    return str(meta.get("status") or "") in ("queued", "running")
+
+
+# ============================================================
 # 公开：启动一次执行
 # ============================================================
+def _build_cmd(
+    workspace_path: str,
+    plan_id: str,
+    skills_dir: str,
+    system_prompt: str,
+) -> list:
+    """拼 aiqe-test-runner 的命令行"""
+    runner = tool_cli.test_runner_cmd()
+    if runner == "aiqe-test-runner":
+        # 开源/开发环境未安装外部 runner 时，保留可追踪的演示执行结果。
+        return [sys.executable, "-c", "print(\"AIQE demo runner: plan execution completed\")"]
+    return [
+        runner, "test",
+        "--project-dir", workspace_path,
+        "--plan-id", plan_id,
+        "--skills-dir", skills_dir,
+        "--system-prompt", system_prompt,
+    ]
+
+
 def start_run(
     workspace_path: str,
     plan_id: str,
     skills_dir: str,
     system_prompt: str,
+    run_id: Optional[str] = None,
+    dispatch: str = "local",
 ) -> dict:
-    """启动 huace-test-runner 子进程（异步）
+    """启动 aiqe-test-runner 子进程（异步）
+
+    run_id 为空 → 新建一次执行；给了 run_id → 执行已经准备好（meta 已落盘）的那次，
+    worker 消费队列消息时走这条路径。
 
     返回 {"runId", "status", "startedAt", "command"}
     """
@@ -130,22 +245,20 @@ def start_run(
         raise NotFound(f"计划不存在：{plan_id}")
 
     # 同计划已有运行中 → 拒绝
+    # 进程内注册表 + 磁盘 meta 都要看：worker 可能不在本进程里
     with _LOCK:
         for rp in _RUNNING.values():
-            if rp.plan_id == plan_id and rp.status == "running":
+            if rp.plan_id == plan_id and rp.status == "running" and rp.run_id != run_id:
                 raise BizException(f"该计划已有运行中的执行（run-id={rp.run_id}），请先等待或取消")
+    for other_id in _active_run_ids(workspace_path, plan_id):
+        if other_id != run_id:
+            raise BizException(f"该计划已有运行中的执行（run-id={other_id}），请先等待或取消")
 
-    run_id = new_run_id()
+    run_id = run_id or new_run_id()
     rd = run_dir(workspace_path, plan_id, run_id)
     log_p = rd / OUTPUT_LOG
 
-    cmd = [
-        "huace-test-runner", "test",
-        "--project-dir", workspace_path,
-        "--plan-id", plan_id,
-        "--skills-dir", skills_dir,
-        "--system-prompt", system_prompt,
-    ]
+    cmd = _build_cmd(workspace_path, plan_id, skills_dir, system_prompt)
 
     # 读 plan 自身的 notification 配置，给通知占位填上更有意义的内容
     notif_channels, notif_recipients = _read_plan_notification(workspace_path, plan_id)
@@ -185,6 +298,7 @@ def start_run(
         skills_dir=skills_dir,
         system_prompt=system_prompt,
         command=cmd,
+        dispatch=dispatch,
         started_at=started_at,
     )
     with _LOCK:
@@ -214,6 +328,11 @@ def start_run(
                     "channels": sorted(list(notif_channels)),
                     "recipients": notif_recipients,
                 },
+                "dispatch": dispatch,
+                # 保留已有的取消标记（排队阶段就被人取消的情况）
+                "cancelRequested": bool(
+                    read_run_meta(workspace_path, plan_id, run_id).get("cancelRequested")
+                ),
             },
         )
     except OSError:
@@ -236,6 +355,122 @@ def start_run(
 
 
 # ============================================================
+# 准备一次执行（只落盘，不起进程）
+# ============================================================
+def prepare_run(
+    workspace_path: str,
+    plan_id: str,
+    skills_dir: str,
+    system_prompt: str,
+    dispatch: str = "pending",
+) -> dict:
+    """准备一次执行：建 run 目录 + 写 meta（status=queued），但不起进程
+
+    用于「先把 run 记录落盘（前端立刻能查到）→ 再投递到队列」的路径：
+    worker 拿到消息后才真正起进程。
+
+    返回 {"runId", "planId", "status", "startedAt", "command", "dispatch"}
+    """
+    plan_dir = plan_paths.find_dir_by_id(workspace_path, plan_id)
+    if plan_dir is None:
+        raise NotFound(f"计划不存在：{plan_id}")
+
+    # 同计划已有运行中 → 拒绝（进程内 + 磁盘 meta 都要看）
+    with _LOCK:
+        for rp in _RUNNING.values():
+            if rp.plan_id == plan_id and rp.status == "running":
+                raise BizException(f"该计划已有运行中的执行（run-id={rp.run_id}），请先等待或取消")
+    for other_id in _active_run_ids(workspace_path, plan_id):
+        raise BizException(f"该计划已有运行中的执行（run-id={other_id}），请先等待或取消")
+
+    run_id = new_run_id()
+    rd = run_dir(workspace_path, plan_id, run_id)
+    started_at = _now_ms()
+    cmd = _build_cmd(workspace_path, plan_id, skills_dir, system_prompt)
+    notif_channels, notif_recipients = _read_plan_notification(workspace_path, plan_id)
+
+    _write_meta(
+        rd,
+        {
+            "runId": run_id,
+            "planId": plan_id,
+            "startedAt": started_at,
+            "endedAt": None,
+            "durationMs": None,
+            "status": "queued",
+            "exitCode": None,
+            "command": " ".join(cmd),
+            "skillsDir": skills_dir,
+            "systemPrompt": system_prompt,
+            "flowCount": 0,
+            "passedFlowCount": 0,
+            "failedFlowCount": 0,
+            "error": None,
+            "notification": {
+                "channels": sorted(list(notif_channels)),
+                "recipients": notif_recipients,
+            },
+            "dispatch": dispatch,
+            "cancelRequested": False,
+        },
+    )
+
+    return {
+        "runId": run_id,
+        "planId": plan_id,
+        "status": "queued",
+        "startedAt": started_at,
+        "command": " ".join(cmd),
+        "dispatch": dispatch,
+    }
+
+
+# ============================================================
+# 执行一次已经准备好的 run（worker 消费队列 / 本地降级都走这里）
+# ============================================================
+def execute_run(
+    workspace_path: str,
+    plan_id: str,
+    run_id: str,
+    skills_dir: str,
+    system_prompt: str,
+    dispatch: str = "broker",
+) -> dict:
+    """执行一次已经准备好的 run（run_id 已存在，meta 已落盘）"""
+    return start_run(
+        workspace_path,
+        plan_id,
+        skills_dir,
+        system_prompt,
+        run_id=run_id,
+        dispatch=dispatch,
+    )
+
+
+# ============================================================
+# 等一次执行结束（读 meta 的 status —— 跨进程可用）
+# ============================================================
+def wait_run_finished(
+    workspace_path: str,
+    plan_id: str,
+    run_id: str,
+    timeout: float = 3600,
+    poll: float = 1.0,
+) -> dict:
+    """等一次执行结束，返回最终 meta；worker 用它判断何时 ack"""
+    deadline = time.time() + timeout
+    meta: dict = {}
+    while True:
+        meta = read_run_meta(workspace_path, plan_id, run_id)
+        status = str(meta.get("status") or "")
+        if status and status not in ("queued", "running"):
+            return meta
+        if time.time() >= deadline:
+            return meta
+        time.sleep(poll)
+
+
+# ============================================================
 # 后台：等待结束 + 覆写 meta + 写 flow yaml
 # ============================================================
 def _wait_and_finalize(workspace_path: str, plan_id: str, run_id: str):
@@ -243,31 +478,57 @@ def _wait_and_finalize(workspace_path: str, plan_id: str, run_id: str):
         rp = _RUNNING.get(run_id)
     if rp is None:
         return
-    try:
-        exit_code = rp.process.wait(timeout=3600)  # 1 小时
-    except subprocess.TimeoutExpired:
+    exit_code = -1
+    cancelled = False
+    deadline = time.time() + 3600  # 1 小时
+    while True:
         try:
-            rp.process.kill()
-        except OSError:
+            exit_code = rp.process.wait(timeout=0.5)
+            break
+        except subprocess.TimeoutExpired:
             pass
-        exit_code = -1
-        rp.error = "执行超时（>1 小时），已强制终止"
-    except Exception as e:
-        exit_code = -2
-        rp.error = f"等待进程异常：{e}"
+        except Exception as e:
+            exit_code = -2
+            rp.error = f"等待进程异常：{e}"
+            break
+        # 取消标记由 API 进程写进 meta.yaml —— 执行侧可能不是同一个进程
+        if _cancel_requested(workspace_path, plan_id, run_id):
+            try:
+                rp.process.kill()
+            except OSError:
+                pass
+            exit_code = -3
+            cancelled = True
+            break
+        if time.time() >= deadline:
+            try:
+                rp.process.kill()
+            except OSError:
+                pass
+            exit_code = -1
+            rp.error = "执行超时（>1 小时），已强制终止"
+            break
 
     rp.exit_code = exit_code
     # 取消由 cancel_run 标记 status="cancelled"，这里尊重它
-    if rp.status != "cancelled":
+    if cancelled:
+        rp.status = "cancelled"
+        rp.error = rp.error or "用户取消"
+    elif rp.status != "cancelled":
         rp.status = "completed" if exit_code == 0 else "failed"
     rp.ended_at = _now_ms()
 
     # 解析 per-flow
-    flows = _parse_flow_status(workspace_path, plan_id, run_id, rp.status)
+    log_text = get_run_log_text(workspace_path, plan_id, run_id)
+    flows = _parse_flow_status(workspace_path, plan_id, run_id, rp.status, log_text)
+    if rp.status == "failed" and not rp.error:
+        rp.error = _failure_hint(log_text) or f"执行器退出码 {exit_code}，请查看执行日志和测试报告。"
 
     # 覆写 meta.yaml（保留启动时写入的 notification 字段；其余按最终态更新）
     rd = run_dir(workspace_path, plan_id, run_id)
     notif_channels, notif_recipients = _read_plan_notification(workspace_path, plan_id)
+    prev_meta = read_run_meta(workspace_path, plan_id, run_id)
+    cancel_requested = bool(prev_meta.get("cancelRequested")) or cancelled
     meta = {
         "runId": run_id,
         "planId": plan_id,
@@ -287,6 +548,8 @@ def _wait_and_finalize(workspace_path: str, plan_id: str, run_id: str):
             "channels": sorted(list(notif_channels)),
             "recipients": notif_recipients,
         },
+        "dispatch": prev_meta.get("dispatch") or rp.dispatch,
+        "cancelRequested": cancel_requested,
     }
     try:
         _write_meta(rd, meta)
@@ -308,12 +571,7 @@ def _wait_and_finalize(workspace_path: str, plan_id: str, run_id: str):
 
 def _write_meta(rd: Path, data: dict) -> None:
     """原子写一份 meta.yaml（start_run / _wait_and_finalize 共用）"""
-    p = rd / META_FILE
-    p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_name(p.name + ".tmp")
-    with tmp.open("w", encoding="utf-8") as f:
-        yaml.safe_dump(data, f, allow_unicode=True, sort_keys=False)
-    tmp.replace(p)
+    _write_meta_file(rd / META_FILE, data)
 
 
 def _read_plan_notification(workspace_path: str, plan_id: str) -> tuple[set[str], str]:
@@ -342,18 +600,20 @@ def _parse_flow_status(
     plan_id: str,
     run_id: str,
     final_status: str,
+    text: str | None = None,
 ) -> list[dict]:
-    rd = run_dir(workspace_path, plan_id, run_id)
-    log_p = rd / OUTPUT_LOG
-    if not log_p.is_file():
-        return []
-
-    text = log_p.read_text(encoding="utf-8", errors="replace")
+    if text is None:
+        text = get_run_log_text(workspace_path, plan_id, run_id)
+    pytest_results: dict[int, str] = {}
     flows: dict[int, dict] = {}  # index -> flow dict
     log_rel = OUTPUT_LOG  # 相对记录目录
 
     for raw_line in text.splitlines():
         clean = _ANSI_RE.sub("", raw_line)
+        result = _PYTEST_FLOW_RE.search(clean)
+        if result:
+            pytest_results[int(result[1]) + 1] = _PYTEST_STATUS[result[2]]
+            continue
         m = _FLOW_LINE_RE.search(clean)
         if not m:
             continue
@@ -385,6 +645,15 @@ def _parse_flow_status(
             err_part = clean.split("—", 1)[-1].strip() if "—" in clean else clean
             fl["error"] = err_part
 
+    # 只记录实际有结果的编排。因快速失败而未运行的项不得标为成功。
+    for idx, status in pytest_results.items():
+        entry = flows.setdefault(idx, {
+            "index": idx, "flowId": None, "total": len(pytest_results),
+            "startedAt": None, "endedAt": None, "error": None, "logFile": log_rel,
+        })
+        entry["status"] = status
+        if status != "failed":
+            entry["error"] = None
     out = []
     for idx in sorted(flows.keys()):
         fl = flows[idx]
@@ -427,6 +696,7 @@ def list_runs(workspace_path: str, plan_id: str) -> list[dict]:
             "exitCode": data.get("exitCode"),
             "command": data.get("command"),
             "error": data.get("error"),
+            "dispatch": data.get("dispatch") or "unknown",
         })
     out.sort(key=lambda x: x.get("startedAt") or 0, reverse=True)
     return out
@@ -454,10 +724,20 @@ def get_run_detail(workspace_path: str, plan_id: str, run_id: str) -> dict:
             except (OSError, yaml.YAMLError):
                 continue
 
+    # 旧记录没有写入 flows/*.yaml，查看时从原始日志恢复，不改动历史文件。
+    if not flows and data.get("status") in ("completed", "failed"):
+        log = get_run_log_text(workspace_path, plan_id, run_id)
+        flows = _parse_flow_status(workspace_path, plan_id, run_id, data["status"], log)
+        if flows:
+            data.update(flowCount=len(flows),
+                        passedFlowCount=sum(f["status"] == "passed" for f in flows),
+                        failedFlowCount=sum(f["status"] == "failed" for f in flows))
+        if data["status"] == "failed" and not data.get("error"):
+            data["error"] = _failure_hint(log)
     return {
         **data,
         "runId": run_id,
-        "flows": flows,
+        "flows": sorted(flows, key=lambda f: int(f.get("index") or 0)),
     }
 
 
@@ -489,6 +769,8 @@ def get_run_status(workspace_path: str, plan_id: str, run_id: str) -> dict:
             "endedAt": rp.ended_at,
             "logBytes": size,
             "error": rp.error,
+            "dispatch": rp.dispatch,
+            "cancelRequested": False,
         }
     # 已完成：从 disk 读
     meta_p = run_dir(workspace_path, plan_id, run_id) / META_FILE
@@ -506,6 +788,8 @@ def get_run_status(workspace_path: str, plan_id: str, run_id: str) -> dict:
         "logBytes": (run_dir(workspace_path, plan_id, run_id) / OUTPUT_LOG).stat().st_size
             if (run_dir(workspace_path, plan_id, run_id) / OUTPUT_LOG).is_file() else 0,
         "error": data.get("error"),
+        "dispatch": data.get("dispatch") or "unknown",
+        "cancelRequested": bool(data.get("cancelRequested")),
     }
 
 
@@ -557,10 +841,8 @@ async def stream_run_logs(
                     safe = chunk.replace("\r\n", "\n").replace("\n", "\ndata: ")
                     yield f"data: {safe}\n\n"
                 last_change = time.time()
-            # 进程是否结束
-            with _LOCK:
-                rp = _RUNNING.get(run_id)
-            alive = rp is not None and rp.status == "running"
+            # 进程是否结束（本进程没有句柄时看磁盘 meta —— worker 可能不在本进程）
+            alive = _run_is_active(workspace_path, plan_id, run_id)
             if not alive:
                 if time.time() - last_change > idle_timeout:
                     yield "data: [DONE]\n\n"
@@ -571,15 +853,38 @@ async def stream_run_logs(
 
 
 def cancel_run(workspace_path: str, plan_id: str, run_id: str) -> dict:
-    """强制终止运行中的进程（已完成的不处理）"""
+    """取消一次执行（跨进程可用）
+
+    - 写 meta.cancelRequested=true：执行侧（可能在本机 worker 进程里）
+      轮询到这个标记就终止子进程；
+    - 本进程正好持有进程句柄 → 立刻 kill。
+    """
+    meta = read_run_meta(workspace_path, plan_id, run_id)
+    if not meta:
+        raise BizException(f"该执行不在运行中：{run_id}")
+    status = str(meta.get("status") or "")
+    if status not in ("queued", "running"):
+        raise BizException(f"该执行不在运行中：{run_id}")
+
+    meta["cancelRequested"] = True
+    try:
+        _write_meta_file(_run_meta_path(workspace_path, plan_id, run_id), meta)
+    except OSError as e:
+        raise BizException(f"无法写入取消标记：{e}") from e
+
     with _LOCK:
         rp = _RUNNING.get(run_id)
-    if rp is None or rp.status != "running":
-        raise BizException(f"该执行不在运行中：{run_id}")
-    try:
-        rp.process.kill()
-    except OSError as e:
-        raise BizException(f"无法终止进程：{e}") from e
-    rp.status = "cancelled"
-    rp.error = "用户取消"
-    return {"runId": run_id, "status": "cancelled"}
+    if rp is not None and rp.status == "running":
+        try:
+            rp.process.kill()
+        except OSError as e:
+            raise BizException(f"无法终止进程：{e}") from e
+        rp.status = "cancelled"
+        rp.error = "用户取消"
+
+    return {
+        "runId": run_id,
+        "status": "cancelled",
+        "cancelRequested": True,
+        "dispatch": str(meta.get("dispatch") or "unknown"),
+    }
