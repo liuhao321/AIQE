@@ -61,48 +61,25 @@ export function collectAllRoutes() {
 
 /** 复用模块的路由声明，分组只负责导航。 */
 export function collectAllMenus() {
-  const entry = (module, title, i = 0) => { const item = module?.menu?.[i]; return item ? { ...item, title } : null }
-  const asset = key => studio?.menu?.find(m => m.id === 'studio-' + key) || null
+  const item = (id, title, path, name = 'Workspace', icon = 'Document') => ({ id, title, path, name, icon })
+  const entry = (module, title, i = 0) => { const value = module?.menu?.[i]; return value ? { ...value, title } : null }
   const group = (id, title, icon, children) => ({ id, title, icon, children: (children || []).filter(Boolean) })
   return [
-    ...dashboardModule.menu,
-    group('projects', '项目管理', 'FolderChecked', [
-      entry(projectModule, '项目列表'),
-      entry(environmentModule, '环境与变量'),
-      ...projectModule.extra,
-    ]),
-    group('assets', '工作空间', 'FolderOpened', [
-      entry(projectModule, '项目文件', 1),
-      ...knowledgeModule.menu,
-    ]),
-    group('req-library', '需求管理', 'Tickets', requirementModule.menu || []),
-    group('case-library', '用例管理', 'DocumentChecked', [
-      entry(caseCenter, '用例列表'),
-      caseCenter.review,
-    ]),
-    group('web-automation', 'WEB 自动化', 'Monitor', webAutomationModule.children),
-    group('api-automation', 'API 自动化', 'Connection', [
-      webAutomationModule.apiRecording, entry(caseCenter,'接口管理',3), asset('api-fragments'), asset('api-cases'),
-    ]),
-    group('app-automation', 'APP 自动化', 'Iphone', [
-      asset('app-snap'), asset('app-elements'), asset('app-fragments'), entry(caseCenter,'自动化用例',2),asset('devices'),
-    ]),
-    group('execution', '测试执行', 'VideoPlay', [
-      asset('scenarios'),
-      { id: 'execution-plan', name: 'AutomationPlan', title: '测试计划', icon: 'Calendar', path: '/workspace/automation-plan' },
-      asset('runs'),
-      { id: 'execution-report', name: 'AutomationReport', title: '测试报告', icon: 'Document', path: '/workspace/automation-report' },
-    ]),
-    group('database','数据库管理','Coin',[entry(databaseModule,'SQL 查询'),asset('favorite')]),
-    group('toolbox', '测试工具', 'Tools', [
-      asset('dataset'), entry(toolsModule, '数据转换'),
-      entry(functionModule, '动态函数'),
-      asset('mock-service'),
-    ]),
-    systemModule.menu?.[0] ? { ...systemModule.menu[0], children: [ ...(systemModule.menu[0].children || []), asset('node') ].filter(Boolean) } : null,
+    ...(dashboardModule.menu || []),
+    group('projects', '项目管理', 'FolderChecked', [entry(projectModule, '项目列表'), entry(environmentModule, '环境与变量')]),
+    group('assets', '工作空间', 'FolderOpened', [entry(projectModule, '项目文件', 1), ...(knowledgeModule.menu || [])]),
+    group('req-library', '需求管理', 'Tickets', [item('requirements','需求列表','/requirements','Requirements','Tickets'), item('requirement-review','需求评审','/requirements/review','RequirementReview','DocumentChecked')]),
+    group('case-library', '用例管理', 'DocumentChecked', [item('case-list','用例列表','/requirements','Requirements','Document'), item('case-review','用例评审','/requirements/review','RequirementReview','DocumentChecked')]),
+    group('web-automation', 'WEB 自动化', 'Monitor', [item('web-collection','页面采集','/automation/web/collection','PageCollection','VideoCamera'), item('web-browser','浏览器管理','/automation/web/browser','BrowserManagement','Monitor'), item('web-cases','用例管理','/requirements','Requirements','Document'), item('web-flow','流程编排','/workspace/automation-flow-linear','AutomationFlowLinear','Operation'), item('web-plan','测试计划','/workspace/automation-plan','AutomationPlan','Calendar'), item('web-report','测试报告','/workspace/automation-report','AutomationReport','Document')]),
+    group('api-automation', 'API 自动化', 'Connection', [item('api-recording','接口录制','/automation/api/recording','ApiRecording','VideoCamera'), item('api-cases','接口用例','/requirements','Requirements','Document'), item('api-flow','流程编排','/workspace/automation-flow-linear','AutomationFlowLinear','Operation')]),
+    group('app-automation', 'APP 自动化', 'Iphone', [item('app-recording','页面采集','/automation/app/collection','AppCollection','VideoCamera'), item('app-devices','设备管理','/automation/app/devices','AppDevices','Iphone'), item('app-cases','自动化用例','/requirements','Requirements','Document')]),
+    group('execution', '测试执行', 'VideoPlay', [item('execution-flow','流程编排','/workspace/automation-flow-linear','AutomationFlowLinear','Operation'), item('execution-plan','测试计划','/workspace/automation-plan','AutomationPlan','Calendar'), item('execution-report','测试报告','/workspace/automation-report','AutomationReport','Document')]),
+    group('database', '数据库管理', 'Coin', [item('database-query','SQL 查询','/function','Function','Coin'), item('database-favorite','收藏查询','/function','Function','Star')]),
+    group('toolbox', '测试工具', 'Tools', [item('tool-data','数据转换','/function','Function','Tools'), item('tool-function','动态函数','/function','Function','MagicStick'), item('tool-mock','Mock 服务','/function','Function','Connection')]),
+    systemModule.menu?.[0] ? { ...systemModule.menu[0], children: [...(systemModule.menu[0].children || [])] } : null,
     ...(personalModule.menu || []),
-  ]
+  ].filter(Boolean)
 }
-
 export { dashboardModule, systemModule, personalModule, projectModule, knowledgeModule, environmentModule, functionModule, automationFlowLinearModule, automationPlanModule, automationReportModule, manualTestcaseSyncModule, chatModule, modelCenterModule, promptCenterModule, skillCenterModule, mcpCenterModule, agentCenterModule, agentSessionModule }
+
 
