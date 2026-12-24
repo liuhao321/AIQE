@@ -3,6 +3,11 @@
  * 新增模块 = 新建目录 + 在这里加一行
  * ============================================================ */
 
+import studio from './studio/routes.js'
+import caseCenter from './case-center/routes.js'
+import databaseModule from './database-query/routes.js'
+import toolsModule from './test-tools/routes.js'
+import requirementModule from './requirement/routes.js'
 import dashboardModule from './dashboard/routes.js'
 // import menuExampleModule from './menu-example/routes.js'  // 暂时注释：不显示在菜单
 import systemModule from './system/routes.js'
@@ -22,13 +27,16 @@ import skillCenterModule from './skill-center/routes.js'
 import mcpCenterModule from './mcp-center/routes.js'
 import agentCenterModule from './agent-center/routes.js'
 import agentSessionModule from './agent-session/routes.js'
+import webAutomationModule from './web-automation/routes.js'
 
 // 注册所有模块（按菜单显示顺序）
 const modules = [
+  studio, caseCenter, webAutomationModule, databaseModule, toolsModule,
   dashboardModule,
+  requirementModule,
+  environmentModule,
   projectModule,
   knowledgeModule,
-  environmentModule,
   functionModule,
   automationFlowLinearModule,
   automationPlanModule,
@@ -51,37 +59,49 @@ export function collectAllRoutes() {
   return modules.flatMap(m => m.routes || [])
 }
 
-/** 隐藏菜单入口的模块（仅不在侧栏显示，路由保留可直连访问） */
-const HIDDEN_MENU_MODULES = ['chat', 'knowledge', 'model-center', 'prompt-center', 'skill-center', 'mcp-center', 'agent-center']
-
-/** "AI 自动化" 父级菜单收纳的模块（按注册顺序收进其子级） */
-const AI_GROUP_MODULE_NAMES = ['environment', 'function', 'automation-flow-linear', 'automation-plan', 'automation-report']
-
-/** 把所有模块的菜单拍平（用于侧栏渲染）；AI 相关模块统一收进 "AI 自动化" 二级菜单（默认展开） */
+/** 复用模块的路由声明，分组只负责导航。 */
 export function collectAllMenus() {
-  const menus = []
-  let aiGroupAdded = false
-  for (const m of modules) {
-    if (HIDDEN_MENU_MODULES.includes(m.name)) continue
-    if (AI_GROUP_MODULE_NAMES.includes(m.name)) {
-      if (!aiGroupAdded) {
-        aiGroupAdded = true
-        menus.push({
-          id: 'ai-automation',
-          name: 'AiAutomation',
-          title: 'AI 自动化',
-          icon: 'MagicStick',
-          path: '',   // 父级菜单无自身页面
-          children: modules
-            .filter(x => AI_GROUP_MODULE_NAMES.includes(x.name))
-            .flatMap(x => x.menu || []),
-        })
-      }
-      continue
-    }
-    menus.push(...(m.menu || []))
-  }
-  return menus
+  const entry = (module, title, i = 0) => ({ ...module.menu[i], title })
+  const asset = key => studio.menu.find(m => m.id === 'studio-' + key)
+  const group = (id, title, icon, children) => ({ id, title, icon, children })
+  return [
+    ...dashboardModule.menu,
+    group('projects', '项目管理', 'FolderChecked', [
+      entry(projectModule, '项目列表'),
+      entry(environmentModule, '环境与变量'),
+      ...projectModule.extra,
+    ]),
+    group('assets', '工作空间', 'FolderOpened', [
+      entry(projectModule, '项目文件', 1),
+      ...knowledgeModule.menu,
+    ]),
+    group('req-library', '需求管理', 'Tickets', requirementModule.menu),
+    group('case-library', '用例管理', 'DocumentChecked', [
+      entry(caseCenter, '用例列表'),
+      caseCenter.review,
+    ]),
+    group('web-automation', 'WEB 自动化', 'Monitor', webAutomationModule.children),
+    group('api-automation', 'API 自动化', 'Connection', [
+      webAutomationModule.apiRecording, entry(caseCenter,'接口管理',3), asset('api-fragments'), asset('api-cases'),
+    ]),
+    group('app-automation', 'APP 自动化', 'Iphone', [
+      asset('app-snap'), asset('app-elements'), asset('app-fragments'), entry(caseCenter,'自动化用例',2),asset('devices'),
+    ]),
+    group('execution', '测试执行', 'VideoPlay', [
+      asset('scenarios'),
+      { id: 'execution-plan', name: 'AutomationPlan', title: '测试计划', icon: 'Calendar', path: '/workspace/automation-plan' },
+      asset('runs'),
+      { id: 'execution-report', name: 'AutomationReport', title: '测试报告', icon: 'Document', path: '/workspace/automation-report' },
+    ]),
+    group('database','数据库管理','Coin',[entry(databaseModule,'SQL 查询'),asset('favorite')]),
+    group('toolbox', '测试工具', 'Tools', [
+      asset('dataset'), entry(toolsModule, '数据转换'),
+      entry(functionModule, '动态函数'),
+      asset('mock-service'),
+    ]),
+    { ...systemModule.menu[0], children: [systemModule.menu[0].children[0], asset('node'), ...systemModule.menu[0].children.slice(1)] },
+    ...personalModule.menu,
+  ]
 }
 
 export { dashboardModule, systemModule, personalModule, projectModule, knowledgeModule, environmentModule, functionModule, automationFlowLinearModule, automationPlanModule, automationReportModule, manualTestcaseSyncModule, chatModule, modelCenterModule, promptCenterModule, skillCenterModule, mcpCenterModule, agentCenterModule, agentSessionModule }

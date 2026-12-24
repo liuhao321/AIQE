@@ -50,10 +50,16 @@ _COLUMN_RENAMES: dict[str, dict[str, tuple[str, str]]] = {
 
 # 表 → 必须存在的列（列名 → 列定义）
 _REQUIRED_COLUMNS: dict[str, dict[str, str]] = {
+    "prompts": {
+        # 分类（需求 / 测试 / 自动化 / 数据与工具 ...）：前端按分类分组展示
+        "category": "VARCHAR(50) NOT NULL DEFAULT ''",
+    },
     "agent_configs": {
         "model_id": "VARCHAR(100) NOT NULL DEFAULT ''",
         "skills": "LONGTEXT NOT NULL",
         "mcp_clients": "LONGTEXT NOT NULL",
+        # 绑定的任务提示词（提示词中心里的名称列表，JSON 数组字符串）
+        "prompts": "LONGTEXT NOT NULL",
         "migration_pending": "TINYINT(1) NOT NULL DEFAULT 0",
         "engine_code": "VARCHAR(50) NOT NULL DEFAULT 'AgentScope'",
     },
@@ -91,7 +97,13 @@ def _existing_columns(cur, table: str) -> set[str]:
 def _migrate_columns(cur) -> list[str]:
     """补齐 / 改名列（保留数据），返回变更说明"""
     changes: list[str] = []
-    for table, renames in _COLUMN_RENAMES.items():
+    # 要处理的表 = 有改名规则的 + 只要求补列的（别漏掉后者）
+    tables = list(_COLUMN_RENAMES.keys())
+    for _t in _REQUIRED_COLUMNS:
+        if _t not in tables:
+            tables.append(_t)
+    for table in tables:
+        renames = _COLUMN_RENAMES.get(table, {})
         cols = _existing_columns(cur, table)
         if not cols:
             continue    # 表还没建 → 建表时会带上最新列定义
@@ -130,6 +142,12 @@ def ensure_schema() -> list[str]:
         return []
 
     stmts = _ddl_statements(sql_text)
+    # 库相关的语句**自己处理**：目标库是 settings.DB_NAME，
+    # 不能照抄 init_db.sql 里写死的库名 —— 否则测试库场景会去动生产库。
+    stmts = [
+        s for s in stmts
+        if not re.match(r"^\s*(USE|CREATE\s+DATABASE)\b", s, re.IGNORECASE)
+    ]
     if not stmts:
         return []
 
@@ -142,12 +160,17 @@ def ensure_schema() -> list[str]:
             port=settings.DB_PORT,
             user=settings.DB_USER,
             password=settings.DB_PASSWORD,
-            database=settings.DB_NAME,
             charset="utf8mb4",
             connect_timeout=10,
         )
         try:
             with conn.cursor() as cur:
+                # 目标库可能还不存在（测试库就是这种）→ 先建再切
+                cur.execute(
+                    f"CREATE DATABASE IF NOT EXISTS `{settings.DB_NAME}` "
+                    "DEFAULT CHARACTER SET utf8mb4 DEFAULT COLLATE utf8mb4_unicode_ci"
+                )
+                cur.execute(f"USE `{settings.DB_NAME}`")
                 existing = _existing_tables(cur)
                 for stmt in stmts:
                     m = _TABLE_RE.search(stmt)
@@ -170,3 +193,25 @@ def ensure_schema() -> list[str]:
     else:
         logger.info("[schema] 表结构完整，无需调整")
     return changes
+
+
+def ensure_default_model_config() -> None:
+    """修正历史种子中的 MiniMax 适配器配置，不覆盖用户自定义模型。"""
+    try:
+        conn = pymysql.connect(
+            host=settings.DB_HOST, port=settings.DB_PORT, user=settings.DB_USER,
+            password=settings.DB_PASSWORD, charset="utf8mb4", connect_timeout=10,
+            database=settings.DB_NAME,
+        )
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "UPDATE models SET provider=%s, base_url=%s "
+                    "WHERE is_default=1 AND model_code LIKE 'MiniMax%%'",
+                    ("minimax", "https://api.minimaxi.com/anthropic"),
+                )
+            conn.commit()
+        finally:
+            conn.close()
+    except Exception as e:
+        logger.warning("[model] 默认 MiniMax 配置校正失败（应用继续运行）：%s", e)

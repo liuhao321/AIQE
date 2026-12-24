@@ -24,20 +24,18 @@
       还没有账号？<router-link to="/register" class="text-primary">立即注册</router-link>
     </div>
 
-    <div class="auth-tip">
-      💡 演示账号：<strong>admin</strong> / 密码：<strong>123456</strong>
-    </div>
   </form>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { useRouter } from 'vue-router'
+import { useCurrentProjectStore } from '../../../stores/currentProject.js'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '../../../stores/auth.js'
 
 const router = useRouter()
-const route = useRoute()
+const project = useCurrentProjectStore()
 const auth = useAuthStore()
 const loading = ref(false)
 
@@ -49,25 +47,24 @@ onMounted(() => {
     form.value.username = remembered
     form.value.remember = true
   } else {
-    form.value.username = 'admin'
-    form.value.password = '123456'
+    form.value.username = ''
+    form.value.password = ''
   }
   if (auth.isLoggedIn) router.replace('/dashboard')
 })
 
-function onForgot() { ElMessage.info('请联系管理员重置密码（演示）') }
+function onForgot() { ElMessage.info('请联系管理员重置密码') }
 
 async function onSubmit() {
+  if (loading.value) return
+  loading.value = true
   const r = await auth.login({ username: form.value.username, password: form.value.password })
-  if (!r.ok) { ElMessage.error(r.message); return }
+  if (!r.ok) { loading.value = false; ElMessage.error(r.message); return }
   if (form.value.remember) localStorage.setItem('aiqe:remember-username', form.value.username)
   else localStorage.removeItem('aiqe:remember-username')
-  loading.value = true
-  ElMessage.success('登录成功，正在跳转…')
-  setTimeout(() => {
-    const redirect = route.query.redirect || '/dashboard'
-    router.replace(redirect)
-  }, 400)
+  project.reset()
+  await router.replace('/dashboard')
+  loading.value = false
 }
 </script>
 

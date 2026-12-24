@@ -25,7 +25,7 @@
           <div class="brand-feature">多维度报告输出</div>
         </slot>
       </div>
-      <div class="brand-footer"><span class="status-dot"></span>© 2026 AIQE Platform · v1.0.0-demo</div>
+      <div class="brand-footer"><span class="status-dot"></span>© 2026 AIQE Platform · v1.0.0</div>
     </aside>
 
     <!-- 右侧路由出口 -->

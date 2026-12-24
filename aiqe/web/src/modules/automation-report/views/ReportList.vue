@@ -20,7 +20,7 @@
          主视图：页头 + 左计划列表 + 右汇总+执行列表
          ============================================================ -->
     <template v-else>
-      <WorkspaceHeader title="AI-自动化测试报告">
+      <WorkspaceHeader title="测试报告">
         <template #desc>
           <div class="left-tip">
             <el-icon><InfoFilled /></el-icon>
@@ -85,7 +85,7 @@
         <!-- 未选计划 -->
         <el-empty
           v-if="!selectedPlanId"
-          description="请在左侧选择一个测试计划"
+          :description="missingReport ? '该计划还没有报告，请先完成一次执行' : '请在左侧选择一个测试计划'"
           :image-size="100"
         />
 
@@ -107,21 +107,21 @@
                 <div class="summary-card-sub">总执行</div>
               </div>
               <div class="summary-card summary-card-pass">
-                <div class="summary-card-label">全部通过率</div>
+                <div class="summary-card-label">用例通过率</div>
                 <div class="summary-card-value">{{ formatRate(selectedPlan?.passRate) }}</div>
                 <div class="summary-card-sub">按用例数加权</div>
               </div>
               <div class="summary-card summary-card-fail">
                 <div class="summary-card-label">失败率</div>
                 <div class="summary-card-value">{{ formatRate(selectedPlan?.failRate) }}</div>
-                <div class="summary-card-sub">含 failed + broken</div>
+                <div class="summary-card-sub">含执行中断</div>
               </div>
               <div class="summary-card summary-card-last">
                 <div class="summary-card-label">最近一次执行</div>
                 <div class="summary-card-value summary-card-value-small">
                   {{ formatExecId(selectedPlan?.lastExecutionAt) }}
                 </div>
-                <div class="summary-card-sub">目录名即 ID</div>
+                <div class="summary-card-sub">按执行时间排序</div>
               </div>
             </div>
           </div>
@@ -152,25 +152,20 @@
               border
               class="exec-table"
             >
-              <el-table-column label="执行时间" min-width="170" align="center">
+              <el-table-column label="执行时间 / 报告 ID" min-width="176" align="left">
                 <template #default="{ row }">
-                  <span class="mono">{{ row.executionAt }}</span>
-                </template>
-              </el-table-column>
-
-              <el-table-column label="报告 ID" min-width="200" align="center">
-                <template #default="{ row }">
+                  <div class="exec-time">{{ row.executionAt }}</div>
                   <code class="code-cell">{{ row.id }}</code>
                 </template>
               </el-table-column>
 
-              <el-table-column label="用例总数" width="100" align="center">
+              <el-table-column label="用例数" width="82" align="center">
                 <template #default="{ row }">
                   <el-tag size="small" effect="plain" type="info">{{ row.caseCount }}</el-tag>
                 </template>
               </el-table-column>
 
-              <el-table-column label="耗时" min-width="220" align="left">
+              <el-table-column label="耗时 / 结果" min-width="202" align="left">
                 <template #default="{ row }">
                   <div class="dur-cell">
                     <span class="dur-text mono">{{ row.durationText }}</span>
@@ -185,7 +180,7 @@
                 </template>
               </el-table-column>
 
-              <el-table-column label="操作" width="250" fixed="right">
+              <el-table-column label="操作" width="243">
                 <template #default="{ row }">
                   <div class="row-actions">
                     <el-button size="small" :icon="View" @click="onView(row)">查看</el-button>
@@ -218,7 +213,7 @@
     <el-dialog
       v-model="viewerVisible"
       :title="viewerTitle"
-      width="880px"
+      width="min(880px, 94vw)"
       top="6vh"
       :close-on-click-modal="false"
       destroy-on-close
@@ -230,7 +225,7 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Calendar,
@@ -250,6 +245,11 @@ import { automationReportApi } from '../../../api/automation-report.js'
 import ReportViewer from '../components/ReportViewer.vue'
 
 const router = useRouter()
+const route = useRoute()
+const missingReport = ref(false)
+let listRequest = 0
+let detailRequest = 0
+let viewRequest = 0
 const projectStore = useCurrentProjectStore()
 
 const currentProjectId = computed(() => projectStore.currentProjectId)
@@ -277,20 +277,35 @@ const viewerTitle = ref('测试报告')
 
 // ---------- 计划列表 ----------
 async function loadPlans() {
+  const request = ++listRequest
   if (!currentProjectId.value) {
+    loadingPlans.value = false
     plans.value = []
     return
   }
   loadingPlans.value = true
   try {
     const resp = await automationReportApi.listPlans(currentProjectId.value)
+    if (request !== listRequest) return
     if (resp.ok) {
       plans.value = Array.isArray(resp.data) ? resp.data : []
-      // 选中项丢了 → 清掉
-      if (selectedPlanId.value && !plans.value.find(p => p.id === selectedPlanId.value)) {
+      const requested = route.query.project === currentProjectId.value ? route.query.plan : ''
+      const target = selectedPlanId.value || requested
+      const match = plans.value.find(p => p.id === target)
+      missingReport.value = !!requested && !match
+      if (missingReport.value) {
         selectedPlanId.value = ''
         selectedPlan.value = null
         executions.value = []
+      } else {
+        const latest = [...plans.value].sort((a, b) =>
+          (b.lastExecutionAt || '').localeCompare(a.lastExecutionAt || ''))[0]
+        if (match || latest) await onSelectPlan(match || latest)
+        else {
+          selectedPlanId.value = ''
+          selectedPlan.value = null
+          executions.value = []
+        }
       }
     } else {
       ElMessage.error(resp.message || '加载测试计划失败')
@@ -298,12 +313,15 @@ async function loadPlans() {
   } catch (e) {
     ElMessage.error('加载测试计划失败：' + (e?.message || e))
   } finally {
-    loadingPlans.value = false
+    if (request === listRequest) loadingPlans.value = false
   }
 }
 
 // ---------- 计划详情 + 执行列表 ----------
 async function onSelectPlan(p) {
+  missingReport.value = false
+  selectedPlan.value = null
+  executions.value = []
   selectedPlanId.value = p.id
   page.value = 1
   await loadPlanDetail()
@@ -311,9 +329,11 @@ async function onSelectPlan(p) {
 
 async function loadPlanDetail() {
   if (!currentProjectId.value || !selectedPlanId.value) return
+  const request = ++detailRequest
   loadingDetail.value = true
   try {
     const resp = await automationReportApi.getPlan(currentProjectId.value, selectedPlanId.value)
+    if (request !== detailRequest) return
     if (resp.ok) {
       selectedPlan.value = resp.data?.plan || null
       executions.value = Array.isArray(resp.data?.executions) ? resp.data.executions : []
@@ -323,12 +343,13 @@ async function loadPlanDetail() {
   } catch (e) {
     ElMessage.error('加载执行记录失败：' + (e?.message || e))
   } finally {
-    loadingDetail.value = false
+    if (request === detailRequest) loadingDetail.value = false
   }
 }
 
 // ---------- 查看 ----------
 async function onView(row) {
+  const request = ++viewRequest
   viewerTitle.value = `${row.planName || ''} · ${row.executionAt}`
   viewerReport.value = null
   viewerVisible.value = true
@@ -338,6 +359,7 @@ async function onView(row) {
       selectedPlanId.value,
       row.id,
     )
+    if (request !== viewRequest) return
     if (resp.ok) {
       viewerReport.value = resp.data
     } else {
@@ -345,6 +367,7 @@ async function onView(row) {
       viewerVisible.value = false
     }
   } catch (e) {
+    if (request !== viewRequest) return
     ElMessage.error('加载报告失败：' + (e?.message || e))
     viewerVisible.value = false
   }
@@ -370,10 +393,10 @@ async function onDelete(row) {
     if (resp.ok) {
       ElMessage.success('已删除')
       // 重新拉详情（删除后当前页可能越界，收敛到有效页码）
-      await loadPlanDetail()
-      const maxPage = Math.max(1, Math.ceil(executions.value.length / pageSize.value))
-      if (page.value > maxPage) page.value = maxPage
+      const previousPage = page.value
       await loadPlans()
+      const maxPage = Math.max(1, Math.ceil(executions.value.length / pageSize.value))
+      page.value = Math.min(maxPage, previousPage)
     } else {
       ElMessage.error(resp.message || '删除失败')
     }
@@ -452,6 +475,13 @@ onMounted(async () => {
 
 // 切换项目时：重新加载
 watch(currentProjectId, async () => {
+  detailRequest++
+  viewRequest++
+  missingReport.value = false
+  viewerVisible.value = false
+  viewerReport.value = null
+  loadingDetail.value = false
+  plans.value = []
   selectedPlanId.value = ''
   selectedPlan.value = null
   executions.value = []
@@ -491,9 +521,11 @@ watch(currentProjectId, async () => {
 }
 .left-tip b { color: var(--color-text); font-weight: 600; }
 
+.page-container { container-type: inline-size; }
+.exec-time { font-size: 13px; white-space: nowrap; }
 .report-layout {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: clamp(235px, 22%, 320px) minmax(0,1fr);
   gap: 16px;
   flex: 1;
   min-height: 0;
@@ -619,6 +651,7 @@ watch(currentProjectId, async () => {
   max-width: 70%;
 }
 .summary-title-id {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45%;
   font-size: 12px;
   color: var(--color-text-3);
   background: rgba(148, 163, 184, 0.15);
@@ -718,6 +751,7 @@ watch(currentProjectId, async () => {
 }
 .dur-counts {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   flex-wrap: wrap;
 }
@@ -731,5 +765,19 @@ watch(currentProjectId, async () => {
 .action-buttons .del-btn:hover,
 .action-buttons .del-btn:focus {
   color: var(--color-danger);
+}
+@container (max-width: 990px) {
+  .report-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(420px, 1fr); }
+  .plan-side .plan-side-tip, .exec-list-tip { display: none; }
+  .plan-side .plan-list { display: flex; overflow-x: auto; padding: 6px; gap: 8px; }
+  .plan-list .plan-item { flex: none; width: 240px; margin: 0; }
+  .summary-card-sub { display: none; }
+  .summary-cards { gap: 6px; }
+  .summary-card { padding: 8px; }
+  .exec-pagination { overflow: auto; justify-content: start; }
+}
+@container (max-width: 560px) {
+  .summary-cards { grid-template-columns: repeat(2, 1fr); }
+  .report-layout { grid-template-rows: auto minmax(560px, 1fr); }
 }
 </style>

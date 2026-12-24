@@ -17,7 +17,7 @@
       <div class="page-action-bar">
         <div class="page-title-area">
           <h1 class="page-title">
-            AI-自动化测试计划
+            测试计划
             <span class="count">共 {{ plans.length }} 个计划</span>
             <el-tooltip placement="bottom" effect="dark" popper-class="action-hint-popper">
               <template #content>
@@ -31,6 +31,7 @@
           </h1>
         </div>
         <div class="right-actions">
+          <el-button @click="router.push({ name: 'AutomationFlowLinear' })">流程编排</el-button>
           <el-button :icon="Refresh" :loading="loading" @click="refreshList" :disabled="!currentProjectId">刷新</el-button>
           <el-button type="primary" :icon="Plus" @click="openCreateDialog" :disabled="!currentProjectId">新增计划</el-button>
         </div>
@@ -50,6 +51,7 @@
             class="plan-card"
             :class="{ 'is-running': isPlanLiveRunning(p.id) }"
           >
+            <el-tag v-if="p.id === route.query.planId" size="small">从用例生成</el-tag>
             <div class="card-head">
               <div class="card-icon">
                 <el-icon><Calendar /></el-icon>
@@ -58,10 +60,11 @@
               <el-tag size="small" :type="priorityTag(p.priority).type" effect="plain">
                 {{ priorityTag(p.priority).label }}
               </el-tag>
-              <el-tag v-if="isPlanLiveRunning(p.id)" size="small" type="warning" effect="dark" class="live-tag">
+              <el-button v-if="liveRuns.has(p.id)" size="small" type="warning" plain class="live-tag"
+                @click="openLiveLog(p.id)">
                 <el-icon class="live-icon"><Loading /></el-icon>
-                执行中
-              </el-tag>
+                {{ liveRuns.get(p.id).status === 'queued' ? '排队中' : '执行中' }} · 查看日志
+              </el-button>
             </div>
 
             <p class="card-desc">{{ p.description || '（无说明）' }}</p>
@@ -82,11 +85,11 @@
                 </div>
               </div>
               <div class="actions">
-                <button class="action-btn" title="编辑计划" aria-label="编辑计划" @click="onEdit(p)">
-                  <el-icon><Edit /></el-icon>
+                <button class="action-btn labeled" title="编辑计划" aria-label="编辑计划" @click="onEdit(p)">
+                  <el-icon><Edit /></el-icon>编辑
                 </button>
                 <button
-                  class="action-btn run"
+                  class="action-btn labeled run"
                   :title="startingPlanId === p.id ? '启动中…' : '立即执行'"
                   :aria-label="'立即执行'"
                   :disabled="isPlanLiveRunning(p.id) || startingPlanId === p.id"
@@ -94,10 +97,14 @@
                 >
                   <el-icon :class="{ 'spin-icon': startingPlanId === p.id }">
                     <Loading v-if="startingPlanId === p.id" /><VideoPlay v-else />
-                  </el-icon>
+                  </el-icon>执行
                 </button>
-                <button class="action-btn" title="执行记录" aria-label="执行记录" @click="openRunListOf(p)">
-                  <el-icon><Memo /></el-icon>
+                <button class="action-btn labeled" title="执行记录" aria-label="执行记录" @click="openRunListOf(p)">
+                  <el-icon><Memo /></el-icon>记录
+                </button>
+                <button class="action-btn labeled" title="查看测试报告"
+                  @click="router.push({ name: 'AutomationReport', query: { plan: p.id, project: currentProjectId } })">
+                  <el-icon><Document /></el-icon>报告
                 </button>
                 <button class="action-btn" title="复制" aria-label="复制" @click="onDuplicate(p)">
                   <el-icon><CopyDocument /></el-icon>
@@ -244,7 +251,8 @@
                   <el-option
                     v-for="env in envList"
                     :key="env.key"
-                    :label="`${env.name}${env.isDefault ? '（默认）' : ''}（${env.key}）`"
+                    :label="envLabel(env.key) + (env.enabled === false ? ' · 已禁用' : '')"
+                    :disabled="env.enabled === false"
                     :value="env.key"
                   />
                   <template #empty>
@@ -260,6 +268,7 @@
               </el-form-item>
             </div>
           </el-form>
+          <div v-if="editWarning" class="env-warning" role="status">{{ editWarning }}</div>
         </div>
 
         <!-- 执行范围：选择编排文件 -->
@@ -363,6 +372,8 @@
       :plan-id="runTarget?.id || ''"
       :flow-count="runTarget?.flowCount || 0"
       :env-label="runTarget?.envLabel || ''"
+      :notices="runTarget?.notices || []"
+      :task-count="runTarget?.taskCount"
       :strategy-mode="runTarget?.strategyMode || 'serial'"
       :starting="startingRun"
       @confirm="onRunConfirm"
@@ -372,7 +383,7 @@
     <el-dialog
       v-model="logDialogVisible"
       :title="`执行日志 · ${runLogTitle}`"
-      width="900px"
+      width="min(900px, 94vw)"
       :close-on-click-modal="false"
       top="5vh"
     >
@@ -382,6 +393,7 @@
         :plan-id="currentRun.planId"
         :run-id="currentRun.runId"
         :initial-status="currentRun.status"
+        @status-change="onRunStatusChange"
         @finished="onRunFinished"
       />
       <template #footer>
@@ -400,7 +412,7 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useCurrentProjectStore } from '../../../stores/currentProject.js'
 import { automationPlanApi } from '../../../api/automation-plan.js'
@@ -418,6 +430,7 @@ import {
 } from '@element-plus/icons-vue'
 
 const router = useRouter()
+const route = useRoute()
 const projectStore = useCurrentProjectStore()
 const currentProject = computed(() => projectStore.currentProject)
 const currentProjectId = computed(() => projectStore.currentProjectId || '')
@@ -483,7 +496,7 @@ const envList = ref([])
 
 function envLabel(key) {
   const env = envList.value.find((e) => e.key === key)
-  return env ? `${env.name}（${env.key}）` : key
+  return env ? `${env.name}（${env.key}）${env.isDefault ? ' · 项目默认' : ''}` : key
 }
 
 function priorityTag(p) {
@@ -492,13 +505,46 @@ function priorityTag(p) {
   return { label: '中', type: 'warning' }
 }
 
+const savedEdit = ref('')
+const savedRefs = ref('')
+const flowRefs = () => JSON.stringify(selectedFlows.value.map(f => f.sourceFlowFile))
+const editWarning = computed(() => {
+  if (!editing.value?.preflight || savedRefs.value !== flowRefs()) return ''
+  const check = editing.value.preflight
+  const key = editForm.environmentKey
+  const missing = key ? check.missingByEnv?.[key] : check.references
+  if (!missing?.length) return ''
+  return `${key || '未选择环境'} 未提供编排引用的变量 ${missing.join('、')}。请检查环境变量或确认运行时会提供这些值。`
+})
+const editSnapshot = () => JSON.stringify([editForm, selectedFlows.value])
+const dirty = computed(() => viewMode.value === 'edit' && savedEdit.value !== editSnapshot())
+
+function planNotices(key, check) {
+  const notes = []
+  const current = envList.value.find(e => e.key === key)
+  const preferred = envList.value.find(e => e.isDefault)
+  if (key && !current) notes.push('无法确认计划环境，请检查环境列表。')
+  if (current?.enabled === false) notes.push('计划指定的环境已禁用，请先更换环境。')
+  if (preferred && preferred.key !== key) {
+    notes.push(`项目默认环境是 ${preferred.name}（${preferred.key}），本次${key ? '按计划指定的环境执行' : '未指定环境'}，不会自动切换。`)
+    const missing = check?.missingByEnv?.[preferred.key]
+    if (missing?.length) notes.push(`如切换到 ${preferred.key}，需检查变量 ${missing.join('、')}。`)
+  }
+  const missing = key ? check?.missingByEnv?.[key] : check?.references
+  if (missing?.length) notes.push(`当前环境未提供编排引用的变量 ${missing.join('、')}，请确认是否由运行时提供。`)
+  if (check?.unavailableFlows?.length) notes.push(`编排不存在、不可读或无步骤：${check.unavailableFlows.join('、')}。`)
+  return notes
+}
+
 async function loadEnvList() {
   if (!currentProjectId.value) {
     envList.value = []
     return
   }
   try {
-    const r = await envApi.list(currentProjectId.value)
+    const id = currentProjectId.value
+    const r = await envApi.list(id)
+    if (id !== currentProjectId.value) return
     if (r.ok) envList.value = Array.isArray(r.data) ? r.data : []
     else envList.value = []
   } catch {
@@ -534,9 +580,12 @@ async function refreshList() {
   }
   loading.value = true
   try {
-    const r = await automationPlanApi.list(currentProjectId.value)
+    const projectId = currentProjectId.value
+    const r = await automationPlanApi.list(projectId)
+    if (projectId !== currentProjectId.value) return
     if (r.ok) {
       plans.value = Array.isArray(r.data) ? r.data : []
+      if (route.query.planId) plans.value.sort((a,b) => Number(b.id === route.query.planId) - Number(a.id === route.query.planId))
     } else {
       plans.value = []
       ElMessage.error(r.message || '加载失败')
@@ -556,6 +605,13 @@ watch(
   () => projectStore.currentProjectId,
   (newId, oldId) => {
     if (newId === oldId) return
+    plans.value = []
+    envList.value = []
+    liveRuns.value = new Map()
+    createVisible.value = runConfirmVisible.value = false
+    runTarget.value = null
+    logDialogVisible.value = runsDialogVisible.value = false
+    currentRun.value = runsDialogPlan.value = null
     if (newId) {
       viewMode.value = 'list'
       refreshList().then(() => refreshLiveRunningFromServer())
@@ -563,7 +619,7 @@ watch(
     } else {
       plans.value = []
       envList.value = []
-      liveRunningPlanIds.value = new Set()
+      liveRuns.value = new Map()
       viewMode.value = 'list'
     }
   }
@@ -574,7 +630,14 @@ onMounted(() => {
     refreshList().then(() => refreshLiveRunningFromServer())
     loadEnvList()
   }
-  liveTick = setInterval(refreshLiveRunningFromServer, 5000)
+  // 大项目的一轮查询可能超过 5 秒，避免定时器不断打断上一轮。
+  let polling = false
+  liveTick = setInterval(async () => {
+    if (polling) return
+    polling = true
+    try { await refreshLiveRunningFromServer() }
+    finally { polling = false }
+  }, 5000)
 })
 onBeforeUnmount(() => {
   if (liveTick) clearInterval(liveTick)
@@ -598,20 +661,23 @@ async function onCreateSubmit() {
     await createFormRef.value.validate()
   } catch { return }
   creating.value = true
+  const projectId = currentProjectId.value
   try {
     const r = await automationPlanApi.create(currentProjectId.value, {
       name: createForm.name.trim(),
+      environmentKey: projectStore.environment || null,
       description: (createForm.description || '').trim(),
     })
     if (!r.ok) {
       ElMessage.error(r.message || '创建失败')
       return
     }
+    if (currentProjectId.value !== projectId) return
     createVisible.value = false
     ElMessage.success('已创建，进入编辑视图')
     await refreshList()
     // 切换到编辑视图并加载详情
-    await loadEditingPlan(r.data.id)
+    if (currentProjectId.value === projectId) await loadEditingPlan(r.data.id)
   } catch (e) {
     ElMessage.error(e?.message || '创建失败')
   } finally {
@@ -630,12 +696,14 @@ async function onEdit(row) {
 async function loadEditingPlan(planId) {
   editLoading.value = true
   try {
-    const r = await automationPlanApi.detail(currentProjectId.value, planId)
+    const id = currentProjectId.value
+    const r = await automationPlanApi.detail(id, planId)
+    if (id !== currentProjectId.value) return
     if (!r.ok) {
       ElMessage.error(r.message || '读取失败')
       return
     }
-    editing.value = { id: r.data.id }
+    editing.value = { id: r.data.id, preflight: r.data.preflight }
     Object.assign(editForm, {
       name: r.data.name || '',
       description: r.data.description || '',
@@ -656,6 +724,8 @@ async function loadEditingPlan(planId) {
       priority: f.priority || 'medium',
       tags: Array.isArray(f.tags) ? [...f.tags] : [],
     }))
+    savedRefs.value = flowRefs()
+    savedEdit.value = editSnapshot()
     viewMode.value = 'edit'
   } catch (e) {
     ElMessage.error(e?.message || '读取失败')
@@ -761,7 +831,20 @@ const runConfirmVisible = ref(false)
 const startingRun = ref(false)
 const runTarget = ref(null)             // {id, flowCount, envLabel, strategyMode}
 const startingPlanId = ref('')          // 列表卡片：调用 /run 接口中的那个 id（loading 转圈）
-const liveRunningPlanIds = ref(new Set()) // 列表卡片：当前正在执行中的 plan_id（live 状态 → 卡片"执行中"badge + 按钮禁用）
+const liveRuns = ref(new Map()) // 计划 ID → 最新一条排队或执行中的记录
+let liveVersion = 0
+
+function openLiveLog(planId) {
+  currentRun.value = { ...liveRuns.value.get(planId), planId }
+  logDialogVisible.value = true
+}
+
+function onRunStatusChange(status) {
+  const run = currentRun.value
+  if (!run) return
+  run.status = status
+  if (liveRuns.value.get(run.planId)?.runId === run.runId) liveRuns.value.set(run.planId, { ...run })
+}
 const logDialogVisible = ref(false)
 const currentRun = ref(null)            // {planId, runId, status}
 
@@ -773,29 +856,33 @@ const runLogTitle = computed(() => {
 
 /** 某计划是否处于"实时执行中"（用于卡片 badge + 按钮禁用） */
 function isPlanLiveRunning(planId) {
-  return liveRunningPlanIds.value.has(planId) || startingPlanId.value === planId
+  return liveRuns.value.has(planId) || startingPlanId.value === planId
 }
 
-/** 刷新所有计划的 live 执行状态（从后端 runs 列表里挑 status=running 的） */
+/** 记录按时间倒序，保留每个计划最新的活动记录。 */
 async function refreshLiveRunningFromServer() {
+  const version = ++liveVersion
   if (!currentProjectId.value) {
-    liveRunningPlanIds.value = new Set()
+    liveRuns.value = new Map()
     return
   }
-  const next = new Set()
+  const projectId = currentProjectId.value
+  const next = new Map()
   for (const p of plans.value) {
+    if (currentProjectId.value !== projectId || version !== liveVersion) return
+    if (liveRuns.value.has(p.id)) next.set(p.id, liveRuns.value.get(p.id))
     try {
       const r = await automationPlanApi.listRuns(currentProjectId.value, p.id)
       if (r.ok && Array.isArray(r.data)) {
-        for (const run of r.data) {
-          if (run.status === 'running') next.add(p.id)
-        }
+        const run = r.data.find(item => ['queued', 'running'].includes(item.status))
+        if (run) next.set(p.id, run)
+        else next.delete(p.id)
       }
     } catch {
       /* 单 plan 拉失败不阻塞其它 */
     }
   }
-  liveRunningPlanIds.value = next
+  if (projectId === currentProjectId.value && version === liveVersion) liveRuns.value = next
 }
 
 async function openRunConfirm(target) {
@@ -804,32 +891,37 @@ async function openRunConfirm(target) {
     ElMessage.warning('该计划正在执行中，请先等待或取消')
     return
   }
-  // 取一次完整 plan（拿 environmentKey / executionStrategy / flows 详情）
+  const projectId = currentProjectId.value
+  if (dirty.value) {
+    ElMessage.warning('计划有未保存的修改，请先保存再执行，以免使用旧配置。')
+    return
+  }
+  let check
   let envKey = ''
   let strategy = 'serial'
   let flowCount = 0
   try {
-    const r = await automationPlanApi.detail(currentProjectId.value, target.id)
-    if (r.ok) {
-      envKey = r.data.environmentKey || ''
-      strategy = r.data.executionStrategy || 'serial'
-      flowCount = (r.data.flows || []).length
-    }
-  } catch {
-    /* fall back to summary */
-    envKey = target.environmentKey || ''
-    strategy = 'serial'
-    flowCount = target.flowCount || 0
+    const [r] = await Promise.all([automationPlanApi.detail(projectId, target.id), loadEnvList()])
+    if (!r.ok) throw new Error(r.message || '读取计划失败')
+    envKey = r.data.environmentKey || ''
+    strategy = r.data.executionStrategy || 'serial'
+    flowCount = (r.data.flows || []).length
+    check = r.data.preflight
+  } catch (e) {
+    ElMessage.error(e?.message || '读取计划失败，请稍后重试')
+    return
   }
+  if (currentProjectId.value !== projectId) return
   if (!flowCount) {
     ElMessage.warning('当前计划没有选编排，无法执行')
     return
   }
-  const env = envList.value.find((e) => e.key === envKey)
   runTarget.value = {
     id: target.id,
     flowCount,
-    envLabel: env ? `${env.name}（${env.key}）` : (envKey || ''),
+    envLabel: envLabel(envKey),
+    notices: planNotices(envKey, check),
+    taskCount: check?.taskCount,
     strategyMode: strategy,
   }
   runConfirmVisible.value = true
@@ -837,6 +929,7 @@ async function openRunConfirm(target) {
 
 async function onRunConfirm({ skillsDir, systemPrompt }) {
   if (!runTarget.value) return
+  const projectId = currentProjectId.value
   startingRun.value = true
   startingPlanId.value = runTarget.value.id
   try {
@@ -844,19 +937,21 @@ async function onRunConfirm({ skillsDir, systemPrompt }) {
       skillsDir,
       systemPrompt,
     })
+    if (currentProjectId.value !== projectId || !runTarget.value) return
     if (!r.ok) {
       ElMessage.error(r.message || '启动失败')
       return
     }
-    ElMessage.success('已启动执行')
+    ElMessage.success(r.data.status === 'queued' ? '已加入执行队列' : '已启动执行')
     runConfirmVisible.value = false
     currentRun.value = {
       planId: runTarget.value.id,
       runId: r.data.runId,
-      status: 'running',
+      status: r.data.status || 'running',
     }
     // 标记为 live running（直到 RunLogViewer 发 finished）
-    liveRunningPlanIds.value.add(runTarget.value.id)
+    liveVersion++
+    liveRuns.value.set(runTarget.value.id, { ...currentRun.value })
     logDialogVisible.value = true
   } catch (e) {
     ElMessage.error(e?.message || '启动失败')
@@ -869,9 +964,7 @@ async function onRunConfirm({ skillsDir, systemPrompt }) {
 function onRunFinished({ status }) {
   // 清掉该计划的 live 标记
   if (currentRun.value?.planId) {
-    liveRunningPlanIds.value.delete(currentRun.value.planId)
-    // 触发响应式更新（Set.delete 不一定自动触发，依实现而定）
-    liveRunningPlanIds.value = new Set(liveRunningPlanIds.value)
+    liveRuns.value.delete(currentRun.value.planId)
   }
   if (currentRun.value) currentRun.value.status = status
   ElMessage[status === 'completed' ? 'success' : status === 'failed' ? 'error' : status === 'cancelled' ? 'warning' : 'warning'](
@@ -910,9 +1003,6 @@ function goRunDetail(run) {
 /** 用户手动关闭日志弹窗时，自动修正 live 状态以免卡片"执行中"卡住 */
 watch(logDialogVisible, (v) => {
   if (!v && currentRun.value?.planId) {
-    // 从内存移掉，并异步刷新一次服务端的真实状态作为兜底
-    liveRunningPlanIds.value.delete(currentRun.value.planId)
-    liveRunningPlanIds.value = new Set(liveRunningPlanIds.value)
     refreshLiveRunningFromServer()
   }
 })
@@ -985,8 +1075,7 @@ function goProjectCenter() {
 
 .plan-grid {
   display: grid;
-  /* 最小 320px，剩余空间平分 */
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
   gap: 20px;
   padding-bottom: 40px;
 }
@@ -1061,7 +1150,8 @@ function goProjectCenter() {
 /* 卡片底部：元信息 + 操作 */
 .card-footer {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   justify-content: space-between;
   gap: 12px;
   padding-top: 16px;
@@ -1095,6 +1185,8 @@ function goProjectCenter() {
 /* 极简图标操作按钮 */
 .actions {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   gap: 4px;
   flex-shrink: 0;
 }
@@ -1113,6 +1205,8 @@ function goProjectCenter() {
   font-size: 16px;
   transition: var(--transition);
 }
+.action-btn.labeled { width: auto; padding: 0 4px; gap: 4px; font-size: 13px; color: var(--color-text-2); }
+.action-btn.run { color: var(--color-primary); background: var(--bg-hover); }
 .action-btn:hover {
   background: var(--bg-surface-2);
   border-color: var(--color-border);
@@ -1207,6 +1301,11 @@ function goProjectCenter() {
   display: flex; align-items: flex-start; gap: 16px;
 }
 .edit-form .fi-priority { width: 220px; flex-shrink: 0; }
+.env-warning {
+  margin: 0 16px 12px; padding: 8px 12px; font-size: 13px; line-height: 1.6;
+  color: var(--color-text); background: rgba(230, 162, 60, .09);
+  border-left: 3px solid var(--el-color-warning); overflow-wrap: anywhere;
+}
 .edit-form .fi-env { flex: 1; min-width: 0; }
 .edit-form .fi-strategy { width: 200px; flex-shrink: 0; }
 

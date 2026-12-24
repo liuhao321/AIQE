@@ -3,7 +3,7 @@
     <!-- 顶部栏 -->
     <header class="app-header">
       <div class="header-left">
-        <div class="header-toggle" @click="toggleSidebar" title="折叠菜单">
+        <div class="header-toggle" @click="toggleSidebar" :title="sidebarCollapsed ? '展开菜单' : '折叠菜单'">
           <el-icon><Menu /></el-icon>
         </div>
         <div class="header-logo">
@@ -13,39 +13,24 @@
       </div>
 
       <div class="header-right">
-        <!-- 核心功能导航：胶囊背景组（当前页白底高亮） -->
-        <div class="header-nav-pill">
-          <div class="nav-pill-item" :class="{ active: route.path === '/model' }" @click="goModelCenter">
-            <el-icon><Cpu /></el-icon>
-            <span>模型中心</span>
-          </div>
-          <div class="nav-pill-item" :class="{ active: route.path === '/prompt-center' }" @click="goPromptCenter">
-            <el-icon><Document /></el-icon>
-            <span>提示词中心</span>
-          </div>
-          <div class="nav-pill-item" :class="{ active: route.path === '/knowledge' }" @click="goKnowledge">
-            <el-icon><Reading /></el-icon>
-            <span>知识库</span>
-          </div>
-          <div class="nav-pill-item" :class="{ active: route.path === '/skill' }" @click="goSkillCenter">
-            <el-icon><Collection /></el-icon>
-            <span>Skill 中心</span>
-          </div>
-          <div class="nav-pill-item" :class="{ active: route.path === '/mcp' }" @click="goMcpCenter">
-            <el-icon><Connection /></el-icon>
-            <span>MCP 中心</span>
-          </div>
-          <div class="nav-pill-item" :class="{ active: route.path === '/agent' }" @click="goAgentCenter">
-            <el-icon><Avatar /></el-icon>
-            <span>智能体中心</span>
-          </div>
-        </div>
+        <button v-if="currentProjectId" class="nav-link knowledge-link" @click="$router.push('/knowledge')"><el-icon><Reading /></el-icon>知识库</button>
+        <el-dropdown v-if="currentProjectId" trigger="click" @command="path => $router.push(path)">
+          <button class="nav-link" aria-label="AI 配置">
+            <el-icon><Setting /></el-icon><span>AI 配置</span><el-icon><CaretBottom /></el-icon>
+          </button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item v-for="item in aiLinks" :key="item.path" :command="item.path"
+                :class="{ 'is-active': route.path === item.path }">
+                <el-icon><component :is="item.icon" /></el-icon>{{ item.title }}
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+        <button v-if="currentProjectId && route.name !== 'Chat'" class="nav-link chat-link" :aria-pressed="chatStore.panelOpen" aria-label="AI 对话" @click="chatStore.togglePanel()">
+          <el-icon><ChatDotRound /></el-icon><span>AI 对话</span>
+        </button>
         <div class="header-divider"></div>
-        <el-tooltip :content="chatStore.panelOpen ? '收起 AI 对话' : '展开 AI 对话'" placement="bottom">
-          <div class="header-icon-btn" :class="{ active: chatStore.panelOpen }" @click="chatStore.togglePanel()">
-            <el-icon><ChatDotRound /></el-icon>
-          </div>
-        </el-tooltip>
         <el-tooltip :content="theme.mode === 'dark' ? '切换到浅色' : '切换到深色'" placement="bottom">
           <div class="header-icon-btn" @click="onToggleTheme">
             <el-icon v-if="theme.mode === 'dark'"><Sunny /></el-icon>
@@ -57,12 +42,7 @@
             <el-icon><FullScreen /></el-icon>
           </div>
         </el-tooltip>
-        <el-tooltip content="消息" placement="bottom">
-          <div class="header-icon-btn" @click="onMsg">
-            <el-icon><Bell /></el-icon>
-            <span class="badge"></span>
-          </div>
-        </el-tooltip>
+
 
         <!-- 项目切换下拉 -->
         <el-dropdown trigger="click" @command="onProjectSwitch" placement="bottom-end">
@@ -92,6 +72,22 @@
           </template>
         </el-dropdown>
 
+        <el-dropdown v-if="currentProjectId" trigger="click" @command="selectEnvironment">
+          <button class="header-project env-switch" aria-label="切换环境">
+            <span class="project-name">{{ environmentName }}</span><el-icon><CaretBottom /></el-icon>
+          </button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <div class="project-dropdown-header">当前环境 · {{ currentProjectName }}</div>
+              <el-dropdown-item v-for="e in currentProjectStore.environments" :key="e.key" :disabled="!e.enabled" :command="e.key">
+                {{ e.name }}（{{ e.key }}）{{ e.enabled ? '' : '已禁用' }}
+                <el-icon v-if="currentProjectStore.environment === e.key"><Select /></el-icon>
+              </el-dropdown-item>
+              <el-dropdown-item v-if="currentProjectStore.environmentError" @click="currentProjectStore.loadEnvironments()">重新加载</el-dropdown-item>
+              <el-dropdown-item divided @click="$router.push('/environment')">管理环境与变量</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
         <el-dropdown trigger="click" @command="onUserCmd">
           <div class="header-user">
             <div class="avatar">{{ userInitial }}</div>
@@ -117,14 +113,16 @@
       <!-- 左侧菜单 -->
       <aside class="app-sidebar" :class="{ collapsed: sidebarCollapsed }">
         <el-menu
+          :key="(currentProjectId || 'global') + (sidebarCollapsed ? '-icons' : '-full')"
           :default-active="activeMenu"
+          :unique-opened="false"
           :default-openeds="defaultOpeneds"
           :collapse="sidebarCollapsed"
           :collapse-transition="false"
           @select="onMenuSelect"
           class="app-menu"
         >
-          <template v-for="item in menus" :key="item.id">
+          <template v-for="item in visibleMenus" :key="item.id">
             <!-- 有子菜单 -->
             <el-sub-menu v-if="item.children && item.children.length" :index="item.id">
               <template #title>
@@ -145,7 +143,7 @@
         </el-menu>
         <div class="sidebar-footer">
           <span class="status-dot"></span>
-          <span v-if="!sidebarCollapsed">v1.0.0 · 2026.10</span>
+          <span v-if="!sidebarCollapsed">AIQE</span>
         </div>
       </aside>
 
@@ -157,7 +155,7 @@
           </div>
           <div class="app-tabs-strip" ref="tabsStripEl" @scroll="updateStripState">
             <div
-              v-for="tab in tabsStore.tabs"
+              v-for="tab in visibleTabs"
               :key="tab.id"
               class="app-tab"
               :class="{ active: tab.id === tabsStore.activeId, home: !tab.closable }"
@@ -165,7 +163,7 @@
               :title="tab.title"
             >
               <span class="title">{{ tab.title }}</span>
-              <span v-if="tab.closable !== false" class="close" @click.stop="tabsStore.close(tab.id)">×</span>
+              <span v-if="tab.closable !== false" class="close" @click.stop="closeTab(tab.id)">×</span>
             </div>
           </div>
           <div class="app-tab-actions">
@@ -183,7 +181,7 @@
                   >
                     <div class="tab-overflow-item">
                       <span class="t-title">{{ t.title }}</span>
-                      <span v-if="t.closable !== false" class="t-close" @click.stop="tabsStore.close(t.id)">×</span>
+                      <span v-if="t.closable !== false" class="t-close" @click.stop="closeTab(t.id)">×</span>
                     </div>
                   </el-dropdown-item>
                 </el-dropdown-menu>
@@ -207,33 +205,36 @@
         </div>
         <div class="app-tab-content">
           <!-- 面包屑：跟随页面内容区（每个页面最上面），滚动时吸附在顶部 -->
-          <div class="page-breadcrumb mono">
+          <div v-if="route.name !== 'Dashboard'" class="page-breadcrumb mono">
             <span v-for="(seg, idx) in breadcrumb" :key="idx" :class="idx === breadcrumb.length - 1 ? 'current' : ''">
               {{ seg }}
               <span v-if="idx < breadcrumb.length - 1" class="sep">/</span>
             </span>
           </div>
-          <router-view v-slot="{ Component, route }">
-            <keep-alive :include="tabsStore.cachedNames">
-              <component :is="Component" :key="route.fullPath" class="tab-page-view" />
+          <nav v-if="sectionLinks" class="execution-links" aria-label="切换执行视图">
+            <router-link v-for="[path,label] in sectionLinks" :key="path" :to="path">{{ label }}</router-link>
+          </nav>
+          <router-view v-if="!switchingProject" v-slot="{ Component, route }">
+            <keep-alive :key="currentProjectId || 'projects'" :include="tabsStore.cachedNames">
+              <component :is="Component" :key="route.fullPath + ':' + (refreshVersion[route.fullPath] || 0)" class="tab-page-view" />
             </keep-alive>
           </router-view>
         </div>
       </section>
 
       <!-- 右侧停靠的 AI 对话面板（挤压式：主内容区自动变窄） -->
-      <ChatPanel />
+      <ChatPanel v-if="currentProjectId && route.name !== 'Chat'" />
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, watch, nextTick, onMounted, onBeforeUnmount, provide } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
-  Menu, FullScreen, Bell, CaretBottom, User, SwitchButton,
-  Refresh, MoreFilled, Sunny, Moon, Folder, FolderOpened, Select, Plus, ChatDotRound, Cpu, Document, Collection, Connection, Avatar, Reading, DArrowRight, DArrowLeft
+  Menu, FullScreen, Setting, CaretBottom, User, SwitchButton,
+  Refresh, MoreFilled, Sunny, Moon, Folder, FolderOpened, Select, Plus, ChatDotRound, Reading, DArrowRight, DArrowLeft
 } from '@element-plus/icons-vue'
 import { useAuthStore } from '../stores/auth.js'
 import { useTabsStore } from '../stores/tabs.js'
@@ -241,7 +242,6 @@ import { useThemeStore } from '../stores/theme.js'
 import { useCurrentProjectStore } from '../stores/currentProject.js'
 import { useChatStore } from '../stores/chat.js'
 import { collectAllMenus } from '../modules/index.js'
-import { projectApi } from '../api/project.js'
 import ChatPanel from '../modules/chat/components/ChatPanel.vue'
 
 const auth = useAuthStore()
@@ -251,19 +251,33 @@ const currentProjectStore = useCurrentProjectStore()
 const chatStore = useChatStore()
 const routerInstance = useRouter()
 const route = useRoute()
+watch(() => route.path, () => {
+  if (window.matchMedia('(max-width: 1080px)').matches && chatStore.panelOpen) chatStore.togglePanel()
+})
 
 const menus = collectAllMenus()
-const sidebarCollapsed = ref(true) // 左侧菜单默认折叠
-// 默认展开的父级菜单（如 "AI 自动化"）
-const defaultOpeneds = menus.filter(m => m.children && m.children.length && m.id === 'ai-automation').map(m => m.id)
+const sidebarKey = 'aiqe:sidebar-collapsed'
+const sidebarCollapsed = ref(localStorage.getItem(sidebarKey) === '1')
+const defaultOpeneds = menus.filter(m => m.children?.length).map(m => m.id)
 
 const userName = computed(() => auth.currentUser?.name || auth.currentUser?.username || 'User')
 const userInitial = computed(() => (auth.currentUser?.name || auth.currentUser?.username || 'U').slice(0, 1).toUpperCase())
 
-const activeMenu = computed(() => route.path)
+const executionViews = [
+  [['/studio/scenarios','跨端流程'],['/automation/web/flow','WEB 流程'],['/workspace/automation-flow-linear','文件流程']],
+  [['/workspace/automation-plan','测试计划']],
+  [['/workspace/automation-report','测试报告']],
+]
+const sectionLinks = computed(()=>executionViews.find(group=>group.some(([path])=>path===route.path)))
+const activeMenu = computed(() => {
+  if (route.path.startsWith('/workspace/automation-plan/runs/')) return '/automation/web/schedule'
+  if (route.path==='/automation/web/legacy') return '/automation/web'
+  return sectionLinks.value?.[0][0] || route.path
+})
+provide('switchProject', onProjectSwitch)
 
 const breadcrumb = computed(() => {
-  const path = route.path
+  const path = activeMenu.value
   if (path === '/dashboard') return ['首页', '仪表盘']
   // 跟踪父级链：parent -> current
   let parentTitle = null
@@ -272,7 +286,6 @@ const breadcrumb = computed(() => {
     for (const m of items) {
       if (m.path === path) { currentTitle = m.title; return true }
       if (m.children) {
-        const before = currentTitle
         if (find(m.children)) { parentTitle = m.title; return true }
       }
     }
@@ -283,24 +296,36 @@ const breadcrumb = computed(() => {
   return parentTitle ? ['首页', parentTitle, currentTitle] : ['首页', currentTitle]
 })
 
-function toggleSidebar() { sidebarCollapsed.value = !sidebarCollapsed.value }
+function toggleSidebar() {
+  sidebarCollapsed.value = !sidebarCollapsed.value
+  localStorage.setItem(sidebarKey, sidebarCollapsed.value ? '1' : '0')
+}
 
 // ===== 项目切换下拉 =====
 const currentProjectId = computed(() => currentProjectStore.currentProjectId)
 const currentProjectName = computed(() => currentProjectStore.currentName)
 const projects = computed(() => currentProjectStore.projects)
-
-async function loadProjects() {
-  try {
-    const list = await projectApi.list()
-    currentProjectStore.setProjects(list)
-  } catch { /* 静默失败 */ }
+const environmentName = computed(() => currentProjectStore.environments.find(e => e.key===currentProjectStore.environment)?.name ||
+  (currentProjectStore.environmentError ? '环境加载失败' : '选择环境'))
+function selectEnvironment(key) {
+  if (typeof key !== 'string') return
+  currentProjectStore.selectEnvironment(key)
+  if (route.query.env && ['/environment','/database'].includes(route.path)) routerInstance.replace({path:route.path})
 }
+const visibleMenus = computed(() => currentProjectId.value ? menus.map(m=>
+  m.id==='database' && !currentProjectStore.canWrite ? {...m,children:m.children.filter(x=>x.id!=='studio-favorite')}:m) :
+  menus.filter(m => ['dashboard', 'projects', 'profile', 'system'].includes(m.id))
+    .map(m=>m.id==='system'?{...m,children:m.children.filter(x=>x.id!=='studio-node')}:m)
+    .map(m => m.id === 'projects' ? { ...m, children: m.children.filter(c => c.id === 'project-center') } : m))
+const visibleTabs = computed(() => currentProjectId.value ? tabsStore.tabs :
+  tabsStore.tabs.filter(t => ['dashboard','project-center','profile','system-user','system-settings'].includes(t.id)))
 
+const switchingProject = ref(false)
 async function onProjectSwitch(projectId) {
+  if (switchingProject.value) return
   // command 默认值是空对象（如「管理项目」项未设 command），直接忽略，只处理真实的项目 id
   if (projectId == null || typeof projectId === 'object' || projectId === '') return
-  if (projectId === currentProjectStore.currentProjectId) return
+  if (projectId === currentProjectStore.currentProjectId) return routerInstance.push('/dashboard')
   const target = currentProjectStore.projects.find(x => x.id === projectId)
   if (!target) {
     ElMessage.warning('所选项目不存在或已失效')
@@ -308,18 +333,24 @@ async function onProjectSwitch(projectId) {
   }
   try {
     await ElMessageBox.confirm(
-      `确定要切换到项目「${target.name}」吗？切换后会刷新当前项目相关的文件树与数据。`,
+      `确定要切换到项目「${target.name}」吗？切换后会刷新项目数据，请先保存编辑中的内容。${chatStore.sending ? '正在生成的 AI 回复将被中断。' : ''}`,
       '切换项目',
       { confirmButtonText: '确定切换', cancelButtonText: '取消', type: 'warning' }
     )
   } catch {
     return  // 用户取消
   }
-  currentProjectStore.setProject(target)
-  ElMessage.success(`已切换到「${target.name}」`)
-  // 派发事件，让所有依赖 currentProject 的业务组件（Workspace / FileManager 等）自行刷新
-  window.dispatchEvent(new CustomEvent('aiqe:project-switched', { detail: { projectId } }))
-  window.dispatchEvent(new CustomEvent('aiqe:current-project-changed', { detail: { project: target } }))
+  // 切换期间卸载原页面，避免旧路由中的环境和资源编号在新项目中发起请求。
+  const maintainEnvironment = ['/environment','/project-members'].includes(route.path)
+  switchingProject.value = true
+  try {
+    currentProjectStore.setProject(target)
+    // setProject 已清空页签，同路径也要触发路由同步并去掉原项目的查询参数。
+    await routerInstance.replace({ path: maintainEnvironment ? route.path : '/dashboard', force: true })
+  } finally {
+    switchingProject.value = false
+  }
+  ElMessage.success({ message: `已切换到「${target.name}」`, duration: 1300 })
 }
 
 function toggleFullscreen() {
@@ -329,38 +360,14 @@ function toggleFullscreen() {
 
 function onToggleTheme() { theme.toggle() }
 
-function onMsg() { ElMessage.info('暂无新消息（演示）') }
-
-// ===== 模型中心（顶栏入口）=====
-function goModelCenter() {
-  routerInstance.push('/model').catch(() => {})
-}
-
-// ===== 提示词中心（顶栏入口）=====
-function goPromptCenter() {
-  routerInstance.push('/prompt-center').catch(() => {})
-}
-
-// ===== 知识库（顶栏入口）=====
-function goKnowledge() {
-  routerInstance.push('/knowledge').catch(() => {})
-}
-
-// ===== Skill 中心（顶栏入口）=====
-function goSkillCenter() {
-  routerInstance.push('/skill').catch(() => {})
-}
-
-// ===== MCP 中心（顶栏入口）=====
-function goMcpCenter() {
-  routerInstance.push('/mcp').catch(() => {})
-}
-
-// ===== 智能体中心（顶栏入口）=====
-function goAgentCenter() {
-  routerInstance.push('/agent').catch(() => {})
-}
-
+const aiLinks = [
+  { title: '智能体中心', path: '/agent', icon: 'Avatar' },
+  { title: '模型中心', path: '/model', icon: 'Cpu' },
+  { title: '提示词中心', path: '/prompt-center', icon: 'Document' },
+  { title: '技能中心 · Skill', path: '/skill', icon: 'Collection' },
+  { title: 'MCP 中心', path: '/mcp', icon: 'Connection' },
+  { title: '知识库', path: '/knowledge', icon: 'Reading' },
+]
 onMounted(() => {
   // 0) 标签条溢出检测（>> 更多标签按钮），并监听容器宽度变化（侧栏折叠/对话面板开合）
   updateStripState()
@@ -368,10 +375,6 @@ onMounted(() => {
     stripResizeObserver = new ResizeObserver(updateStripState)
     stripResizeObserver.observe(tabsStripEl.value)
   }
-  // 1) 从 localStorage 恢复当前项目 id
-  currentProjectStore.init()
-  // 2) 拉项目列表（setProjects 会按 id 自动恢复 currentProject）
-  loadProjects()
   // 3) 静默拉一次当前用户（不刷新跳登录）
   if (auth.token) auth.fetchMe().catch(() => {})
 })
@@ -386,17 +389,17 @@ function onUserCmd(cmd) {
     routerInstance.push({ name: 'Profile', query: { t: Date.now() } }).catch(() => {})
   } else if (cmd === 'logout') {
     ElMessageBox.confirm('确定要退出当前账号吗？', '退出登录', {
-      confirmButtonText: '退出', cancelButtonText: '取消', type: 'warning'
+      confirmButtonText: '退出', cancelButtonText: '取消', type: 'warning', modalClass: 'logout-overlay'
     }).then(() => {
+      currentProjectStore.reset()
       auth.logout()
-      tabsStore.closeAll()
       routerInstance.replace('/login')
     }).catch(() => {})
   }
 }
 
 function onMenuSelect(path) {
-  if (path !== route.path) routerInstance.push(path).catch(() => {})
+  if (path !== route.fullPath) routerInstance.push(path).catch(() => {})
 }
 
 function onTabClick(tab) {
@@ -406,10 +409,19 @@ function onTabClick(tab) {
   }
 }
 
+function closeTab(id) {
+  const active = tabsStore.activeId === id
+  tabsStore.close(id)
+  if (active && tabsStore.activeTab) {
+    const { path, query } = tabsStore.activeTab
+    routerInstance.replace({ path, query })
+  }
+}
+
+const refreshVersion = ref({})
 function refreshActive() {
-  // 通过 key 强制重渲染：router.go(0) 简单粗暴但有效
-  // Vue 提供的最佳方式：使用 provide/inject 让组件重置，这里用 key 切换
-  location.reload()
+  const key = route.fullPath
+  refreshVersion.value[key] = (refreshVersion.value[key] || 0) + 1
 }
 
 function onTabCmd(cmd) {
@@ -462,6 +474,10 @@ function onOverflowCmd(id) {
 </script>
 
 <style scoped>
+/* 登录表单已经挂载时，退出确认框的离场动画不能再拦截点击。 */
+:global(.logout-overlay.fade-in-linear-leave-active) {
+  pointer-events: none;
+}
 .app-home { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: transparent; }
 
 /* 顶部栏 */
@@ -481,7 +497,7 @@ function onOverflowCmd(id) {
   background: linear-gradient(90deg, transparent, var(--color-border-glow) 30%, var(--color-border-purple) 70%, transparent);
   opacity: 0.6;
 }
-.header-left { display: flex; align-items: center; gap: 12px; width: 220px; flex-shrink: 0; }
+.header-left { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 .header-toggle {
   width: 32px; height: 32px; border-radius: var(--radius);
   display: flex; align-items: center; justify-content: center;
@@ -505,28 +521,23 @@ function onOverflowCmd(id) {
   font-size: 16px;
 }
 .header-icon-btn:hover { background: var(--bg-hover); color: var(--color-primary); }
-/* AI 对话面板展开时高亮 */
-.header-icon-btn.active { color: var(--color-primary); background: rgba(0, 212, 255, 0.12); }
-/* 核心功能导航：胶囊背景组（参考稿方案一：整体浅底胶囊 + 当前页高亮浮起） */
-.header-nav-pill {
-  display: flex; align-items: center; gap: 4px;
-  padding: 4px; border-radius: 8px;
-  background: var(--bg-surface-2);
-  border: 1px solid var(--color-border);
+.nav-link {
+  display: inline-flex; gap: 6px; align-items: center; padding: 0 11px; height: 34px;
+  color: var(--color-text-2); border-radius: var(--radius); white-space: nowrap;
 }
-.nav-pill-item {
-  display: flex; align-items: center; gap: 6px;
-  height: 28px; padding: 0 12px; border-radius: 6px;
-  font-size: 13px; color: var(--color-text-2);
-  cursor: pointer; transition: var(--transition);
-  white-space: nowrap;
+.nav-link:hover, .chat-link { background: var(--bg-hover); color: var(--color-primary); }
+.chat-link[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--color-border-glow); }
+.env-switch { font:inherit; font-size:13px; max-width:145px; }
+@media (max-width: 920px) {
+  .env-switch { max-width:95px; }
+  .knowledge-link, .header-user .username, .header-divider { display: none; }
+  .app-header { padding: 0 6px; }
 }
-.nav-pill-item:hover { color: var(--color-text); background: var(--bg-hover); }
-.nav-pill-item.active {
-  background: var(--bg-surface);
-  color: var(--color-primary);
-  font-weight: 500;
-  box-shadow: var(--shadow-sm);
+@media (max-width: 710px) {
+  .header-right .header-icon-btn, .header-logo span, .nav-link span, .header-user > i { display: none; }
+  .header-right .header-project { max-width: 27vw; padding: 0 5px; }
+  .header-right .header-user, .nav-link { padding: 0 5px; }
+  .header-left { gap: 3px; }
 }
 /* 导航组与辅助工具区分隔线 */
 .header-divider {
@@ -535,13 +546,7 @@ function onOverflowCmd(id) {
   margin: 0 8px;
   flex-shrink: 0;
 }
-.header-icon-btn .badge {
-  position: absolute; top: 8px; right: 8px;
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--color-danger);
-  box-shadow: 0 0 8px var(--glow-danger);
-  animation: pulse-glow 2s ease-in-out infinite;
-}
+
 .header-user {
   display: flex; align-items: center; gap: 8px;
   padding: 0 12px; height: 40px; border-radius: var(--radius);
@@ -615,11 +620,15 @@ function onOverflowCmd(id) {
   opacity: 0.5;
 }
 .app-sidebar.collapsed { width: 64px; }
+.execution-links{display:flex;gap:22px;padding:0 24px;background:var(--bg-surface-2);border-bottom:1px solid var(--color-border);flex:none}
+.execution-links a{padding:10px 0;color:var(--color-text-2);text-decoration:none;border-bottom:2px solid transparent;font-size:14px}
+.execution-links a.router-link-active{color:var(--el-color-primary);border-color:currentColor;font-weight:600}
 .app-menu {
   flex: 1; overflow-y: auto; border-right: none !important;
   padding: 10px 0;
-  --el-menu-item-height: 40px;
-  --el-menu-sub-item-height: 32px;
+  min-height: 0;
+  --el-menu-item-height: 36px;
+  --el-menu-sub-item-height: 30px;
 }
 .app-menu::-webkit-scrollbar { width: 4px; }
 .app-menu::-webkit-scrollbar-thumb { background: rgba(0, 212, 255, 0.2); border-radius: 2px; }
@@ -678,7 +687,9 @@ function onOverflowCmd(id) {
 
 /* 二级菜单：缩进 + 小字号 + 次级灰 */
 .app-menu :deep(.el-sub-menu .el-menu-item) {
-  color: var(--color-text-3) !important;
+  min-width: 0;
+  margin-block: 0;
+  color: var(--color-text-2) !important;
   font-size: 13px;
   font-weight: 400;
 }
@@ -691,7 +702,7 @@ function onOverflowCmd(id) {
 }
 .app-menu :deep(.el-sub-menu .el-menu-item.is-active) {
   color: var(--color-primary) !important;
-  background: transparent !important;
+  background: var(--bg-hover) !important;
   font-weight: 500;
 }
 

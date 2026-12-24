@@ -5,11 +5,13 @@
 
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth.js'
+import { useCurrentProjectStore } from '../stores/currentProject.js'
 import { useTabsStore } from '../stores/tabs.js'
 import { collectAllRoutes, collectAllMenus } from '../modules/index.js'
 
 import AuthLayout from '../layouts/AuthLayout.vue'
 import MainLayout from '../layouts/MainLayout.vue'
+import NotFound from '../views/NotFound.vue'
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -30,7 +32,7 @@ const router = createRouter({
       redirect: '/dashboard',
       children: collectAllRoutes()
     },
-    { path: '/:pathMatch(.*)*', redirect: '/dashboard' }
+    { path: '/:pathMatch(.*)*', component: NotFound, meta: { title: '页面不存在' } }
   ]
 })
 
@@ -38,7 +40,7 @@ const router = createRouter({
 router.appMenus = collectAllMenus()
 
 // 守卫：登录态
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   const auth = useAuthStore()
   const isPublic = to.path === '/login' || to.path === '/register'
 
@@ -53,6 +55,13 @@ router.beforeEach((to, from, next) => {
     return next({ path: '/login', query: { redirect: to.fullPath } })
   }
 
+  const project = useCurrentProjectStore()
+  if (!project.isSet) {
+    const globalPage = ['/dashboard', '/project-center', '/profile'].includes(to.path) || to.path.startsWith('/system/')
+    await project.restore()
+    if (!auth.isLoggedIn) return next('/login')
+    if (!project.isSet && !globalPage) return next('/dashboard')
+  }
   next()
 })
 
@@ -72,7 +81,10 @@ router.afterEach((to, from) => {
 
   const id = menu?.id || to.name
   const name = to.name
-  const title = menu?.title || to.meta?.title || (to.name + '')
+  const parent = router.appMenus.find(m=>m.children?.includes(menu))
+  const title = parent && ['自动化用例','公共操作','页面元素','页面采集'].includes(menu?.title)
+    ? parent.title.split(' ')[0] + ' ' + menu.title
+    : menu?.title || to.meta?.title || (to.name + '')
   const path = to.path
   const query = to.query
 
