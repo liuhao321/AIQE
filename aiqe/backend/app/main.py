@@ -79,8 +79,10 @@ def _start_collect_consumer() -> None:
     任务放 Redis 队列里持久化，后端重启不丢；
     真要多机并行时，再单独起 app.modules.collect_task.worker。
     """
-    from app.modules.collect_task import queue as task_queue
-
+    try:
+        from app.modules.collect_task import queue as task_queue
+    except ImportError:
+        return
     _recover_interrupted_tasks()
     task_queue.start_consumer()
 
