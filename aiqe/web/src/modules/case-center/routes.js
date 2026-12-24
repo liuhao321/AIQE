@@ -1,0 +1,1 @@
+export default {name:'case-center',menu:[{id:'case-list',name:'Requirements',title:'用例列表',icon:'Document',path:'/requirements'}],review:{id:'case-review',name:'RequirementReview',title:'用例评审',icon:'DocumentChecked',path:'/requirements/review'},routes:[]}

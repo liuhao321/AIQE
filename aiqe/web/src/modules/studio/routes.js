@@ -1,0 +1,1 @@
+export default {name:'studio',menu:[{id:'studio-scenarios',name:'AutomationFlowLinear',title:'场景编排',icon:'Operation',path:'/workspace/automation-flow-linear'},{id:'studio-runs',name:'AutomationPlan',title:'执行记录',icon:'VideoPlay',path:'/workspace/automation-plan'},{id:'studio-favorite',name:'Function',title:'收藏工具',icon:'Star',path:'/function'}],routes:[]}
